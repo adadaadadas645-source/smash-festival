@@ -1,0 +1,115 @@
+using UnityEngine;
+
+namespace BoomSmash
+{
+    /// Festival artwork for a table. It matches the physical table top exactly and never touches its collider or movement.
+    public class BSTableSkin : MonoBehaviour
+    {
+        const float EdgeHeight = 0.50f;
+        const float PoleWidth = 0.62f;
+        const float GroundY = -0.75f; // painted plaza level under the table
+
+        static Mesh _quad;
+
+        Transform _stand;
+        SpriteRenderer _pole;
+        SpriteRenderer _rope;
+        float _poleScale;
+        float _poleBottom;
+
+        public void Build(float width, float depth)
+        {
+            Material source = null;
+            foreach (var r in GetComponentsInChildren<Renderer>(true))
+            {
+                if (source == null && r.name == "Top") source = r.sharedMaterial;
+                r.enabled = false;
+            }
+
+            width += 0.12f;
+            depth += 0.12f;
+            BuildTop(source, width, depth);
+
+            const float y = -EdgeHeight * 0.5f + 0.03f;
+            Edge("EdgeFront", new Vector3(0f, y, -depth * 0.5f - 0.01f), 0f, width);
+            Edge("EdgeBack", new Vector3(0f, y, depth * 0.5f + 0.01f), 180f, width);
+            Edge("EdgeLeft", new Vector3(-width * 0.5f - 0.01f, y, 0f), 90f, depth);
+            Edge("EdgeRight", new Vector3(width * 0.5f + 0.01f, y, 0f), -90f, depth);
+
+            // The stand always faces the player, even when the table top rotates.
+            _stand = new GameObject("Stand").transform;
+            _stand.SetParent(transform, false);
+
+            _pole = BSGameplayArt.NewSprite(_stand, "Pole", BSGameplayArt.Art("prop_table_pole"), -22);
+            _pole.drawMode = SpriteDrawMode.Sliced;
+            _poleScale = PoleWidth / _pole.sprite.bounds.size.x;
+            _pole.transform.localScale = Vector3.one * _poleScale;
+
+            _rope = BSGameplayArt.NewSprite(_stand, "Rope", BSGameplayArt.Art("prop_table_rope"), -21);
+            _rope.transform.localScale = Vector3.one * (PoleWidth * 1.02f / _rope.sprite.bounds.size.x);
+
+            var foot = BSGameplayArt.NewSprite(_stand, "Base", BSGameplayArt.Art("prop_table_base"), -23);
+            float footWidth = Mathf.Clamp(width * 0.62f, 2.2f, 3.4f);
+            float fs = footWidth / foot.sprite.bounds.size.x;
+            float footHeight = foot.sprite.bounds.size.y * fs;
+            foot.transform.localScale = Vector3.one * fs;
+            foot.transform.localPosition = new Vector3(0f, footHeight * 0.5f, 0.02f);
+            _poleBottom = footHeight * 0.72f;
+
+            LateUpdate();
+        }
+
+        void LateUpdate()
+        {
+            if (_stand == null) return;
+            Vector3 p = transform.position;
+            _stand.SetPositionAndRotation(new Vector3(p.x, GroundY, p.z), Quaternion.identity);
+
+            float top = p.y - EdgeHeight * 0.5f - GroundY;
+            float length = Mathf.Max(0.3f, top - _poleBottom);
+            _pole.size = new Vector2(_pole.sprite.bounds.size.x, length / _poleScale);
+            _pole.transform.localPosition = new Vector3(0f, _poleBottom + length * 0.5f, 0f);
+
+            float visible = length - EdgeHeight * 0.5f;
+            _rope.enabled = visible > 1.05f;
+            _rope.transform.localPosition = new Vector3(0f, _poleBottom + visible * 0.5f, -0.01f);
+        }
+
+        void BuildTop(Material source, float width, float depth)
+        {
+            if (_quad == null)
+            {
+                _quad = new Mesh { name = "TableTopQuad" };
+                _quad.vertices = new[] { new Vector3(-0.5f, 0f, -0.5f), new Vector3(-0.5f, 0f, 0.5f), new Vector3(0.5f, 0f, 0.5f), new Vector3(0.5f, 0f, -0.5f) };
+                _quad.uv = new[] { new Vector2(0f, 0f), new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(1f, 0f) };
+                _quad.triangles = new[] { 0, 1, 2, 0, 2, 3 };
+                _quad.RecalculateNormals();
+                _quad.RecalculateTangents();
+                _quad.RecalculateBounds();
+            }
+            var go = new GameObject("WoodTop");
+            go.transform.SetParent(transform, false);
+            go.transform.localPosition = new Vector3(0f, 0.005f, 0f);
+            go.transform.localScale = new Vector3(width, 1f, depth);
+            go.AddComponent<MeshFilter>().sharedMesh = _quad;
+            var mr = go.AddComponent<MeshRenderer>();
+            if (source == null) return;
+            mr.sharedMaterial = source;
+            var m = mr.material;
+            m.SetTexture("_BaseMap", Resources.Load<Texture2D>("Gameplay/tex_table_top"));
+            m.SetTextureScale("_BaseMap", new Vector2(width / 4f, depth / 4f));
+            m.SetColor("_BaseColor", Color.white);
+        }
+
+        void Edge(string name, Vector3 pos, float yaw, float length)
+        {
+            var sr = BSGameplayArt.NewSprite(transform, name, BSGameplayArt.Art("prop_table_edge"), -10);
+            float s = EdgeHeight / sr.sprite.bounds.size.y;
+            sr.drawMode = SpriteDrawMode.Sliced;
+            sr.size = new Vector2((length + 0.16f) / s, sr.sprite.bounds.size.y);
+            sr.transform.localPosition = pos;
+            sr.transform.localRotation = Quaternion.Euler(0f, yaw, 0f);
+            sr.transform.localScale = Vector3.one * s;
+        }
+    }
+}

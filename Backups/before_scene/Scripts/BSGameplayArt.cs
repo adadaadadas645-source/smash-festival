@@ -1,0 +1,241 @@
+using UnityEngine;
+
+namespace BoomSmash
+{
+    /// Beach-festival look of the 3D gameplay scene: backdrop, cannon platform and short sprite effects.
+    /// Purely visual: it never adds, moves or removes a collider or rigidbody.
+    public class BSGameplayArt : MonoBehaviour
+    {
+        const float BackdropDistance = 300f;
+        const float FloorTop = 0.922f; // from the top of the screen
+        const float HorizonFromTop = 0.515f; // where the 3D ground horizon sits on screen
+
+        static Material _trailMat;
+        static Texture2D _ballSkin;
+
+        Camera _cam;
+        SpriteRenderer _bg;
+        SpriteRenderer _platform;
+        BSCannonArt _cannon;
+        float _artHorizon;
+        float _artZoom;
+
+        public static Sprite Art(string name) => Resources.Load<Sprite>("Gameplay/" + name);
+
+        public static BSGameplayArt Create(Camera cam, BSCannon cannon)
+        {
+            if (cam == null) return null;
+            foreach (var n in new[] { "GroundCollider", "CannonPlatform" })
+            {
+                var go = GameObject.Find(n);
+                var r = go != null ? go.GetComponent<Renderer>() : null;
+                if (r != null) r.enabled = false; // the painted plaza replaces it, the collider stays
+            }
+
+            var art = new GameObject("GameplayArt").AddComponent<BSGameplayArt>();
+            art._cam = cam;
+            art._bg = NewSprite(cam.transform, "Backdrop", null, -100);
+            art._platform = NewSprite(cam.transform, "CannonPlatformArt", Art("prop_cannon_floor"), -50);
+            art._cannon = BSCannonArt.Create(cam, cannon);
+            art.SetLevel(0);
+            return art;
+        }
+
+        public void SetLevel(int difficulty)
+        {
+            bool hard = difficulty > 0;
+            _bg.sprite = Art(hard ? "bg_gameplay_hard" : "bg_gameplay");
+            _artHorizon = hard ? 0.425f : 0.53f;
+            _artZoom = hard ? 1.22f : 1f;
+            Layout();
+        }
+
+        void LateUpdate() => Layout();
+
+        void Layout()
+        {
+            if (_bg == null || _bg.sprite == null) return;
+            float h = 2f * Mathf.Tan(_cam.fieldOfView * 0.5f * Mathf.Deg2Rad);
+            float w = h * _cam.aspect;
+
+            Vector2 art = _bg.sprite.bounds.size;
+            float viewH = h * BackdropDistance, viewW = w * BackdropDistance;
+            float scale = Mathf.Max(viewH / art.y * _artZoom, viewW / art.x) * 1.01f;
+            float artH = art.y * scale;
+            // Line the painted horizon up with the 3D one, without ever uncovering an edge.
+            float slack = (artH - viewH) * 0.5f;
+            float y = Mathf.Clamp((0.5f - HorizonFromTop) * viewH - (0.5f - _artHorizon) * artH, -slack, slack);
+            _bg.transform.localPosition = new Vector3(0f, y, BackdropDistance);
+            _bg.transform.localScale = Vector3.one * scale;
+
+            const float platformDistance = 8.2f;
+            // Royal Smash's measures: 1.25 screens wide, its arch rising from behind the wheels.
+            float pw = w * platformDistance * 1.25f;
+            float ps = pw / _platform.sprite.bounds.size.x;
+            float top = (0.5f - FloorTop) * h * platformDistance;
+            _platform.transform.localPosition = new Vector3(0f, top - _platform.sprite.bounds.size.y * ps * 0.5f, platformDistance);
+            _platform.transform.localScale = Vector3.one * ps;
+        }
+
+        public static SpriteRenderer NewSprite(Transform parent, string name, Sprite sprite, int order)
+        {
+            var go = new GameObject(name);
+            go.transform.SetParent(parent, false);
+            var sr = go.AddComponent<SpriteRenderer>();
+            sr.sprite = sprite;
+            sr.sortingOrder = order;
+            sr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            return sr;
+        }
+
+        public void ShowCannon(int which) => _cannon?.Show(which);
+
+        /// The giant ball's blow: a wide cloud and a few smaller ones round it.
+        public static void GiantCloud(Vector3 at)
+        {
+            BSSpriteFx.Spawn("fx_hit", at + Vector3.back * 0.6f, 1.6f, 5.2f, 0.26f, 22);
+            BSSpriteFx.Spawn("fx_smoke", at + Vector3.back * 0.8f, 1.6f, 5f, 0.7f, 21, Vector3.up * 0.8f, 0.8f);
+            for (int i = 0; i < 6; i++)
+            {
+                float a = i * Mathf.PI / 3f;
+                var way = new Vector3(Mathf.Cos(a), Mathf.Sin(a), 0f);
+                BSSpriteFx.Spawn("fx_smoke", at + way * 0.8f + Vector3.back, 0.8f, 2.4f, 0.6f, 20, way * 3.2f, 0.7f);
+            }
+        }
+
+        /// Blue skin and light trail for a freshly fired ball, and everything the cannon shows for the shot.
+        public void ShowShot(Vector2 screenPos, GameObject ball, float targetZ)
+        {
+            BSBallView view = null;
+            if (_cannon != null)
+            {
+                Vector3 mouth = _cannon.Fire(screenPos);
+                MuzzleFlash(mouth);
+                view = BSBallView.Attach(ball, _cam, mouth, targetZ);
+            }
+            var trail = DressBall(view != null ? view.View : ball);
+            if (view != null) view.Follow(trail);
+            trail.Clear();
+        }
+
+        static TrailRenderer DressBall(GameObject ball)
+        {
+            if (_ballSkin == null) _ballSkin = Resources.Load<Texture2D>("Gameplay/tex_ball_skin");
+            foreach (var r in ball.GetComponentsInChildren<MeshRenderer>(true))
+            {
+                var m = r.material;
+                if (_ballSkin != null && m.HasProperty("_BaseMap")) m.SetTexture("_BaseMap", _ballSkin);
+            }
+
+            if (_trailMat == null)
+            {
+                _trailMat = new Material(Shader.Find("Sprites/Default"));
+                var t = Art("fx_ball_trail");
+                if (t != null) _trailMat.mainTexture = t.texture;
+            }
+            var trail = ball.AddComponent<TrailRenderer>();
+            trail.sharedMaterial = _trailMat;
+            trail.time = 0.07f;
+            trail.minVertexDistance = 0.2f;
+            trail.startWidth = 0.75f;
+            trail.endWidth = 0.25f;
+            trail.alignment = LineAlignment.View;
+            trail.textureMode = LineTextureMode.Stretch;
+            trail.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            trail.sortingOrder = 4;
+            return trail;
+        }
+
+        // ---------------------------------------------------------------- one-shot effects
+
+        /// The blast, the sparks, the glint and the smoke at the mouth: Royal Smash's own pictures, sizes and times.
+        void MuzzleFlash(Vector3 mouth)
+        {
+            float w = _cannon.PictureWidth;
+            Vector3 up = _cam.transform.up;
+            BSShotPuff.Spawn(_cam, "fx_shot_blast", mouth, w * 0.65f, 0.26f, 0.35f, 1.45f, 0f, 0.5f, Color.white, 20);
+            BSShotPuff.Spawn(_cam, "fx_shot_spark", mouth, w * 0.85f, 0.32f, 0.3f, 1.5f, 0f, -0.7f, Color.white, 21);
+            BSShotPuff.Spawn(_cam, "fx_shot_glint", mouth, w * 1.5f, 0.2f, 0.5f, 1.3f, 0f, 0f, new Color(1f, 0.95f, 0.7f, 1f), 22);
+            BSShotPuff.Spawn(_cam, "fx_shot_smoke", mouth + up * (w * 0.1f), w * 0.95f, 0.68f, 0.35f, 1.6f, w * 0.32f, 0.3f, Color.white, 23);
+        }
+
+        public static void Hit(Vector3 at) =>
+            BSSpriteFx.Spawn("fx_hit", at + Vector3.back * 0.6f, 0.9f, 2.6f, 0.20f, 22);
+
+        public static void Dust(Vector3 at) =>
+            BSSpriteFx.Spawn("fx_smoke", at + Vector3.back * 0.4f, 0.5f, 1.3f, 0.40f, 12, Vector3.up * 0.7f, 0.65f);
+    }
+
+    /// One picture of a shot: grows, turns, rises and fades over its time. It rides with the camera, like the cannon.
+    public class BSShotPuff : MonoBehaviour
+    {
+        SpriteRenderer _sr;
+        Vector3 _at;
+        Color _tint;
+        float _unit, _seconds, _from, _to, _rise, _spin, _born;
+
+        public static void Spawn(Camera cam, string picture, Vector3 at, float width, float seconds, float from, float to, float rise, float spin, Color tint, int order)
+        {
+            var sprite = BSGameplayArt.Art(picture);
+            if (sprite == null) return;
+            var sr = BSGameplayArt.NewSprite(cam.transform, picture, sprite, order);
+            var p = sr.gameObject.AddComponent<BSShotPuff>();
+            p._sr = sr;
+            p._at = cam.transform.InverseTransformPoint(at) + Vector3.back * 0.05f;
+            p._unit = width / sprite.bounds.size.x;
+            p._seconds = seconds; p._from = from; p._to = to; p._rise = rise; p._spin = spin; p._tint = tint;
+            p._born = Time.time;
+            p.LateUpdate();
+        }
+
+        void LateUpdate()
+        {
+            float t = (Time.time - _born) / _seconds;
+            if (t >= 1f) { Destroy(gameObject); return; }
+            transform.localPosition = _at + Vector3.up * (_rise * t);
+            transform.localRotation = Quaternion.Euler(0f, 0f, _spin * t * Mathf.Rad2Deg);
+            transform.localScale = Vector3.one * (_unit * Mathf.Lerp(_from, _to, t));
+            var c = _tint;
+            c.a *= t < 0.25f ? 1f : 1f - (t - 0.25f) / 0.75f;
+            _sr.color = c;
+        }
+    }
+
+    /// A camera-facing sprite that scales, fades and removes itself.
+    public class BSSpriteFx : MonoBehaviour
+    {
+        SpriteRenderer _sr;
+        float _from, _to, _life, _t, _alpha;
+        Vector3 _velocity;
+
+        public static BSSpriteFx Spawn(string art, Vector3 at, float fromSize, float toSize, float life, int order, Vector3 velocity = default, float alpha = 1f)
+        {
+            var sprite = BSGameplayArt.Art(art);
+            if (sprite == null) return null;
+            var sr = BSGameplayArt.NewSprite(null, art, sprite, order);
+            sr.transform.position = at;
+            var fx = sr.gameObject.AddComponent<BSSpriteFx>();
+            float unit = 1f / Mathf.Max(0.01f, sprite.bounds.size.y);
+            fx._sr = sr; fx._from = fromSize * unit; fx._to = toSize * unit; fx._life = life; fx._velocity = velocity; fx._alpha = alpha;
+            fx.Apply();
+            return fx;
+        }
+
+        void Update()
+        {
+            _t += Time.deltaTime;
+            if (_t >= _life) { Destroy(gameObject); return; }
+            transform.position += _velocity * Time.deltaTime;
+            Apply();
+        }
+
+        void Apply()
+        {
+            float k = Mathf.Clamp01(_t / _life);
+            float eased = 1f - (1f - k) * (1f - k);
+            transform.localScale = Vector3.one * Mathf.Lerp(_from, _to, eased);
+            if (Camera.main != null) transform.rotation = Camera.main.transform.rotation;
+            _sr.color = new Color(1f, 1f, 1f, _alpha * Mathf.Clamp01((1f - k) * 2f));
+        }
+    }
+}

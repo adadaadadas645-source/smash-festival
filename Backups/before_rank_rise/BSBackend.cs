@@ -1,0 +1,402 @@
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using System.Security.Cryptography;
+using System.Text;
+using UnityEngine;
+using UnityEngine.Networking;
+
+namespace BoomSmash
+{
+    /// The game's talk with its server (KingdomBackend, /api/v1/smash-festival). The game never waits for it: levels
+    /// passed, a new name and prizes taken are kept on the phone and sent when there is a connection, in the order below.
+    /// The server counts every point itself; the game only says which level it has passed.
+    public class BSBackend : MonoBehaviour
+    {
+        [Serializable] public class Row { public int rank, points; public string name, avatar; public bool me; }
+        [Serializable] public class Place { public int rank, points; }
+        [Serializable] public class Prize { public int coins, rockets, lifeMinutes; public bool cup; }
+        [Serializable] public class Cups { public int first, second, third; }
+        [Serializable] public class Board { public Row[] rows; public Place me; public string country; public double endsInMs; [NonSerialized] public float At; [NonSerialized] public DateTime Ends; }
+        [Serializable] public class Month { public string month; public Row[] rows; }
+        [Serializable] public class ChampionList { public string country; public Month[] months; [NonSerialized] public float At; }
+        /// A prize waiting: `kind` "week" or "month", `period` which one, `scope` "world" or "country".
+        [Serializable] public class Waiting { public string kind, period, scope; public int place, points; public Prize prize; }
+        [Serializable] public class DuckResult { public string race; public int place, points; public Prize prize; public Row[] rows; }
+        [Serializable] public class Duck { public string race; public Row[] rows; public DuckResult result; }
+        [Serializable] class Player { public string playerId, country; public int passed; public Cups cups; }
+        [Serializable] class Signed { public string token; public Player player; }
+        [Serializable] class Me { public Player player; public Waiting[] prizes; }
+        [Serializable] class Won { public int passed; }
+        [Serializable] class RegisterBody { public string deviceSecret, name, avatar, locale; public int passed; }
+        [Serializable] class TokenBody { public string playerId, deviceSecret; }
+        [Serializable] class ProfileBody { public string name, avatar; }
+        [Serializable] class WinsBody { public int passed; public int[] firstTry; }
+        [Serializable] class ClaimBody { public string kind, period, race; }
+
+        const string Live = "https://smash-backend-3056.onrender.com/api/v1/smash-festival";
+        const string SecretKey = "bs_sf_secret", IdKey = "bs_sf_id", TokenKey = "bs_sf_token", PassedKey = "bs_sf_passed", FirstKey = "bs_sf_first",
+            ProfileKey = "bs_sf_profile", CountryKey = "bs_sf_country", CupsKey = "bs_sf_cups", DuckKey = "bs_sf_duck", TakenKey = "bs_sf_taken", ClaimsKey = "bs_sf_claims";
+        const float Fresh = 15f;
+
+        static BSBackend _it;
+        static readonly Dictionary<string, Board> Boards = new Dictionary<string, Board>();
+        static readonly Dictionary<string, ChampionList> Lists = new Dictionary<string, ChampionList>();
+        static readonly List<Waiting> Prizes = new List<Waiting>();
+        static Duck _duck;
+
+        /// In the editor the real server is never called: only one named in the "bs_server" pref, while testing.
+        static string Root
+        {
+            get
+            {
+#if UNITY_EDITOR
+                return PlayerPrefs.GetString("bs_server", "");
+#else
+                return Live;
+#endif
+            }
+        }
+
+        /// Two letters, or "" while the server has not said.
+        public static string Country => PlayerPrefs.GetString(CountryKey, "");
+        public static Cups MyCups => Read<Cups>(CupsKey);
+        /// The race as last heard; null before the first answer.
+        public static Duck Race => _duck ??= Read<Duck>(DuckKey);
+
+        static T Read<T>(string key) where T : class
+        {
+            string s = PlayerPrefs.GetString(key, "");
+            try { return s.Length > 0 ? JsonUtility.FromJson<T>(s) : null; }
+            catch (ArgumentException) { return null; }
+        }
+
+        bool _signing, _syncing, _again;
+        float _meAt = -9999f;
+        string _raceAsked;
+
+        public static void Begin()
+        {
+            // Levels passed before the server was there count on the lasting list, not as this week's points.
+            if (!PlayerPrefs.HasKey(PassedKey)) PlayerPrefs.SetInt(PassedKey, Passed);
+            BSUIController.NameNewPlayer();
+            if (_it != null || Root.Length == 0) return;
+            var go = new GameObject("Backend");
+            DontDestroyOnLoad(go);
+            _it = go.AddComponent<BSBackend>();
+            _it.Sync();
+        }
+
+        static int Passed => Mathf.Max(0, PlayerPrefs.GetInt("bs_level", 1) - 1);
+
+        void OnApplicationPause(bool away)
+        {
+            if (!away) Sync();
+        }
+
+        // ------------------------------------------------------------------ What the game tells
+
+        /// The player's own level was passed (it is saved already).
+        public static void LevelWon(int level, bool firstTry)
+        {
+            if (firstTry)
+            {
+                string was = PlayerPrefs.GetString(FirstKey, "");
+                PlayerPrefs.SetString(FirstKey, was.Length == 0 ? level.ToString() : was + "," + level);
+                PlayerPrefs.Save();
+            }
+            if (_it != null) _it.Sync();
+        }
+
+        public static void ProfileChanged()
+        {
+            if (_it != null) _it.Sync();
+        }
+
+        // ------------------------------------------------------------------ Prizes
+
+        static bool IsTaken(string id) => Array.IndexOf(PlayerPrefs.GetString(TakenKey, "").Split(' '), id) >= 0;
+
+        /// The ended race whose result was not looked at yet, or null.
+        public static DuckResult RaceEnded
+        {
+            get
+            {
+                var r = Race?.result;
+                return r == null || string.IsNullOrEmpty(r.race) || r.rows == null || r.rows.Length == 0 || IsTaken("duck:" + r.race) ? null : r;
+            }
+        }
+
+        public static Waiting NextPrize
+        {
+            get
+            {
+                foreach (var p in Prizes) if (!IsTaken(p.kind + ":" + p.period)) return p;
+                return null;
+            }
+        }
+
+        public static void Take(DuckResult r) => Take("duck", r.race);
+
+        public static void Take(Waiting w)
+        {
+            if (w.prize.cup)
+            {
+                var c = MyCups ?? new Cups();
+                if (w.place == 1) c.first++;
+                else if (w.place == 2) c.second++;
+                else c.third++;
+                PlayerPrefs.SetString(CupsKey, JsonUtility.ToJson(c));
+            }
+            Take(w.kind, w.period);
+        }
+
+        /// Marked here at once, so it is never given twice; the server hears of it when it can.
+        static void Take(string kind, string period)
+        {
+            string id = kind + ":" + period;
+            var taken = new List<string>(PlayerPrefs.GetString(TakenKey, "").Split(' ')) { id };
+            if (taken.Count > 30) taken.RemoveRange(0, taken.Count - 30);
+            PlayerPrefs.SetString(TakenKey, string.Join(" ", taken).Trim());
+            PlayerPrefs.SetString(ClaimsKey, (PlayerPrefs.GetString(ClaimsKey, "") + " " + id).Trim());
+            PlayerPrefs.Save();
+            if (_it != null) _it.Sync();
+        }
+
+        // ------------------------------------------------------------------ Sending, one thing after another
+
+        void Sync()
+        {
+            if (_syncing) { _again = true; return; }
+            StartCoroutine(SyncRoutine());
+        }
+
+        IEnumerator SyncRoutine()
+        {
+            _syncing = true;
+            float wait = 15f;
+            while (true)
+            {
+                _again = false;
+                bool ok = true, more = false;
+
+                string profile = BSUIController.MyName + "\n" + BSUIController.MyAvatar;
+                if (HasPlayer && PlayerPrefs.GetString(ProfileKey, "") != profile)
+                    yield return Call("PATCH", "/me", JsonUtility.ToJson(new ProfileBody { name = BSUIController.MyName, avatar = BSUIController.MyAvatar }), _ =>
+                    {
+                        PlayerPrefs.SetString(ProfileKey, profile);
+                        Stale();
+                    }, code => ok = code != 0 && code < 500);
+
+                int passed = Passed;
+                if (ok && passed > PlayerPrefs.GetInt(PassedKey, 0))
+                    yield return Call("POST", "/wins", JsonUtility.ToJson(new WinsBody { passed = passed, firstTry = FirstTries().ToArray() }), json =>
+                    {
+                        int taken = JsonUtility.FromJson<Won>(json).passed;
+                        PlayerPrefs.SetInt(PassedKey, taken);
+                        PlayerPrefs.SetString(FirstKey, string.Join(",", FirstTries().FindAll(n => n > taken)));
+                        // Levels won offline are taken little by little.
+                        more = taken < passed;
+                        Stale();
+                    }, _ => ok = false);
+
+                while (ok && PlayerPrefs.GetString(ClaimsKey, "").Length > 0)
+                {
+                    string id = PlayerPrefs.GetString(ClaimsKey, "").Split(' ')[0];
+                    var part = id.Split(':');
+                    var body = new ClaimBody { kind = part[0], period = part[1], race = part[1] };
+                    bool told = false;
+                    yield return Call("POST", part[0] == "duck" ? "/duck/claim" : "/prizes/claim", JsonUtility.ToJson(body), _ => told = true, code => told = code >= 400 && code < 429);
+                    if (!told) { ok = false; break; }
+                    string all = PlayerPrefs.GetString(ClaimsKey, "");
+                    PlayerPrefs.SetString(ClaimsKey, all.Length > id.Length ? all.Substring(id.Length + 1) : "");
+                }
+
+                string race = BSDuckRace.Id;
+                if (ok && (Time.realtimeSinceStartup - _meAt > 600f || _raceAsked != race))
+                {
+                    yield return Call("GET", "/me", null, json =>
+                    {
+                        var me = JsonUtility.FromJson<Me>(json);
+                        Keep(me.player);
+                        Prizes.Clear();
+                        if (me.prizes != null) Prizes.AddRange(me.prizes);
+                        _meAt = Time.realtimeSinceStartup;
+                    }, _ => ok = false);
+                    if (ok) yield return AskRace(good => ok = good);
+                    if (ok) _raceAsked = race;
+                }
+                PlayerPrefs.Save();
+
+                if (_again) continue;
+                if (ok && !more) break;
+                if (ok) wait = 15f;
+                for (float t = 0f; t < wait && !_again; t += Time.unscaledDeltaTime) yield return null;
+                if (!ok) wait = Mathf.Min(wait * 2f, 300f);
+            }
+            _syncing = false;
+        }
+
+        static List<int> FirstTries()
+        {
+            var list = new List<int>();
+            foreach (var s in PlayerPrefs.GetString(FirstKey, "").Split(',')) if (int.TryParse(s, out int n)) list.Add(n);
+            if (list.Count > 900) list.RemoveRange(0, list.Count - 900);
+            return list;
+        }
+
+        static void Stale()
+        {
+            foreach (var b in Boards.Values) b.At = -9999f;
+        }
+
+        static void Keep(Player p)
+        {
+            if (p == null) return;
+            if (!string.IsNullOrEmpty(p.country)) PlayerPrefs.SetString(CountryKey, p.country);
+            // While a prize taken is still to be told, the cups here are ahead of the server's.
+            if (p.cups != null && PlayerPrefs.GetString(ClaimsKey, "").Length == 0) PlayerPrefs.SetString(CupsKey, JsonUtility.ToJson(p.cups));
+        }
+
+        // ------------------------------------------------------------------ Asking
+
+        /// The list if it was heard before (null otherwise); `heard` is called when a newer one comes, with false when none could.
+        public static Board BoardOf(string kind, bool country, Action<bool> heard)
+        {
+            string key = kind + "&scope=" + (country ? "country" : "world");
+            Boards.TryGetValue(key, out var b);
+            // Last week's or last month's list is not shown as the new one's.
+            if (b != null && DateTime.UtcNow >= b.Ends) b = null;
+            if (_it == null) heard(false);
+            else if (b == null || Time.realtimeSinceStartup - b.At > Fresh)
+                _it.StartCoroutine(_it.Call("GET", "/boards?kind=" + key, null, json =>
+                {
+                    var got = JsonUtility.FromJson<Board>(json);
+                    got.At = Time.realtimeSinceStartup;
+                    got.Ends = kind == "all" ? DateTime.MaxValue : DateTime.UtcNow.AddMilliseconds(Math.Max(1000.0, got.endsInMs));
+                    Boards[key] = got;
+                    if (!string.IsNullOrEmpty(got.country)) PlayerPrefs.SetString(CountryKey, got.country);
+                    heard(true);
+                }, _ => heard(false)));
+            return b;
+        }
+
+        public static ChampionList ChampionsOf(bool country, Action<bool> heard)
+        {
+            string key = country ? "country" : "world";
+            Lists.TryGetValue(key, out var c);
+            if (_it == null) heard(false);
+            else if (c == null || Time.realtimeSinceStartup - c.At > 600f)
+                _it.StartCoroutine(_it.Call("GET", "/champions?scope=" + key, null, json =>
+                {
+                    var got = JsonUtility.FromJson<ChampionList>(json);
+                    got.At = Time.realtimeSinceStartup;
+                    Lists[key] = got;
+                    heard(true);
+                }, _ => heard(false)));
+            return c;
+        }
+
+        public static void RefreshRace(Action<bool> heard)
+        {
+            if (_it == null) heard(false);
+            else _it.StartCoroutine(_it.AskRace(heard));
+        }
+
+        /// The race on the phone is over: how it ended is asked for.
+        public static void RaceChanged()
+        {
+            if (_it != null && _it._raceAsked != null && _it._raceAsked != BSDuckRace.Id) _it.Sync();
+        }
+
+        IEnumerator AskRace(Action<bool> heard) => Call("GET", "/duck", null, json =>
+        {
+            _duck = JsonUtility.FromJson<Duck>(json);
+            PlayerPrefs.SetString(DuckKey, json);
+            heard(true);
+        }, _ => heard(false));
+
+        // ------------------------------------------------------------------ The wire
+
+        static bool HasPlayer => PlayerPrefs.GetString(IdKey, "").Length > 0;
+
+        IEnumerator Call(string method, string path, string body, Action<string> good, Action<long> bad)
+        {
+            for (int turn = 0; ; turn++)
+            {
+                if (PlayerPrefs.GetString(TokenKey, "").Length == 0)
+                {
+                    long no = 0;
+                    yield return SignIn(code => no = code);
+                    if (PlayerPrefs.GetString(TokenKey, "").Length == 0) { bad(no); yield break; }
+                }
+                string text = null;
+                long status = 0;
+                yield return Send(method, path, body, PlayerPrefs.GetString(TokenKey, ""), (s, t) => { status = s; text = t; });
+                if (status == 401 && turn == 0) { PlayerPrefs.DeleteKey(TokenKey); continue; }
+                if (status >= 200 && status < 300) good(text);
+                else bad(status);
+                yield break;
+            }
+        }
+
+        /// A new player the first time; after that the same one, by the secret only this phone has.
+        IEnumerator SignIn(Action<long> bad)
+        {
+            while (_signing) yield return null;
+            if (PlayerPrefs.GetString(TokenKey, "").Length > 0) yield break;
+            _signing = true;
+            string secret = PlayerPrefs.GetString(SecretKey, "");
+            if (secret.Length != 64)
+            {
+                var bytes = new byte[32];
+                using (var r = RandomNumberGenerator.Create()) r.GetBytes(bytes);
+                secret = BitConverter.ToString(bytes).Replace("-", "").ToLowerInvariant();
+                PlayerPrefs.SetString(SecretKey, secret);
+                PlayerPrefs.Save();
+            }
+            for (int turn = 0; turn < 2; turn++)
+            {
+                bool known = HasPlayer;
+                string profile = BSUIController.MyName + "\n" + BSUIController.MyAvatar;
+                string body = known
+                    ? JsonUtility.ToJson(new TokenBody { playerId = PlayerPrefs.GetString(IdKey), deviceSecret = secret })
+                    : JsonUtility.ToJson(new RegisterBody { deviceSecret = secret, name = BSUIController.MyName, avatar = BSUIController.MyAvatar, passed = PlayerPrefs.GetInt(PassedKey, 0), locale = System.Globalization.CultureInfo.CurrentCulture.Name });
+                long status = 0;
+                string text = null;
+                yield return Send("POST", known ? "/auth/token" : "/auth/register", body, null, (s, t) => { status = s; text = t; });
+                if (status >= 200 && status < 300)
+                {
+                    var got = JsonUtility.FromJson<Signed>(text);
+                    PlayerPrefs.SetString(IdKey, got.player.playerId);
+                    PlayerPrefs.SetString(TokenKey, got.token);
+                    if (!known) PlayerPrefs.SetString(ProfileKey, profile);
+                    Keep(got.player);
+                    PlayerPrefs.Save();
+                    break;
+                }
+                // The server does not know this player any more: a new one, with what was passed so far.
+                if (known && status == 401) { PlayerPrefs.DeleteKey(IdKey); continue; }
+                bad(status);
+                break;
+            }
+            _signing = false;
+        }
+
+        IEnumerator Send(string method, string path, string body, string token, Action<long, string> done)
+        {
+            using var r = new UnityWebRequest(Root + path, method) { downloadHandler = new DownloadHandlerBuffer(), timeout = 40 };
+            if (body != null)
+            {
+                r.uploadHandler = new UploadHandlerRaw(Encoding.UTF8.GetBytes(body));
+                r.SetRequestHeader("Content-Type", "application/json");
+            }
+            if (token != null) r.SetRequestHeader("Authorization", "Bearer " + token);
+            r.SetRequestHeader("X-App-Version", Application.version);
+            r.SetRequestHeader("X-Platform", Application.platform == RuntimePlatform.IPhonePlayer ? "iOS" : Application.platform.ToString());
+            yield return r.SendWebRequest();
+            bool heard = r.result == UnityWebRequest.Result.Success || r.result == UnityWebRequest.Result.ProtocolError;
+            done(heard ? r.responseCode : 0, heard ? r.downloadHandler.text : null);
+        }
+    }
+}

@@ -1,0 +1,492 @@
+using System.Collections;
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace BoomSmash
+{
+    public enum BSGameState
+    {
+        Menu,
+        Warmup,
+        Playing,
+        Win,
+        FailOffer
+    }
+
+    public class BSGameManager : MonoBehaviour
+    {
+        public static BSGameManager Instance { get; private set; }
+
+        public BSObjectRegistry Registry;
+        public BSCannon Cannon;
+        public BSUIController UI;
+        public Camera MainCamera;
+        public Transform StagesRoot;
+
+        public BSGameState State { get; private set; } = BSGameState.Menu;
+        public int CurrentLevel { get; private set; } = 1;
+        public int Difficulty { get; private set; }
+        public int BallsLeft { get; private set; }
+        public int TotalObjects { get; private set; }
+        public int ClearedObjects { get; private set; }
+        public int Coins { get; private set; } = 500;
+        public int Lives { get; private set; } = 5;
+        public int WinStreak { get; private set; }
+        public int RocketCount { get; private set; } = 3;
+        public float ActiveTableZ { get; private set; }
+
+        public bool CanFire => State == BSGameState.Playing && BallsLeft > 0;
+
+        readonly List<BSSmashObject> _liveObjects = new List<BSSmashObject>();
+        GameObject _stageContainer;
+        Vector3 _camBasePos;
+        float _shakeTime;
+        float _shakeAmp;
+        float _outOfBallsTimer;
+        BSGameplayArt _art;
+        bool _egoUsedThisLevel;
+
+        void Awake()
+        {
+            if (Instance != null && Instance != this) { Destroy(gameObject); return; }
+            Instance = this;
+
+            // Boom Smash PhysX tuning: 100 Hz, Gravity -25, 50/12 solver iterations.
+            Physics.gravity = new Vector3(0f, -25f, 0f);
+            Time.fixedDeltaTime = 0.01f;
+            Physics.defaultSolverIterations = 50;
+            Physics.defaultSolverVelocityIterations = 12;
+
+            if (Registry == null) Registry = Resources.Load<BSObjectRegistry>("BSObjectRegistry");
+            if (MainCamera == null) MainCamera = Camera.main;
+            if (MainCamera != null) _camBasePos = MainCamera.transform.position;
+
+            CurrentLevel = Mathf.Max(1, PlayerPrefs.GetInt("bs_level", 1));
+            Coins = PlayerPrefs.GetInt("bs_coins", 500);
+            Lives = Mathf.Clamp(PlayerPrefs.GetInt("bs_lives", 5), 1, 5);
+            long.TryParse(PlayerPrefs.GetString("bs_life_timer", "0"), out _lifeTimerStart);
+            WinStreak = Mathf.Max(0, PlayerPrefs.GetInt("bs_streak", 0));
+            RocketCount = Mathf.Max(0, PlayerPrefs.GetInt("bs_rockets", 3));
+        }
+
+        void Start()
+        {
+            _art = BSGameplayArt.Create(MainCamera);
+            if (UI != null) UI.BuildUi();
+            // Open directly on the Boom Smash Home Screen.
+            OpenMenu();
+        }
+
+        public const int MaxLives = 5;
+        const int LifeRefillSeconds = 30 * 60;
+        long _lifeTimerStart;
+
+        static long NowSeconds => System.DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+
+        public int SecondsToNextLife => Lives >= MaxLives || _lifeTimerStart == 0
+            ? 0
+            : Mathf.Clamp((int)(_lifeTimerStart + LifeRefillSeconds - NowSeconds), 0, LifeRefillSeconds);
+
+        /// Gives one life back every 30 minutes, including time spent with the app closed.
+        void TickLives()
+        {
+            if (Lives >= MaxLives)
+            {
+                if (_lifeTimerStart != 0) { _lifeTimerStart = 0; SaveState(); }
+                return;
+            }
+            long now = NowSeconds;
+            if (_lifeTimerStart == 0 || now < _lifeTimerStart) { _lifeTimerStart = now; SaveState(); return; }
+            long gained = (now - _lifeTimerStart) / LifeRefillSeconds;
+            if (gained <= 0) return;
+            Lives = (int)System.Math.Min(MaxLives, Lives + gained);
+            _lifeTimerStart = Lives >= MaxLives ? 0 : _lifeTimerStart + gained * LifeRefillSeconds;
+            SaveState();
+            UI?.RefreshMenuStats(CurrentLevel, Difficulty, Coins, Lives, WinStreak, RocketCount);
+        }
+
+        void SaveState()
+        {
+            PlayerPrefs.SetInt("bs_level", CurrentLevel);
+            PlayerPrefs.SetInt("bs_coins", Coins);
+            PlayerPrefs.SetInt("bs_lives", Lives);
+            PlayerPrefs.SetString("bs_life_timer", _lifeTimerStart.ToString());
+            PlayerPrefs.SetInt("bs_streak", WinStreak);
+            PlayerPrefs.SetInt("bs_rockets", RocketCount);
+            PlayerPrefs.Save();
+        }
+
+        void Update()
+        {
+            TickLives();
+
+            // Camera shake
+            if (MainCamera != null)
+            {
+                if (_shakeTime > 0f)
+                {
+                    _shakeTime -= Time.deltaTime;
+                    MainCamera.transform.position = _camBasePos + Random.insideUnitSphere * _shakeAmp;
+                }
+                else
+                {
+                    MainCamera.transform.position = Vector3.Lerp(MainCamera.transform.position, _camBasePos, Time.deltaTime * 16f);
+                }
+            }
+
+            if (State == BSGameState.Playing && TotalObjects > 0)
+            {
+                int remaining = 0;
+                for (int i = 0; i < _liveObjects.Count; i++)
+                    if (_liveObjects[i] != null && !_liveObjects[i].IsCleared) remaining++;
+                int actualCleared = TotalObjects - remaining;
+                if (actualCleared != ClearedObjects)
+                {
+                    ClearedObjects = actualCleared;
+                    UI?.UpdateHud(BallsLeft, ClearedObjects, TotalObjects, RocketCount);
+                }
+                if (remaining == 0)
+                {
+                    TriggerWin();
+                    return;
+                }
+            }
+
+            if (State == BSGameState.Playing && BallsLeft <= 0 && ClearedObjects < TotalObjects)
+            {
+                _outOfBallsTimer += Time.deltaTime;
+                if (_outOfBallsTimer >= 2.8f)
+                {
+                    TriggerFailOffer();
+                }
+            }
+        }
+
+        public void OpenMenu()
+        {
+            State = BSGameState.Menu;
+            ClearStage();
+            BSAudioManager.Instance?.PlayMusic(false);
+            UI?.ShowMenu(CurrentLevel, Difficulty, Coins, Lives, WinStreak);
+        }
+
+        public void StartLevelWithTransition(int levelNumber, bool usePrelevelRocket)
+        {
+            StartCoroutine(TransitionToLevelRoutine(levelNumber, usePrelevelRocket));
+        }
+
+        IEnumerator TransitionToLevelRoutine(int levelNumber, bool usePrelevelRocket)
+        {
+            UI?.ShowLoading();
+            yield return new WaitForSeconds(0.18f);
+
+            StartLevel(levelNumber);
+
+            yield return new WaitForSeconds(0.65f);
+            UI?.HideLoading();
+
+            if (usePrelevelRocket && RocketCount > 0 && State == BSGameState.Playing)
+            {
+                yield return new WaitForSeconds(0.20f);
+                UseRocketBooster();
+            }
+        }
+
+        public void StartLevel(int levelNumber)
+        {
+            CurrentLevel = Mathf.Max(1, levelNumber);
+            SaveState();
+            ClearStage();
+
+            var data = BSLevelLoader.Load(CurrentLevel);
+            if (data == null || data.stages == null || data.stages.Count == 0)
+            {
+                Debug.LogError("[BoomSmash] Failed to load level " + CurrentLevel);
+                return;
+            }
+
+            Difficulty = data.difficulty;
+            BallsLeft = Mathf.Max(5, data.moveCount);
+            _outOfBallsTimer = 0f;
+            _egoUsedThisLevel = false;
+
+            _art?.SetLevel(Difficulty);
+            BuildStage(data.stages[0]);
+            State = BSGameState.Warmup;
+
+            BSAudioManager.Instance?.PlayMusic(true);
+            BSAudioManager.Instance?.Play("Cart_Arrive", 0.7f);
+            UI?.ShowGameplay(CurrentLevel, Difficulty, BallsLeft, ClearedObjects, TotalObjects, RocketCount, WinStreak);
+
+            StartCoroutine(WarmupRoutine());
+        }
+
+        IEnumerator WarmupRoutine()
+        {
+            // Settle tall stacks with 50/12 solver before accepting shots.
+            for (int i = 0; i < 12; i++)
+                yield return new WaitForFixedUpdate();
+
+            for (int i = 0; i < _liveObjects.Count; i++)
+            {
+                if (_liveObjects[i] != null && _liveObjects[i].Body != null)
+                {
+                    _liveObjects[i].Body.linearVelocity = Vector3.zero;
+                    _liveObjects[i].Body.angularVelocity = Vector3.zero;
+                }
+            }
+
+            State = BSGameState.Playing;
+        }
+
+        void ClearStage()
+        {
+            _liveObjects.Clear();
+            TotalObjects = 0;
+            ClearedObjects = 0;
+            if (_stageContainer != null) Destroy(_stageContainer);
+            _stageContainer = null;
+        }
+
+        void BuildStage(BSLevelStageData stage)
+        {
+            _stageContainer = new GameObject($"Stage_Level{CurrentLevel}");
+            if (StagesRoot != null)
+            {
+                _stageContainer.transform.SetParent(StagesRoot, false);
+            }
+
+            var tableById = new Dictionary<int, BSLevelTableData>();
+            ActiveTableZ = 0f;
+
+            if (stage.tables != null)
+            {
+                for (int i = 0; i < stage.tables.Count; i++)
+                {
+                    var td = stage.tables[i];
+                    tableById[td.id] = td;
+                    if (i == 0) ActiveTableZ = td.pos.z;
+
+                    GameObject tgo = Registry != null && Registry.TablePrefab != null
+                        ? Instantiate(Registry.TablePrefab, _stageContainer.transform)
+                        : GameObject.CreatePrimitive(PrimitiveType.Cube);
+                    tgo.name = $"Table_{td.id}";
+                    var table = tgo.GetComponent<BSTable>() ?? tgo.AddComponent<BSTable>();
+                    table.Initialize(td, Registry != null ? Registry.DefaultPhysicsMat : null);
+                    tgo.AddComponent<BSTableSkin>().Build(Mathf.Max(1.5f, td.dim.x), Mathf.Max(1.5f, td.dim.y), td.movH || td.movV);
+                }
+            }
+
+            if (stage.objects != null && Registry != null)
+            {
+                for (int i = 0; i < stage.objects.Count; i++)
+                {
+                    var od = stage.objects[i];
+                    Vector3Int sz = od.size.ToVector3Int();
+                    var prefab = Registry.GetObjectPrefab(od.type, sz, out bool needsScale);
+                    if (prefab == null) continue;
+
+                    Vector3 tablePos = tableById.TryGetValue(od.tableId, out var td) ? td.pos.ToVector3() : new Vector3(0f, 2.9f, 0f);
+                    GameObject go = Instantiate(prefab, _stageContainer.transform);
+                    go.name = $"Obj_{i}_T{od.type}";
+                    go.transform.localPosition = tablePos + od.pos.ToVector3();
+                    go.transform.localRotation = od.rot.ToQuaternion();
+                    if (needsScale)
+                        go.transform.localScale = new Vector3(Mathf.Max(1, sz.x), Mathf.Max(1, sz.y), Mathf.Max(1, sz.z));
+
+                    var smash = go.GetComponent<BSSmashObject>() ?? go.AddComponent<BSSmashObject>();
+                    smash.Initialize(od.type, sz, tablePos.y + (StagesRoot != null ? StagesRoot.position.y : 0f), Registry.DefaultPhysicsMat, Registry.IcePhysicsMat);
+                    _liveObjects.Add(smash);
+                }
+            }
+
+            if (stage.blockers != null && Registry != null && Registry.BlockerPrefab != null)
+            {
+                for (int i = 0; i < stage.blockers.Count; i++)
+                {
+                    var bd = stage.blockers[i];
+                    var bgo = Instantiate(Registry.BlockerPrefab, _stageContainer.transform);
+                    bgo.name = $"Blocker_{i}";
+                    var blocker = bgo.GetComponent<BSBlocker>() ?? bgo.AddComponent<BSBlocker>();
+                    blocker.Initialize(bd);
+                }
+            }
+
+            TotalObjects = _liveObjects.Count;
+            ClearedObjects = 0;
+        }
+
+        public bool ConsumeBall()
+        {
+            if (!CanFire) return false;
+            BallsLeft--;
+            _outOfBallsTimer = 0f;
+            UI?.UpdateHud(BallsLeft, ClearedObjects, TotalObjects, RocketCount);
+            return true;
+        }
+
+        public void NotifyObjectCleared(BSSmashObject obj)
+        {
+            if (State != BSGameState.Playing && State != BSGameState.FailOffer) return;
+            ClearedObjects++;
+            UI?.UpdateHud(BallsLeft, ClearedObjects, TotalObjects, RocketCount);
+
+            if (ClearedObjects >= TotalObjects && TotalObjects > 0 && State != BSGameState.Win)
+            {
+                TriggerWin();
+            }
+        }
+
+        void TriggerWin()
+        {
+            State = BSGameState.Win;
+            WinStreak = Mathf.Min(3, WinStreak + 1);
+            int reward = 50 + BallsLeft * 5 + Difficulty * 30;
+            Coins += reward;
+            SaveState();
+
+            BSAudioManager.Instance?.Play("Level_Win", 1f);
+            BSAudioManager.Instance?.Play("Coin_Appear", 0.85f);
+            UI?.ShowWin(CurrentLevel, reward, BallsLeft, WinStreak);
+        }
+
+        void TriggerFailOffer()
+        {
+            State = BSGameState.FailOffer;
+            BSAudioManager.Instance?.Play("Level_Fail", 0.9f);
+            UI?.ShowFailOffer(Coins, WinStreak, _egoUsedThisLevel);
+        }
+
+        public void ContinueWithCoins()
+        {
+            if (State != BSGameState.FailOffer) return;
+            int cost = 100;
+            if (Coins >= cost)
+            {
+                Coins -= cost;
+                SaveState();
+            }
+            _egoUsedThisLevel = true;
+            BallsLeft += 5;
+            _outOfBallsTimer = 0f;
+            State = BSGameState.Playing;
+            BSAudioManager.Instance?.Play("Coin_Hit", 0.9f);
+            UI?.HidePopups();
+            UI?.UpdateHud(BallsLeft, ClearedObjects, TotalObjects, RocketCount);
+        }
+
+        public void RetryAfterFail()
+        {
+            WinStreak = 0;
+            Lives = Mathf.Max(1, Lives - 1);
+            SaveState();
+            StartLevel(CurrentLevel);
+        }
+
+        public void NextLevel()
+        {
+            StartLevel(CurrentLevel + 1);
+        }
+
+        public void UseRocketBooster()
+        {
+            if (State != BSGameState.Playing || RocketCount <= 0) return;
+            RocketCount--;
+            SaveState();
+            UI?.UpdateHud(BallsLeft, ClearedObjects, TotalObjects, RocketCount);
+            FireOpeningRocket();
+        }
+
+        public void BuyRockets(int amount, int cost)
+        {
+            if (Coins < cost) return;
+            Coins -= cost;
+            RocketCount += amount;
+            SaveState();
+            BSAudioManager.Instance?.Play("Coin_Hit", 0.9f);
+            UI?.RefreshMenuStats(CurrentLevel, Difficulty, Coins, Lives, WinStreak, RocketCount);
+        }
+
+        public void BuyLivesRefill(int cost)
+        {
+            if (Coins < cost || Lives >= 5) return;
+            Coins -= cost;
+            Lives = 5;
+            SaveState();
+            BSAudioManager.Instance?.Play("Coin_Hit", 0.9f);
+            UI?.RefreshMenuStats(CurrentLevel, Difficulty, Coins, Lives, WinStreak, RocketCount);
+        }
+
+        public void ClaimBonusCoins(int amount)
+        {
+            Coins += amount;
+            SaveState();
+            BSAudioManager.Instance?.Play("Coin_Appear", 0.9f);
+            UI?.RefreshMenuStats(CurrentLevel, Difficulty, Coins, Lives, WinStreak, RocketCount);
+        }
+
+        void FireOpeningRocket()
+        {
+            if (Registry == null) return;
+            Vector3 target = new Vector3(0f, 3.5f, ActiveTableZ);
+            for (int i = 0; i < _liveObjects.Count; i++)
+            {
+                if (_liveObjects[i] != null && !_liveObjects[i].IsCleared)
+                {
+                    target = _liveObjects[i].transform.position;
+                    break;
+                }
+            }
+            Vector3 start = Cannon != null ? Cannon.transform.position + Vector3.up * 1.4f : new Vector3(0f, 4f, -32f);
+            GameObject rgo = Registry.RocketPrefab != null
+                ? Instantiate(Registry.RocketPrefab, start, Quaternion.identity)
+                : GameObject.CreatePrimitive(PrimitiveType.Capsule);
+            rgo.name = "OpeningRocket";
+            var rocket = rgo.GetComponent<BSOpeningRocket>() ?? rgo.AddComponent<BSOpeningRocket>();
+            rocket.Launch(start, target);
+        }
+
+        public void ShakeCamera(float amp, float duration)
+        {
+            _shakeAmp = Mathf.Max(_shakeAmp, amp);
+            _shakeTime = Mathf.Max(_shakeTime, duration);
+        }
+
+        public void ShowTapMarker(Vector2 screenPos) => _art?.TapMarker(screenPos);
+
+        public void SpawnHitEffect(Vector3 at) => BSGameplayArt.Hit(at);
+
+        public void SpawnGroundDust(Vector3 at) => BSGameplayArt.Dust(at);
+
+        public void SpawnBreakEffect(BSObjectCategory cat, Vector3 at, int objectType = 0)
+        {
+            if (Registry == null) return;
+            if (cat == BSObjectCategory.JamJar)
+            {
+                int idx = Mathf.Clamp(objectType - 11, 0, 5);
+                if (Registry.JamJarExplodePrefabs != null && idx < Registry.JamJarExplodePrefabs.Length && Registry.JamJarExplodePrefabs[idx] != null)
+                    Destroy(Instantiate(Registry.JamJarExplodePrefabs[idx], at, Quaternion.identity), 2.5f);
+                if (Registry.JamJar3DPrefabs != null && idx < Registry.JamJar3DPrefabs.Length && Registry.JamJar3DPrefabs[idx] != null)
+                    Destroy(Instantiate(Registry.JamJar3DPrefabs[idx], at, Quaternion.identity), 2.5f);
+                return;
+            }
+            if (cat == BSObjectCategory.Ice)
+            {
+                if (Registry.IceBreakParticlePrefab != null)
+                    Destroy(Instantiate(Registry.IceBreakParticlePrefab, at, Quaternion.identity), 2.2f);
+                if (Registry.Ice3DParticlePrefab != null)
+                    Destroy(Instantiate(Registry.Ice3DParticlePrefab, at, Quaternion.identity), 2.2f);
+                return;
+            }
+            GameObject pf = cat switch
+            {
+                BSObjectCategory.Tnt => Registry.TntExplodeParticlePrefab,
+                BSObjectCategory.Stone => Registry.StoneBreakParticlePrefab,
+                _ => Registry.BoxBreakParticlePrefab
+            };
+            if (pf == null) return;
+            var fx = Instantiate(pf, at, Quaternion.identity);
+            Destroy(fx, 2.2f);
+        }
+    }
+}

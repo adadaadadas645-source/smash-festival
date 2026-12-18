@@ -1,0 +1,703 @@
+using System.Collections;
+using System.Collections.Generic;
+using UnityEngine;
+using UnityEngine.EventSystems;
+using UnityEngine.UI;
+using UnityEngine.Video;
+
+namespace BoomSmash
+{
+    /// The Captain's Balloon page: a lighthouse that scrolls, a bar of steps up its wall (the one of Arrow Smash's
+    /// climb: it fills up to a plate that carries the number, stops turn green with a burst as it passes them), a deck
+    /// with a chest at each stop and the captain's balloon beside it. The page opens where it was last seen and moves
+    /// to where the player is now, the view following; a chest reached opens by itself.
+    public partial class BSUIController
+    {
+        const float StepH = 125f, BarFoot = 480f, BarX = 100f, BarW = 108f, StopSize = 146f;
+        const float TowerX = -50f, TowerW = 300f, DeckX = 236f, DeckW = 290f, ChestW = 214f, BalloonH = 660f;
+
+        /// A transparent film (its picture over its alpha) with its own player; a still picture stands in until it runs.
+        class PackedFilm
+        {
+            public VideoPlayer Player;
+            public RawImage Screen;
+            public bool Running;
+        }
+
+        class TouchNotice : MonoBehaviour, IPointerDownHandler
+        {
+            public System.Action On;
+            public void OnPointerDown(PointerEventData e) => On?.Invoke();
+        }
+
+        GameObject _balPage, _balInfo, _balOpen;
+        ScrollRect _balScroll;
+        RectTransform _balWorld, _balFill, _balFlow, _balShine, _balHere, _balLamp, _balloon, _balPeek;
+        Text _balHereTxt, _balTimer, _balBadgeTxt, _balNextTxt;
+        CanvasGroup _balNext;
+        Image _balStill;
+        PackedFilm _balFilm, _chestFilm;
+        readonly List<Image> _balStops = new List<Image>(), _balChests = new List<Image>();
+        readonly List<GameObject> _balTicks = new List<GameObject>();
+        bool[] _balLit;
+        Coroutine _balRun;
+        bool _balMoving;
+        int _balTold = -1, _balSecond = -1;
+        float _balAt, _balTop, _balNextFrom;
+
+        RectTransform _chestCard, _chestPrizes;
+        Image _chestStill;
+        CanvasGroup _chestClaim;
+        bool _chestTaken;
+
+        static float StepY(float step) => BarFoot + step * StepH;
+
+        // ------------------------------------------------------------------ Building
+
+        static RectTransform AtFoot(Component c, float x, float y, float w, float h, float pivotY = 0f)
+        {
+            var rt = (RectTransform)c.transform;
+            rt.anchorMin = rt.anchorMax = Vector2.zero;
+            rt.pivot = new Vector2(0.5f, pivotY);
+            rt.anchoredPosition = new Vector2(x, y);
+            rt.sizeDelta = new Vector2(w, h);
+            return rt;
+        }
+
+        static RawImage Strip(Transform parent, string art, TextureWrapMode wrap, Rect uv)
+        {
+            var img = new GameObject(art, typeof(RectTransform), typeof(RawImage)).GetComponent<RawImage>();
+            img.transform.SetParent(parent, false);
+            img.raycastTarget = false;
+            var tex = Fest(art).texture;
+            tex.wrapMode = wrap;
+            img.texture = tex;
+            img.uvRect = uv;
+            return img;
+        }
+
+        Image BalArt(string name, string art)
+        {
+            var img = MakeArt(_balWorld, name, "Festival/" + art, Color.white, false);
+            img.raycastTarget = false;
+            return img;
+        }
+
+        PackedFilm MakeFilm(Transform parent, string clipName, bool loop)
+        {
+            var clip = Resources.Load<VideoClip>("Video/" + clipName);
+            var shader = Resources.Load<Shader>("Shaders/PackedAlphaFilm");
+            if (clip == null || shader == null) return null;
+            var film = new PackedFilm { Screen = new GameObject("Film", typeof(RectTransform), typeof(RawImage)).GetComponent<RawImage>() };
+            film.Screen.transform.SetParent(parent, false);
+            film.Screen.raycastTarget = false;
+            film.Screen.enabled = false;
+            film.Screen.material = new Material(shader);
+            // On an object that is always active, so it can get ready before its page is seen.
+            var p = film.Player = gameObject.AddComponent<VideoPlayer>();
+            p.playOnAwake = false;
+            p.clip = clip;
+            p.isLooping = loop;
+            p.renderMode = VideoRenderMode.RenderTexture;
+            p.targetTexture = new RenderTexture((int)clip.width, (int)clip.height, 0);
+            p.audioOutputMode = VideoAudioOutputMode.None;
+            p.skipOnDrop = true;
+            film.Screen.texture = p.targetTexture;
+            p.frameReady += (_, _) =>
+            {
+                p.sendFrameReadyEvents = false;
+                film.Running = film.Screen.enabled = true;
+            };
+            return film;
+        }
+
+        static void RunFilm(PackedFilm film)
+        {
+            if (film == null) return;
+            film.Running = film.Screen.enabled = false;
+            film.Player.sendFrameReadyEvents = true;
+            film.Player.Play();
+        }
+
+        static void RestFilm(PackedFilm film)
+        {
+            if (film == null) return;
+            film.Player.Stop();
+            film.Running = film.Screen.enabled = false;
+        }
+
+        void BuildBalloonPage(Transform root)
+        {
+            _balBadgeTxt = _menuRoot.transform.Find("EventBalloon/Pill/Txt").GetComponent<Text>();
+            _balLit = new bool[BSBalloon.Stops.Length];
+
+            _balPage = new GameObject("BalloonPage", typeof(RectTransform), typeof(Image), typeof(ScrollRect), typeof(RectMask2D), typeof(TouchNotice));
+            _balPage.transform.SetParent(root, false);
+            Stretch((RectTransform)_balPage.transform);
+            _balPage.GetComponent<Image>().color = new Color(0.02f, 0.66f, 0.98f);
+            _balPage.GetComponent<TouchNotice>().On = HidePeek;
+            _balScroll = _balPage.GetComponent<ScrollRect>();
+            _balScroll.viewport = (RectTransform)_balPage.transform;
+            _balScroll.horizontal = false;
+            _balScroll.movementType = ScrollRect.MovementType.Clamped;
+            BuildBalloonHead();
+            BuildChestOpening();
+            _balPage.SetActive(false);
+            BuildBalloonInfo(root);
+        }
+
+        /// Made when the page is first opened: it is tall, and laid out for the screen's real width.
+        void BuildBalloonWorld()
+        {
+            _balWorld = new GameObject("World", typeof(RectTransform)).GetComponent<RectTransform>();
+            _balWorld.SetParent(_balPage.transform, false);
+            _balWorld.SetAsFirstSibling();
+            _balWorld.anchorMin = Vector2.zero;
+            _balWorld.anchorMax = new Vector2(1f, 0f);
+            _balWorld.pivot = new Vector2(0.5f, 0f);
+            _balWorld.anchoredPosition = Vector2.zero;
+            _balScroll.content = _balWorld;
+
+            float w = _canvasRt.rect.width;
+            float groundH = w * 1536f / 1024f;
+            const float bodyW = TowerW * 0.95f;
+            float topW = bodyW / 0.785f, topH = topW * 1281f / 1020f, towerTop = StepY(BSBalloon.Last) + 190f;
+            _balTop = towerTop + topH + 420f;
+            _balWorld.sizeDelta = new Vector2(0f, _balTop);
+
+            // The sky's picture, every other copy mirrored so they join, the first one upside down on the ground's own sky.
+            var sky = Strip(_balWorld, "balloon_sky", TextureWrapMode.Mirror, new Rect(0f, 1f, 1f, (_balTop - groundH) / groundH));
+            AtFoot(sky, w / 2f, groundH - 1f, w, _balTop - groundH + 1f);
+            AtFoot(BalArt("Ground", "balloon_ground"), w / 2f, 0f, w, groundH);
+
+            // Decks stand behind the tower's edge.
+            var decks = new Image[BSBalloon.Stops.Length];
+            for (int i = 0; i < decks.Length; i++)
+            {
+                float y = StepY(BSBalloon.Stops[i]);
+                decks[i] = BalArt("Deck" + i, "balloon_deck");
+                float dh = DeckW * 521f / 700f;
+                AtFoot(decks[i], DeckX + DeckW / 2f, y - dh * 0.56f, DeckW, dh);
+            }
+            float towerFoot = w * 0.30f, tile = TowerW * 1264f / 493f;
+            var tower = Strip(_balWorld, "balloon_tower", TextureWrapMode.Repeat, new Rect(0f, 0f, 1f, (towerTop - towerFoot) / tile));
+            AtFoot(tower, TowerX + TowerW / 2f, towerFoot, TowerW, towerTop - towerFoot);
+            AtFoot(BalArt("TowerTop", "balloon_tower_top"), TowerX + TowerW / 2f + topW * (0.5f - 0.447f), towerTop - 4f, topW, topH);
+            float plinth = w / 1024f * 1.17f;
+            AtFoot(BalArt("Plinth", "balloon_foot"), 150f * plinth, (1536f - 1500f) * w / 1024f - 20f, 300f * plinth, 460f * plinth);
+
+            BuildBalloonBar();
+
+            for (int i = 0; i < decks.Length; i++)
+            {
+                int k = i;
+                float y = StepY(BSBalloon.Stops[i]);
+                var chest = MakeArt(_balWorld, "Chest" + i, "Festival/balloon_chest", Color.white);
+                AtFoot(chest, DeckX + DeckW * 0.53f, y + 12f, ChestW, ChestW * 0.95f);
+                var b = chest.gameObject.AddComponent<Button>();
+                b.transition = Selectable.Transition.None;
+                b.onClick.AddListener(() => Peek(k));
+                _balChests.Add(chest);
+                var tick = BalArt("Tick" + i, "balloon_tick");
+                AtFoot(tick, DeckX + DeckW * 0.53f + 74f, y + 2f, 104f, 82f);
+                _balTicks.Add(tick.gameObject);
+            }
+
+            _balloon = new GameObject("Balloon", typeof(RectTransform)).GetComponent<RectTransform>();
+            _balloon.SetParent(_balWorld, false);
+            AtFoot(_balloon, 0f, 0f, 400f * BalloonH / 720f, BalloonH);
+            _balStill = MakeArt(_balloon, "Still", "Festival/balloon_captain", Color.white);
+            _balStill.raycastTarget = false;
+            Center(_balStill.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(BalloonH * 0.52f, BalloonH * 0.945f));
+            _balFilm = MakeFilm(_balloon, "balloon_captain", true);
+            if (_balFilm != null) Stretch(_balFilm.Screen.rectTransform);
+
+            BuildPeek();
+        }
+
+        void BuildBalloonBar()
+        {
+            float foot = StepY(0f), top = StepY(BSBalloon.Last), inner = BarW * 65.8f / 140f;
+            AtFoot(Strip(_balWorld, "balloon_bar", TextureWrapMode.Repeat, new Rect(0f, 0f, 1f, (top - foot) / (BarW * 624f / 140f))), BarX, foot, BarW, top - foot);
+            _balFill = AtFoot(BalArt("Fill", "balloon_fill"), BarX, foot, inner, 0f);
+            // A light runs up the green now and then, inside it.
+            _balFlow = new GameObject("Flow", typeof(RectTransform), typeof(RectMask2D)).GetComponent<RectTransform>();
+            _balFlow.SetParent(_balWorld, false);
+            AtFoot(_balFlow, BarX, foot, inner, 0f);
+            var shine = MakeArt(_balFlow, "Shine", "Festival/fx_coin_glow", new Color(0.94f, 1f, 0.78f, 0.75f), false);
+            shine.raycastTarget = false;
+            _balShine = AtFoot(shine, inner / 2f, 0f, inner * 3.4f, 260f, 0.5f);
+            for (int i = 1; i < BSBalloon.Last; i++)
+            {
+                if (System.Array.IndexOf(BSBalloon.Stops, i) >= 0) continue;
+                AtFoot(MakePanel(_balWorld, "Notch", null, new Color(0.02f, 0.10f, 0.12f, 0.42f), false), BarX, StepY(i), inner, 4f).GetComponent<Image>().raycastTarget = false;
+                AtFoot(MakePanel(_balWorld, "Notch", null, new Color(1f, 1f, 1f, 0.28f), false), BarX, StepY(i) - 3f, inner, 3f).GetComponent<Image>().raycastTarget = false;
+            }
+            _balLamp = AtFoot(BalArt("Lamp", "balloon_glow"), BarX, 0f, StopSize * 1.9f, StopSize * 1.9f, 0.5f);
+            BarStop("balloon_stop_on", 0, out _);
+            for (int i = 0; i < BSBalloon.Stops.Length; i++) _balStops.Add(BarStop("balloon_stop_off", BSBalloon.Stops[i], out _));
+            var here = BarStop("balloon_here", 0, out _balHereTxt);
+            here.name = "Here";
+            _balHere = here.rectTransform;
+        }
+
+        /// A round badge of the bar; its middle is at 112 of the picture's 240 from the top.
+        Image BarStop(string art, int number, out Text txt)
+        {
+            var b = BalArt("Stop" + number, art);
+            AtFoot(b, BarX, StepY(number), StopSize, StopSize, 1f - 112f / 240f);
+            txt = MakeTxt(b.transform, "N", number.ToString(), number > 99 ? 44 : 54, Color.white);
+            Stretch(txt.rectTransform, 0f, StopSize * 16f / 240f, 0f, 0f);
+            Fit(txt, number > 99 ? 44 : 54);
+            return b;
+        }
+
+        void BuildBalloonHead()
+        {
+            var page = _balPage.transform;
+            var plate = MakeArt(page, "Title", "Festival/ui_popup_title", Color.white);
+            plate.raycastTarget = false;
+            Place(plate.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -112f), new Vector2(640f, 178f));
+            var title = MakeTxt(plate.transform, "Text", "Captain's Balloon", 56, Color.white);
+            Fit(title, 56);
+            Stretch(title.rectTransform, 80, 12, 80, 0);
+            var timer = MakeBar(page, "Timer", "ui_timer");
+            timer.raycastTarget = false;
+            Center(timer.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -316f), new Vector2(256f, 70f));
+            var clock = MakeArt(timer.transform, "Clock", "Festival/icon_clock", Color.white);
+            clock.raycastTarget = false;
+            Center(clock.rectTransform, new Vector2(0f, 0.5f), new Vector2(40f, 0f), new Vector2(62f, 62f));
+            _balTimer = MakeTxt(timer.transform, "Left", "", 34, Brown, TextAnchor.MiddleCenter, false);
+            Stretch(_balTimer.rectTransform, 66, 0, 12, 0);
+            var info = MakeArtBtn(page, "Info", "btn_info", () => OpenGuide(_balInfo));
+            Place(info.GetComponent<RectTransform>(), new Vector2(0f, 1f), new Vector2(34f, -128f), new Vector2(124f, 124f));
+            var close = MakeArtBtn(page, "Close", "btn_close", CloseBalloon);
+            Place(close.GetComponent<RectTransform>(), new Vector2(1f, 1f), new Vector2(-34f, -128f), new Vector2(124f, 124f));
+
+            var next = MakeBar(page, "Next", "ui_timer");
+            next.raycastTarget = false;
+            Center(next.rectTransform, new Vector2(0.5f, 0f), new Vector2(0f, 130f), new Vector2(860f, 92f));
+            _balNextTxt = MakeTxt(next.transform, "Text", "", 42, Brown, TextAnchor.MiddleCenter, false);
+            Fit(_balNextTxt, 42);
+            Stretch(_balNextTxt.rectTransform, 50, 4, 50, 4);
+            _balNext = Group(next.gameObject);
+            _balNext.blocksRaycasts = false;
+        }
+
+        void BuildBalloonInfo(Transform root) => _balInfo = MakeGuide(root, "BalloonInfo", "Captain's Balloon",
+            ("info_step_cans", "Win levels in a row to rise!"),
+            ("balloon_chest", "Reach a deck and open its chest!"),
+            ("balloon_captain", "Lose and drop to your last chest!"));
+
+        // ------------------------------------------------------------------ Opening and moving
+
+        void OpenBalloon()
+        {
+            if (_balWorld == null) BuildBalloonWorld();
+            float shown = BSBalloon.Shown;
+            for (int i = 0; i < _balChests.Count; i++)
+            {
+                DressChest(i);
+                _balLit[i] = false;
+                _balStops[i].sprite = Fest("balloon_stop_off");
+                _balStops[i].rectTransform.localScale = Vector3.one;
+            }
+            HidePeek();
+            _balOpen.SetActive(false);
+            _balTold = -1;
+            _balMoving = false;
+            _balScroll.enabled = true;
+            PlaceBalloon(shown);
+            LookAt(shown);
+            TellNext();
+            _balStill.enabled = true;
+            OpenPage(_balPage);
+            RunFilm(_balFilm);
+            if (_chestFilm != null) _chestFilm.Player.Prepare();
+            if (_balRun != null) StopCoroutine(_balRun);
+            _balRun = StartCoroutine(BalloonRun());
+        }
+
+        void CloseBalloon()
+        {
+            if (_balRun != null) StopCoroutine(_balRun);
+            _balRun = null;
+            BSBalloon.MarkShown();
+            ClosePage(_balPage);
+        }
+
+        void DressChest(int i)
+        {
+            bool open = i < BSBalloon.Opened;
+            _balChests[i].sprite = Fest(open ? "balloon_chest_opened" : "balloon_chest");
+            _balChests[i].rectTransform.sizeDelta = new Vector2(ChestW, ChestW * (open ? 574f / 560f : 516f / 560f));
+            _balTicks[i].SetActive(open);
+        }
+
+        void TellNext()
+        {
+            int next = BSBalloon.NextStop, more = next - BSBalloon.Step;
+            _balNextTxt.text = next < 0 ? "You reached the top!" : $"Win {more} more in a row for the next chest!";
+            _balNextFrom = Time.unscaledTime;
+        }
+
+        void LookAt(float step)
+        {
+            float view = ((RectTransform)_balPage.transform).rect.height;
+            _balWorld.anchoredPosition = new Vector2(0f, -Mathf.Clamp(StepY(step) - view * 0.44f, 0f, Mathf.Max(0f, _balTop - view)));
+        }
+
+        void PlaceBalloon(float step)
+        {
+            _balAt = step;
+            float y = StepY(step), w = _canvasRt.rect.width;
+            _balFill.sizeDelta = new Vector2(_balFill.sizeDelta.x, y - StepY(0f));
+            _balFlow.sizeDelta = new Vector2(_balFlow.sizeDelta.x, y - StepY(0f));
+            _balHere.anchoredPosition = _balLamp.anchoredPosition = new Vector2(BarX, y);
+            _balLamp.gameObject.SetActive(_balMoving);
+
+            // On the ground it stands on the launch pad; the first win lifts it off to its place by the tower.
+            float k = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(step)), bob = Mathf.Sin(Time.unscaledTime * 1.7f);
+            float fly = Mathf.Clamp(w - 240f, 740f, 800f);
+            _balloon.anchoredPosition = new Vector2(Mathf.Lerp(w * 0.674f, fly, k), Mathf.Lerp(w * 0.376f, StepY(Mathf.Max(1f, step)) - 130f + bob * 9f, k));
+            _balloon.localRotation = Quaternion.Euler(0f, 0f, Mathf.Sin(Time.unscaledTime * 1.1f) * 1.6f * k);
+
+            for (int i = 0; i < _balStops.Count; i++)
+                if (!_balLit[i] && step >= BSBalloon.Stops[i] - 0.01f) StartCoroutine(LightStop(i, _balMoving));
+                else if (_balLit[i] && step < BSBalloon.Stops[i] - 0.01f) { _balLit[i] = false; _balStops[i].sprite = Fest("balloon_stop_off"); }
+
+            int n = Mathf.FloorToInt(step + 0.01f);
+            if (n != _balTold)
+            {
+                _balTold = n;
+                _balHereTxt.text = n.ToString();
+                if (_balMoving) StartCoroutine(Jump(_balHere, 0.22f, 0.22f));
+            }
+            // Standing at a stop (or on the ground) its own badge tells the number.
+            _balHere.gameObject.SetActive(_balMoving || (n > 0 && System.Array.IndexOf(BSBalloon.Stops, n) < 0));
+        }
+
+        IEnumerator Jump(RectTransform rt, float by, float seconds)
+        {
+            for (float t = 0f; t < seconds; t += Mathf.Min(Time.unscaledDeltaTime, 0.05f))
+            {
+                float k = 1f - Mathf.Pow(1f - t / seconds, 3f);
+                rt.localScale = Vector3.one * (1f + by * Mathf.Sin(k * Mathf.PI));
+                yield return null;
+            }
+            rt.localScale = Vector3.one;
+        }
+
+        /// A stop reached turns green; when the bar passes it now, with a jump, a ring and sparks.
+        IEnumerator LightStop(int i, bool now)
+        {
+            _balLit[i] = true;
+            _balStops[i].sprite = Fest("balloon_stop_on");
+            if (!now) yield break;
+            BSAudioManager.Instance?.PlayUi("unlock");
+            StartCoroutine(Jump(_balStops[i].rectTransform, 0.4f, 0.42f));
+            yield return Sparks(_balWorld, new Vector2(BarX, StepY(BSBalloon.Stops[i])), StopSize);
+        }
+
+        IEnumerator Sparks(Transform parent, Vector2 at, float size)
+        {
+            var root = new GameObject("Sparks", typeof(RectTransform));
+            root.transform.SetParent(parent, false);
+            AtFoot(root.transform, at.x, at.y, 0f, 0f);
+            var g = Group(root);
+            g.blocksRaycasts = false;
+            var glow = MakeArt(root.transform, "Glow", "Festival/balloon_glow", Color.white);
+            Center(glow.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.one * size * 2.4f);
+            var dots = new RectTransform[12];
+            for (int j = 0; j < dots.Length; j++)
+            {
+                var dot = MakePanel(root.transform, "Dot", _circleSprite, j % 2 == 0 ? new Color(1f, 0.89f, 0.35f) : new Color(0.61f, 1f, 0.42f), false);
+                Center(dot.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.one * (j % 3 == 0 ? 20f : 14f));
+                dots[j] = dot.rectTransform;
+            }
+            for (float t = 0f; t < 0.62f; t += Mathf.Min(Time.unscaledDeltaTime, 0.05f))
+            {
+                float k = 1f - Mathf.Pow(1f - t / 0.62f, 3f);
+                for (int j = 0; j < dots.Length; j++)
+                {
+                    float a = j * Mathf.PI / 6f + 0.2f, r = size * (j % 2 == 0 ? 1.05f : 0.8f) * k;
+                    dots[j].anchoredPosition = new Vector2(Mathf.Cos(a) * r, Mathf.Sin(a) * r - 24f * k * k);
+                }
+                glow.rectTransform.localScale = Vector3.one * (0.6f + 0.6f * k);
+                g.alpha = 1f - k * k;
+                yield return null;
+            }
+            Destroy(root);
+        }
+
+        IEnumerator BalloonRun()
+        {
+            float from = BSBalloon.Shown, to = BSBalloon.Step;
+            yield return new WaitForSecondsRealtime(0.5f);
+            if (Mathf.Abs(to - from) > 0.01f)
+            {
+                bool up = to > from;
+                _balMoving = true;
+                _balScroll.enabled = false;
+                BSAudioManager.Instance?.PlayUi(up ? "whoosh" : "fail");
+                float seconds = up ? Mathf.Clamp((to - from) * 0.95f, 1.1f, 4f) : Mathf.Clamp((from - to) * 0.35f, 1.2f, 2.4f);
+                for (float t = 0f; t < seconds; t += Mathf.Min(Time.unscaledDeltaTime, 0.05f))
+                {
+                    float k = t / seconds;
+                    k = 0.5f - 0.5f * Mathf.Cos(k * Mathf.PI);
+                    _balAt = Mathf.Lerp(from, to, k);
+                    LookAt(_balAt);
+                    yield return null;
+                }
+                _balAt = to;
+                PlaceBalloon(to);
+                LookAt(to);
+                yield return new WaitForSecondsRealtime(0.15f);
+                _balMoving = false;
+                _balScroll.enabled = true;
+            }
+            BSBalloon.MarkShown();
+            TellNext();
+            if (BSBalloon.Due >= 0) yield return new WaitForSecondsRealtime(0.45f);
+            while (BSBalloon.Due >= 0) yield return OpenChest();
+            _balRun = null;
+            if (!BSBalloon.IntroSeen)
+            {
+                BSBalloon.MarkIntro();
+                OpenGuide(_balInfo);
+            }
+        }
+
+        void TickBalloon()
+        {
+            if (_balPage == null) return;
+            if (_balPage.activeSelf)
+            {
+                PlaceBalloon(_balAt);
+                if (_balFilm != null && _balStill.enabled == _balFilm.Running) _balStill.enabled = !_balFilm.Running;
+                float h = _balFlow.sizeDelta.y, run = Mathf.Min(h, 1500f), t = Time.unscaledTime / 2.6f % 1f / 0.6f;
+                _balShine.gameObject.SetActive(t < 1f && h > 30f);
+                _balShine.anchoredPosition = new Vector2(_balShine.anchoredPosition.x, h - run + Mathf.Lerp(-130f, run + 130f, t));
+                // The line about the next chest comes and goes.
+                float s = (Time.unscaledTime - _balNextFrom) % 9f;
+                _balNext.alpha = _balMoving || _balOpen.activeSelf ? 0f : Mathf.Clamp01(Mathf.Min(s / 0.4f, (5.4f - s) / 0.4f));
+            }
+            else if (_balFilm != null && _balFilm.Player.isPlaying)
+            {
+                RestFilm(_balFilm);
+                RestFilm(_chestFilm);
+            }
+
+            var left = BSBalloon.Left;
+            if (left.Seconds == _balSecond) return;
+            _balSecond = left.Seconds;
+            _balTimer.text = _balBadgeTxt.text = left.Days > 0 ? $"{left.Days}d {left.Hours}h" : $"{left.Hours}h {left.Minutes}m";
+        }
+
+        // ------------------------------------------------------------------ A look into a chest
+
+        void BuildPeek()
+        {
+            _balPeek = new GameObject("Peek", typeof(RectTransform)).GetComponent<RectTransform>();
+            _balPeek.SetParent(_balWorld, false);
+            Group(_balPeek.gameObject).blocksRaycasts = false;
+            _balPeek.gameObject.SetActive(false);
+        }
+
+        void HidePeek()
+        {
+            if (_balPeek != null) _balPeek.gameObject.SetActive(false);
+        }
+
+        void Peek(int i)
+        {
+            if (_balMoving) return;
+            BSAudioManager.Instance?.PlayUi("tap");
+            if (i < BSBalloon.Opened) { ShowToast("You already took this prize!"); return; }
+            bool same = _balPeek.gameObject.activeSelf && _balPeek.name == "Peek" + i;
+            HidePeek();
+            if (same) return;
+            _balPeek.name = "Peek" + i;
+            foreach (Transform c in _balPeek) Destroy(c.gameObject);
+            int n = BSBalloon.RocketsOf(i) > 0 ? 3 : 2;
+            float w = n * 140f + 50f;
+            AtFoot(_balPeek, DeckX + DeckW * 0.53f, StepY(BSBalloon.Stops[i]) + 12f + ChestW * 0.95f + 14f, w, 196f);
+            var tail = MakePanel(_balPeek, "Tail", null, new Color(1f, 0.76f, 0.10f), false);
+            Center(tail.rectTransform, new Vector2(0.5f, 0f), new Vector2(0f, 4f), new Vector2(40f, 40f));
+            tail.rectTransform.localRotation = Quaternion.Euler(0f, 0f, 45f);
+            var rim = MakePanel(_balPeek, "Face", Fest("ui_reward_tile"), Color.white);
+            rim.pixelsPerUnitMultiplier = 1.6f;
+            Stretch(rim.rectTransform);
+            AddPrizes(_balPeek, i, 140f, 96f, 40, false);
+            _balPeek.SetAsLastSibling();
+            _balPeek.gameObject.SetActive(true);
+            StartCoroutine(Jump(_balPeek, 0.12f, 0.2f));
+        }
+
+        static string Plus(int n) => "+" + n.ToString("#,0", System.Globalization.CultureInfo.InvariantCulture);
+
+        void AddPrizes(Transform parent, int chest, float cell, float icon, int size, bool light)
+        {
+            var list = new List<(string art, int n)> { ("icon_coin", BSBalloon.CoinsOf(chest)), ("icon_heart", BSBalloon.LivesOf(chest)) };
+            if (BSBalloon.RocketsOf(chest) > 0) list.Add(("icon_rockets", BSBalloon.RocketsOf(chest)));
+            for (int j = 0; j < list.Count; j++)
+            {
+                var slot = new GameObject("Prize" + j, typeof(RectTransform)).GetComponent<RectTransform>();
+                slot.SetParent(parent, false);
+                Center(slot, new Vector2(0.5f, 0.5f), new Vector2((j - (list.Count - 1) / 2f) * cell, 0f), new Vector2(cell, icon * 1.6f));
+                var pic = MakeArt(slot, "Icon", "Festival/" + list[j].art, Color.white);
+                pic.raycastTarget = false;
+                Center(pic.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0f, icon * 0.22f), new Vector2(icon, icon));
+                var t = MakeTxt(slot, "N", Plus(list[j].n), size, light ? Color.white : Navy, TextAnchor.MiddleCenter, light);
+                Center(t.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0f, -icon * 0.55f), new Vector2(cell, size * 1.4f));
+            }
+        }
+
+        // ------------------------------------------------------------------ A chest reached opens
+
+        void BuildChestOpening()
+        {
+            var dim = MakePanel(_balPage.transform, "Opening", null, new Color(0f, 0.03f, 0.16f, 0.78f), false);
+            Stretch(dim.rectTransform, -4f, -4f, -4f, -4f);
+            _balOpen = dim.gameObject;
+            _chestCard = new GameObject("Chest", typeof(RectTransform)).GetComponent<RectTransform>();
+            _chestCard.SetParent(dim.transform, false);
+            Center(_chestCard, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(1100f, 900f));
+            // The film's chest is 497 of its 880 wide, its foot 610 of 720 down; the still stands exactly there.
+            _chestStill = MakeArt(_chestCard, "Still", "Festival/balloon_chest", Color.white);
+            _chestStill.raycastTarget = false;
+            var s = _chestStill.rectTransform;
+            s.anchorMin = new Vector2(191f / 880f, 1f - 612f / 720f);
+            s.anchorMax = new Vector2(688f / 880f, 1f - 150f / 720f);
+            s.offsetMin = s.offsetMax = Vector2.zero;
+            _chestFilm = MakeFilm(_chestCard, "balloon_chest_open", false);
+            if (_chestFilm != null) Stretch(_chestFilm.Screen.rectTransform);
+            _chestPrizes = new GameObject("Prizes", typeof(RectTransform)).GetComponent<RectTransform>();
+            _chestPrizes.SetParent(dim.transform, false);
+            Center(_chestPrizes, new Vector2(0.5f, 0.5f), new Vector2(0f, 560f), new Vector2(900f, 320f));
+            var claim = MakeBarBtn(dim.transform, "Claim", "btn_green_large", "Claim", 62, () => _chestTaken = true);
+            Center(claim.GetComponent<RectTransform>(), new Vector2(0.5f, 0.5f), new Vector2(0f, -560f), new Vector2(500f, 156f));
+            _chestClaim = Group(claim.gameObject);
+            _balOpen.SetActive(false);
+        }
+
+        IEnumerator OpenChest()
+        {
+            int i = BSBalloon.Due;
+            HidePeek();
+            LookAt(BSBalloon.Stops[i]);
+            _balScroll.velocity = Vector2.zero;
+            // Given now, so a page closed or an app left in the middle loses nothing.
+            BSBalloon.Open();
+            BSGameManager.Instance.ClaimChest(BSBalloon.CoinsOf(i), BSBalloon.LivesOf(i), BSBalloon.RocketsOf(i));
+
+            foreach (Transform c in _chestPrizes) Destroy(c.gameObject);
+            _chestPrizes.localScale = Vector3.zero;
+            _chestClaim.alpha = 0f;
+            _chestClaim.blocksRaycasts = false;
+            _chestTaken = false;
+            _chestStill.enabled = true;
+            _chestStill.sprite = Fest("balloon_chest");
+            var g = Group(_balOpen);
+            g.alpha = 0f;
+            _balOpen.SetActive(true);
+            _balOpen.transform.SetAsLastSibling();
+
+            // It comes from its deck to the middle of the screen.
+            var deck = _balChests[i].rectTransform;
+            Vector2 a = _balOpen.transform.InverseTransformPoint(deck.TransformPoint(deck.rect.center));
+            float small = ChestW / (1100f * 497f / 880f);
+            _balChests[i].enabled = false;
+            for (float t = 0f; t < 0.45f; t += Mathf.Min(Time.unscaledDeltaTime, 0.05f))
+            {
+                float k = 1f - Mathf.Pow(1f - t / 0.45f, 3f);
+                g.alpha = Mathf.Min(1f, k * 1.4f);
+                _chestCard.anchoredPosition = Vector2.Lerp(a, Vector2.zero, k) + new Vector2(0f, Mathf.Sin(k * Mathf.PI) * 70f);
+                _chestCard.localScale = Vector3.one * Mathf.Lerp(small, 1f, k);
+                yield return null;
+            }
+            g.alpha = 1f;
+            _chestCard.anchoredPosition = Vector2.zero;
+            _chestCard.localScale = Vector3.one;
+            AddPrizes(_chestPrizes, i, 270f, 190f, 72, true);
+
+            RunFilm(_chestFilm);
+            float started = Time.realtimeSinceStartup, popped = 0f;
+            bool rang = false, filled = false;
+            while (!_chestTaken)
+            {
+                float now = Time.realtimeSinceStartup - started;
+                bool running = _chestFilm != null && _chestFilm.Running;
+                if (running && _chestStill.enabled) _chestStill.enabled = false;
+                // No film on this device: the chest still shakes and opens.
+                if (!running) _chestCard.localRotation = Quaternion.Euler(0f, 0f, now < 0.9f ? Mathf.Sin(now * 46f) * 3f : 0f);
+                if (now > 0.95f && !rang)
+                {
+                    rang = true;
+                    BSAudioManager.Instance?.PlayUi("unlock");
+                    if (!running) _chestStill.sprite = Fest("balloon_chest_opened");
+                }
+                if (now > 1.5f)
+                {
+                    if (!filled) { filled = true; BSAudioManager.Instance?.PlayUi("coins"); }
+                    popped = Mathf.Min(1f, popped + Mathf.Min(Time.unscaledDeltaTime, 0.05f) / 0.4f);
+                    float k = 1f - Mathf.Pow(1f - popped, 3f);
+                    _chestPrizes.localScale = Vector3.one * (k * (1f + 0.25f * Mathf.Sin(k * Mathf.PI)));
+                    _chestPrizes.anchoredPosition = new Vector2(0f, Mathf.Lerp(80f, 560f, k));
+                }
+                _chestClaim.alpha = Mathf.Clamp01((now - 2.2f) / 0.3f);
+                _chestClaim.blocksRaycasts = now > 2.3f;
+                yield return null;
+            }
+
+            _balChests[i].enabled = true;
+            DressChest(i);
+            for (float t = 0f; t < 0.28f; t += Mathf.Min(Time.unscaledDeltaTime, 0.05f))
+            {
+                g.alpha = 1f - t / 0.28f;
+                yield return null;
+            }
+            _balOpen.SetActive(false);
+            g.alpha = 1f;
+            RestFilm(_chestFilm);
+            if (_chestFilm != null) _chestFilm.Player.Prepare();
+            StartCoroutine(Jump((RectTransform)_balTicks[i].transform, 0.35f, 0.35f));
+            TellNext();
+            yield return new WaitForSecondsRealtime(0.4f);
+        }
+
+        // ------------------------------------------------------------------ After a win
+
+        public void ShowBalloonWon() => StartCoroutine(BalloonWon());
+
+        /// Once the coins and the ducks are in, a star drops into the balloon's badge and its page opens to show the climb.
+        IEnumerator BalloonWon()
+        {
+            yield return new WaitForSecondsRealtime(2.5f);
+            if (!HomeIsFree()) yield break;
+            var badge = (RectTransform)_menuRoot.transform.Find("EventBalloon");
+            var star = MakeArt(badge, "Won", "Festival/icon_score_star", Color.white);
+            star.raycastTarget = false;
+            Center(star.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(230f, -30f), new Vector2(120f, 120f));
+            for (float t = 0f; t < 0.8f; t += Mathf.Min(Time.unscaledDeltaTime, 0.05f))
+            {
+                float pop = Mathf.Clamp01(t / 0.25f), go = Mathf.Clamp01((t - 0.4f) / 0.4f);
+                go *= go;
+                star.rectTransform.anchoredPosition = Vector2.Lerp(new Vector2(230f, -30f), Vector2.zero, go);
+                star.rectTransform.localScale = Vector3.one * (pop * (1f + 0.3f * Mathf.Sin(pop * Mathf.PI)) * Mathf.Lerp(1f, 0.5f, go));
+                yield return null;
+            }
+            Destroy(star.gameObject);
+            yield return Jump(badge, 0.14f, 0.25f);
+            if (HomeIsFree()) OpenBalloon();
+        }
+
+        /// Nothing else was opened on the home page meanwhile.
+        bool HomeIsFree()
+        {
+            if (!_menuRoot.activeInHierarchy || !_nav.blocksRaycasts || _tab != 1 || _loadingScreen.activeSelf) return false;
+            foreach (var p in Overlays) if (p != null && p.activeSelf) return false;
+            return true;
+        }
+    }
+}

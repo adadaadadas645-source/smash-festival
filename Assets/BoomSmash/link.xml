@@ -1,0 +1,6 @@
+<linker>
+    <!-- The shop's SDK finds some of its parts by name. -->
+    <assembly fullname="UnityEngine.Purchasing" preserve="all" ignoreIfMissing="1"/>
+    <assembly fullname="UnityEngine.Purchasing.Stores" preserve="all" ignoreIfMissing="1"/>
+    <assembly fullname="UnityEngine.Purchasing.SecurityStub" preserve="all" ignoreIfMissing="1"/>
+</linker>

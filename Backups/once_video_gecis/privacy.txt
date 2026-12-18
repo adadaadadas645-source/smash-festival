@@ -1,0 +1,75 @@
+# Smash Festival Privacy Policy
+Effective date: December 17, 2026
+
+This policy explains what information Smash Festival ("the game", "we", "us": the developer of the game) collects, how we use, store and share it, and the choices and rights you have. It covers the game on Google Play and the App Store, its servers, its web pages and our support emails. If you do not agree with it, please do not use the game.
+
+# 1. Stored on your device
+• Game progress: your level, coins, lives, boosters and win streak
+• Duck Race, Captain's Balloon and daily gift progress
+• Your player name and picture
+• Sound, music and vibration settings
+
+# 2. Sent to our server
+• A random player ID and a device key made when you first accept the terms (not your name or email)
+• Your player name, picture, levels passed and points, shown to others on the leaderboards and in the Duck Race
+• Your country, worked out from your internet address, or from your phone's region when that is not possible. We keep only the country, never your exact location. Your internet address is also used to limit abuse
+• A copy of your game progress (cloud save), so that it can come back
+• If you choose to save your progress: a username, and your password kept only as an irreversible salted hash, never as plain text
+• Technical records: app version, platform, what was asked of the server and errors, kept for 30 days
+
+# 3. Purchases
+Purchases are made through Google Play or the Apple App Store. We receive only the product and its order or transaction details, and check with the store that the purchase is genuine. We never see your card number, bank details or address.
+
+# 4. Ads and tracking
+This version of the game contains no advertising network, no analytics and no tracking. If ads are added later, this policy will be updated first, and your permission will be asked wherever the law or your phone's rules require it.
+
+# 5. What we do not collect
+We do not ask for your real name or email to play. We do not access your contacts, camera, microphone, photos, files or precise location, and the game has no social network login and no chat.
+
+# 6. How we use information
+• To run the game, keep your progress and bring it back on a new phone
+• To show the leaderboards and the Duck Race and give their prizes
+• To check and deliver your purchases, each one once
+• To prevent cheating, fraud and abuse, and to find and fix errors
+• To answer support requests and meet legal duties
+
+Legal bases: performance of a contract (the game, cloud save, leaderboards and purchases), legitimate interests (security, fraud prevention, fixing errors) and legal obligation (purchase records).
+
+# 7. How we share information
+We do not sell your personal information. Other players see your player name, picture, country, levels and points, so please do not use your real name as your player name.
+
+These companies process data only on our behalf or handle payments:
+• Google Firebase / Cloud Firestore (our database)
+• Render (hosting of our game server)
+• Google Play and the Apple App Store (payments)
+
+We may also disclose information when the law, a court or an authority requires it, or to protect our rights and our players. If the game changes hands, information may pass to the new owner under this same policy.
+
+# 8. International transfers
+Your data may be processed in the European Union, the United States and other countries where these companies work, with the safeguards the law requires.
+
+# 9. Your choices
+• Delete your account and everything saved with it at any time in the game: Settings > Remove Account
+• Or on our web page, with your username and password: https://smash-backend-3056.onrender.com/api/v1/smash-festival/account/delete
+• Sound, music and vibration can be turned off in Settings
+
+# 10. Your rights
+Depending on where you live (for example under the EU GDPR, Turkey's KVKK or California's CCPA) you may have the right to see your data and get a copy, correct it, delete it, restrict or object to its use, and complain to a data protection authority. Write to iammustafakucukkoc@gmail.com with your player name, and your username if you have one. We answer within 30 days.
+
+# 11. How long we keep it
+• Data on your device: until you delete the game
+• Account, cloud save and leaderboard places: until you remove your account
+• Purchase records: as long as tax and commercial law requires, even after the account is removed
+• Technical records: 30 days
+
+# 12. Security
+Everything between the game and our server is encrypted (HTTPS), passwords are stored only as salted hashes, and purchases are checked on the server. No system is completely secure; if we learn of a breach we will give notice as the law requires.
+
+# 13. Children
+The game is for a general audience and is not directed at children under 13. We do not knowingly collect personal data from them (under 16 in some countries). If you believe your child has given us data, write to us and we will delete it.
+
+# 14. Changes
+We may update this policy. The current version is always here with its date, and important changes will be announced in the game.
+
+# Contact
+Questions, requests or data deletion: iammustafakucukkoc@gmail.com. We are the data controller.

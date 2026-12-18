@@ -1,0 +1,90 @@
+using UnityEngine;
+
+namespace BoomSmash
+{
+    public class BSTable : MonoBehaviour
+    {
+        public BSLevelTableData Data;
+        Rigidbody _rb;
+        Vector3 _basePos;
+        float _offsetH;
+        float _offsetV;
+        int _dirH = 1;
+        int _dirV = 1;
+
+        public void Initialize(BSLevelTableData data, PhysicsMaterial physMat)
+        {
+            Data = data;
+            _basePos = data.pos.ToVector3();
+            transform.localPosition = _basePos;
+            transform.localRotation = data.rot.ToQuaternion();
+
+            _dirH = data.dirH != 0 ? (int)Mathf.Sign(data.dirH) : 1;
+            _dirV = data.dirV != 0 ? (int)Mathf.Sign(data.dirV) : 1;
+
+            float width = Mathf.Max(1.5f, data.dim.x);
+            float depth = Mathf.Max(1.5f, data.dim.y);
+
+            // Toggle static base vs wheeled base for moving tables.
+            bool moves = data.movH || data.movV;
+            foreach (Transform child in transform)
+            {
+                if (child.name == "TableBottomWheels") child.gameObject.SetActive(moves);
+                else if (child.name == "TableBottom") child.gameObject.SetActive(!moves);
+                else if (child.name == "TableTop")
+                {
+                    child.localPosition = new Vector3(0f, -0.22f, 0f);
+                    child.localScale = new Vector3(width * 0.5f, 1f, depth * 0.5f);
+                }
+            }
+
+            // Disable immediately and destroy old decorative colliders, then add one exact flat top collider at y = 0.
+            foreach (var c in GetComponentsInChildren<Collider>(true))
+            {
+                c.enabled = false;
+                Destroy(c);
+            }
+
+            var topCol = gameObject.AddComponent<BoxCollider>();
+            topCol.size = new Vector3(width + 0.12f, 0.44f, depth + 0.12f);
+            topCol.center = new Vector3(0f, -0.22f, 0f);
+            if (physMat != null) topCol.sharedMaterial = physMat;
+
+            _rb = GetComponent<Rigidbody>();
+            if (_rb == null) _rb = gameObject.AddComponent<Rigidbody>();
+            _rb.isKinematic = true;
+            _rb.useGravity = false;
+            _rb.interpolation = RigidbodyInterpolation.Interpolate;
+        }
+
+        void FixedUpdate()
+        {
+            if (Data == null || _rb == null) return;
+            float dt = Time.fixedDeltaTime;
+
+            if (Data.movH && Data.movSpdH > 0.001f)
+            {
+                _offsetH += _dirH * Data.movSpdH * dt;
+                if (_offsetH >= Data.movHMax) { _offsetH = Data.movHMax; _dirH = -1; }
+                else if (_offsetH <= Data.movHMin) { _offsetH = Data.movHMin; _dirH = 1; }
+            }
+            if (Data.movV && Data.movSpdV > 0.001f)
+            {
+                _offsetV += _dirV * Data.movSpdV * dt;
+                if (_offsetV >= Data.movVMax) { _offsetV = Data.movVMax; _dirV = -1; }
+                else if (_offsetV <= Data.movVMin) { _offsetV = Data.movVMin; _dirV = 1; }
+            }
+
+            Vector3 targetPos = _basePos + new Vector3(_offsetH, _offsetV, 0f);
+            if (transform.parent != null)
+                _rb.MovePosition(transform.parent.TransformPoint(targetPos));
+            else
+                _rb.MovePosition(targetPos);
+
+            if (Data.doRot && Mathf.Abs(Data.rotSpd) > 0.001f)
+            {
+                _rb.MoveRotation(_rb.rotation * Quaternion.Euler(0f, Data.rotSpd * dt, 0f));
+            }
+        }
+    }
+}

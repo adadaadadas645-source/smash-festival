@@ -1,0 +1,108 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace BoomSmash
+{
+    public class BSAudioManager : MonoBehaviour
+    {
+        public static BSAudioManager Instance { get; private set; }
+
+        AudioSource _sfx;
+        AudioSource _music;
+        readonly Dictionary<string, AudioClip> _clips = new Dictionary<string, AudioClip>();
+        readonly Dictionary<string, float> _sfxThrottleDict = new Dictionary<string, float>();
+
+        public bool SoundOn { get; set; } = true;
+        public bool MusicOn { get; set; } = true;
+        public bool HapticsOn { get; set; } = true;
+
+        void Awake()
+        {
+            if (Instance != null && Instance != this) { Destroy(gameObject); return; }
+            Instance = this;
+            _sfx = gameObject.AddComponent<AudioSource>();
+            _sfx.playOnAwake = false;
+            _music = gameObject.AddComponent<AudioSource>();
+            _music.playOnAwake = false;
+            _music.loop = true;
+            _music.volume = 0.28f;
+
+            foreach (var c in Resources.LoadAll<AudioClip>("Audio"))
+            {
+                if (c != null) _clips[c.name] = c;
+            }
+        }
+
+        public void PlayMusic(bool gameplay)
+        {
+            if (_music == null) return;
+            string key = gameplay ? "Gameplay_Music" : "Homepage_Music";
+            if (!_clips.TryGetValue(key, out var clip)) return;
+            if (_music.clip == clip && _music.isPlaying) return;
+            _music.clip = clip;
+            _music.mute = !MusicOn;
+            if (MusicOn) _music.Play();
+        }
+
+        public void ApplySettings()
+        {
+            if (_sfx != null) _sfx.mute = !SoundOn;
+            if (_music != null)
+            {
+                _music.mute = !MusicOn;
+                if (MusicOn && !_music.isPlaying && _music.clip != null) _music.Play();
+            }
+        }
+
+        public void Play(string clipName, float volume = 0.85f, float pitchSpread = 0.06f, float minInterval = 0.045f)
+        {
+            if (!SoundOn || _sfx == null || string.IsNullOrEmpty(clipName)) return;
+            if (!_clips.TryGetValue(clipName, out var clip)) return;
+
+            float now = Time.unscaledTime;
+            if (_sfxThrottleDict.TryGetValue(clipName, out float last) && now - last < minInterval)
+                return;
+            _sfxThrottleDict[clipName] = now;
+
+            _sfx.pitch = 1f + Random.Range(-pitchSpread, pitchSpread);
+            _sfx.PlayOneShot(clip, volume);
+        }
+
+        public void PlayHitForCategory(BSObjectCategory cat, float speed)
+        {
+            if (speed < 2.2f) return;
+            float vol = Mathf.Clamp01(speed / 18f) * 0.75f;
+            switch (cat)
+            {
+                case BSObjectCategory.Can: Play("Can_Hit", vol); break;
+                case BSObjectCategory.Box: Play("Box_Hit", vol); break;
+                case BSObjectCategory.Stone: Play("Stone Hit", vol); break;
+                case BSObjectCategory.Ice: Play("Ice_Hit", vol); break;
+                case BSObjectCategory.Wormhole: Play("Portal_Hit", vol); break;
+                default: Play("BoxCylinder_Hit", vol); break;
+            }
+        }
+
+        public void PlayBreakForCategory(BSObjectCategory cat)
+        {
+            switch (cat)
+            {
+                case BSObjectCategory.Can: Play("Can_Break", 0.9f); break;
+                case BSObjectCategory.JamJar: Play("Jar_Break", 0.95f); break;
+                case BSObjectCategory.Box: Play("Box_Break", 0.9f); break;
+                case BSObjectCategory.Stone: Play("Stone_Break", 0.95f); break;
+                case BSObjectCategory.Ice: Play("Ice_Break", 0.95f); break;
+                case BSObjectCategory.Wormhole: Play("Portal_Break", 1f); break;
+                case BSObjectCategory.Tnt: Play("Rocket_Hit", 1f); break;
+            }
+        }
+
+        public void VibrateLight()
+        {
+            if (!HapticsOn) return;
+#if UNITY_IOS && !UNITY_EDITOR
+            Handheld.Vibrate();
+#endif
+        }
+    }
+}

@@ -1,0 +1,82 @@
+using UnityEngine;
+
+namespace BoomSmash
+{
+    /// The painted blue cannon: a stand that stays put and a barrel that turns towards the shot and kicks back.
+    /// Picture only: aiming, ball speed and the firing point still come from BSCannon.
+    public class BSCannonArt : MonoBehaviour
+    {
+        const float Distance = 5f;
+        const float MaxAim = 22f;   // degrees either way
+        const float AimShare = 0.72f;
+
+        // In stand widths, measured from the bottom centre of the stand.
+        const float BellyY = 0.578f;
+        const float BarrelWidth = 0.5435f;
+        const float BarrelCentreY = 0.794f;
+        const float MouthY = 1.17f;
+
+        Camera _cam;
+        Transform _barrel;
+        float _aim;
+        float _aimTarget;
+        float _kick;
+
+        public static BSCannonArt Create(Camera cam, BSCannon cannon)
+        {
+            if (cam == null) return null;
+            if (cannon != null)
+                foreach (var r in cannon.GetComponentsInChildren<Renderer>(true)) r.enabled = false;
+
+            var go = new GameObject("CannonArt");
+            go.transform.SetParent(cam.transform, false);
+            var art = go.AddComponent<BSCannonArt>();
+            art._cam = cam;
+
+            art.Part(go.transform, "Stand", "cannon_base", 1f, 6, 0f, true);
+            art._barrel = new GameObject("Barrel").transform;
+            art._barrel.SetParent(go.transform, false);
+            art._barrel.localPosition = new Vector3(0f, BellyY, 0f);
+            art.Part(art._barrel, "Body", "cannon_barrel", BarrelWidth, 7, BarrelCentreY - BellyY, false);
+            art.Part(go.transform, "Cap", "cannon_cap", 1f, 8, 0f, true);
+            art.LateUpdate();
+            return art;
+        }
+
+        void Part(Transform parent, string name, string sprite, float width, int order, float y, bool yIsBottom)
+        {
+            var sr = BSGameplayArt.NewSprite(parent, name, BSGameplayArt.Art(sprite), order);
+            Vector2 size = sr.sprite.bounds.size;
+            float s = width / size.x;
+            sr.transform.localScale = Vector3.one * s;
+            sr.transform.localPosition = new Vector3(0f, yIsBottom ? y + size.y * s * 0.5f : y, 0f);
+        }
+
+        /// Turns the barrel towards the tapped point and returns where its mouth will be.
+        public Vector3 Fire(Vector2 screenPos)
+        {
+            Vector3 pivot = _cam.WorldToScreenPoint(transform.TransformPoint(0f, BellyY, 0f));
+            Vector2 to = screenPos - (Vector2)pivot;
+            float angle = Mathf.Atan2(-to.x, Mathf.Max(1f, to.y)) * Mathf.Rad2Deg;
+            _aimTarget = Mathf.Clamp(angle * AimShare, -MaxAim, MaxAim);
+            _kick = 1f;
+            Vector3 mouth = Quaternion.Euler(0f, 0f, _aimTarget) * new Vector3(0f, MouthY - BellyY, 0f);
+            return transform.TransformPoint(new Vector3(0f, BellyY, 0f) + mouth);
+        }
+
+        void LateUpdate()
+        {
+            float viewH = 2f * Distance * Mathf.Tan(_cam.fieldOfView * 0.5f * Mathf.Deg2Rad);
+            float width = Mathf.Min(viewH * _cam.aspect * 0.37f, viewH * 0.175f);
+            transform.localPosition = new Vector3(0f, -viewH * 0.5f - width * 0.05f, Distance);
+            transform.localScale = Vector3.one * width;
+
+            _aim = Mathf.Lerp(_aim, _aimTarget, 1f - Mathf.Exp(-36f * Time.deltaTime));
+            _kick = Mathf.MoveTowards(_kick, 0f, Time.deltaTime * 6f);
+            var turn = Quaternion.Euler(0f, 0f, _aim);
+            _barrel.localRotation = turn;
+            _barrel.localPosition = new Vector3(0f, BellyY, 0f) - turn * Vector3.up * (_kick * 0.055f);
+            _barrel.localScale = new Vector3(1f + _kick * 0.05f, 1f - _kick * 0.07f, 1f);
+        }
+    }
+}

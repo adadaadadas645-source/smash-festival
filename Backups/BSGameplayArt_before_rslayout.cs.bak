@@ -1,0 +1,184 @@
+using UnityEngine;
+
+namespace BoomSmash
+{
+    /// Beach-festival look of the 3D gameplay scene: backdrop, cannon platform and short sprite effects.
+    /// Purely visual: it never adds, moves or removes a collider or rigidbody.
+    public class BSGameplayArt : MonoBehaviour
+    {
+        const float BackdropDistance = 300f;
+        const float HorizonFromTop = 0.515f; // where the 3D ground horizon sits on screen
+
+        static Material _trailMat;
+        static Texture2D _ballSkin;
+
+        Camera _cam;
+        SpriteRenderer _bg;
+        SpriteRenderer _platform;
+        BSCannonArt _cannon;
+        float _artHorizon;
+        float _artZoom;
+
+        public static Sprite Art(string name) => Resources.Load<Sprite>("Gameplay/" + name);
+
+        public static BSGameplayArt Create(Camera cam, BSCannon cannon)
+        {
+            if (cam == null) return null;
+            foreach (var n in new[] { "GroundCollider", "CannonPlatform" })
+            {
+                var go = GameObject.Find(n);
+                var r = go != null ? go.GetComponent<Renderer>() : null;
+                if (r != null) r.enabled = false; // the painted plaza replaces it, the collider stays
+            }
+
+            var art = new GameObject("GameplayArt").AddComponent<BSGameplayArt>();
+            art._cam = cam;
+            art._bg = NewSprite(cam.transform, "Backdrop", null, -100);
+            art._platform = NewSprite(cam.transform, "CannonPlatformArt", Art("prop_cannon_platform"), -50);
+            art._cannon = BSCannonArt.Create(cam, cannon);
+            art.SetLevel(0);
+            return art;
+        }
+
+        public void SetLevel(int difficulty)
+        {
+            bool hard = difficulty > 0;
+            _bg.sprite = Art(hard ? "bg_gameplay_hard" : "bg_gameplay");
+            _artHorizon = hard ? 0.425f : 0.53f;
+            _artZoom = hard ? 1.22f : 1f;
+            Layout();
+        }
+
+        void LateUpdate() => Layout();
+
+        void Layout()
+        {
+            if (_bg == null || _bg.sprite == null) return;
+            float h = 2f * Mathf.Tan(_cam.fieldOfView * 0.5f * Mathf.Deg2Rad);
+            float w = h * _cam.aspect;
+
+            Vector2 art = _bg.sprite.bounds.size;
+            float viewH = h * BackdropDistance, viewW = w * BackdropDistance;
+            float scale = Mathf.Max(viewH / art.y * _artZoom, viewW / art.x) * 1.01f;
+            float artH = art.y * scale;
+            // Line the painted horizon up with the 3D one, without ever uncovering an edge.
+            float slack = (artH - viewH) * 0.5f;
+            float y = Mathf.Clamp((0.5f - HorizonFromTop) * viewH - (0.5f - _artHorizon) * artH, -slack, slack);
+            _bg.transform.localPosition = new Vector3(0f, y, BackdropDistance);
+            _bg.transform.localScale = Vector3.one * scale;
+
+            const float platformDistance = 8.2f;
+            float pw = w * platformDistance * 1.12f;
+            float ps = pw / _platform.sprite.bounds.size.x;
+            _platform.transform.localPosition = new Vector3(0f, -h * platformDistance * 0.5f + _platform.sprite.bounds.size.y * ps * 0.40f, platformDistance);
+            _platform.transform.localScale = Vector3.one * ps;
+        }
+
+        public static SpriteRenderer NewSprite(Transform parent, string name, Sprite sprite, int order)
+        {
+            var go = new GameObject(name);
+            go.transform.SetParent(parent, false);
+            var sr = go.AddComponent<SpriteRenderer>();
+            sr.sprite = sprite;
+            sr.sortingOrder = order;
+            sr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            return sr;
+        }
+
+        /// Blue skin and light trail for a freshly fired ball.
+        public static void DressBall(GameObject ball)
+        {
+            if (_ballSkin == null) _ballSkin = Resources.Load<Texture2D>("Gameplay/tex_ball_skin");
+            foreach (var r in ball.GetComponentsInChildren<MeshRenderer>(true))
+            {
+                var m = r.material;
+                if (_ballSkin != null && m.HasProperty("_BaseMap")) m.SetTexture("_BaseMap", _ballSkin);
+            }
+
+            if (_trailMat == null)
+            {
+                _trailMat = new Material(Shader.Find("Sprites/Default"));
+                var t = Art("fx_ball_trail");
+                if (t != null) _trailMat.mainTexture = t.texture;
+            }
+            var trail = ball.AddComponent<TrailRenderer>();
+            trail.sharedMaterial = _trailMat;
+            trail.time = 0.07f;
+            trail.minVertexDistance = 0.2f;
+            trail.startWidth = 0.75f;
+            trail.endWidth = 0.25f;
+            trail.alignment = LineAlignment.View;
+            trail.textureMode = LineTextureMode.Stretch;
+            trail.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            trail.sortingOrder = 4;
+            trail.Clear();
+        }
+
+        // ---------------------------------------------------------------- one-shot effects
+
+        /// Barrel swing, flash and tap marker for one shot.
+        public void ShowShot(Vector2 screenPos)
+        {
+            if (_cannon != null) MuzzleFlash(_cannon.Fire(screenPos));
+            TapMarker(screenPos);
+        }
+
+        static void MuzzleFlash(Vector3 at)
+        {
+            BSSpriteFx.Spawn("fx_muzzle_flash", at, 0.28f, 0.62f, 0.11f, 20);
+            for (int i = -1; i <= 1; i++)
+                BSSpriteFx.Spawn("fx_smoke", at + new Vector3(i * 0.12f, 0.04f, 0f), 0.13f, 0.30f, 0.38f, 18, new Vector3(i * 0.30f, 0.45f, 0f), 0.70f);
+        }
+
+        public static void Hit(Vector3 at) =>
+            BSSpriteFx.Spawn("fx_hit", at + Vector3.back * 0.6f, 0.9f, 2.6f, 0.20f, 22);
+
+        public static void Dust(Vector3 at) =>
+            BSSpriteFx.Spawn("fx_smoke", at + Vector3.back * 0.4f, 0.5f, 1.3f, 0.40f, 12, Vector3.up * 0.7f, 0.65f);
+
+        void TapMarker(Vector2 screenPos)
+        {
+            const float d = 5f;
+            var fx = BSSpriteFx.Spawn("fx_aim", _cam.ScreenToWorldPoint(new Vector3(screenPos.x, screenPos.y, d)), 0.20f, 0.13f, 0.18f, 40);
+            if (fx != null) fx.transform.SetParent(_cam.transform, true);
+        }
+    }
+
+    /// A camera-facing sprite that scales, fades and removes itself.
+    public class BSSpriteFx : MonoBehaviour
+    {
+        SpriteRenderer _sr;
+        float _from, _to, _life, _t, _alpha;
+        Vector3 _velocity;
+
+        public static BSSpriteFx Spawn(string art, Vector3 at, float fromSize, float toSize, float life, int order, Vector3 velocity = default, float alpha = 1f)
+        {
+            var sprite = BSGameplayArt.Art(art);
+            if (sprite == null) return null;
+            var sr = BSGameplayArt.NewSprite(null, art, sprite, order);
+            sr.transform.position = at;
+            var fx = sr.gameObject.AddComponent<BSSpriteFx>();
+            float unit = 1f / Mathf.Max(0.01f, sprite.bounds.size.y);
+            fx._sr = sr; fx._from = fromSize * unit; fx._to = toSize * unit; fx._life = life; fx._velocity = velocity; fx._alpha = alpha;
+            fx.Apply();
+            return fx;
+        }
+
+        void Update()
+        {
+            _t += Time.deltaTime;
+            if (_t >= _life) { Destroy(gameObject); return; }
+            transform.position += _velocity * Time.deltaTime;
+            Apply();
+        }
+
+        void Apply()
+        {
+            float k = Mathf.Clamp01(_t / _life);
+            float eased = 1f - (1f - k) * (1f - k);
+            transform.localScale = Vector3.one * Mathf.Lerp(_from, _to, eased);
+            if (Camera.main != null) transform.rotation = Camera.main.transform.rotation;
+            _sr.color = new Color(1f, 1f, 1f, _alpha * Mathf.Clamp01((1f - k) * 2f));
+        }
+    }
+}
