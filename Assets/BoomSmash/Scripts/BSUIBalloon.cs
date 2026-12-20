@@ -136,6 +136,15 @@ namespace BoomSmash
             _balPage = new GameObject("BalloonPage", typeof(RectTransform), typeof(Image), typeof(ScrollRect), typeof(RectMask2D), typeof(TouchNotice));
             _balPage.transform.SetParent(root, false);
             Stretch((RectTransform)_balPage.transform);
+            // While the label says Claim, nothing on the home page is for tapping: a tap opens the balloon.
+            _claimWall = new GameObject("ClaimWall", typeof(RectTransform), typeof(Image), typeof(Button));
+            _claimWall.transform.SetParent(root, false);
+            Stretch((RectTransform)_claimWall.transform);
+            _claimWall.GetComponent<Image>().color = Color.clear;
+            var wall = _claimWall.GetComponent<Button>();
+            wall.transition = Selectable.Transition.None;
+            wall.onClick.AddListener(() => _claimFor = Mathf.Max(_claimFor, 10f));
+            _claimWall.SetActive(false);
             _balPage.GetComponent<Image>().color = new Color(0.02f, 0.66f, 0.98f);
             _balPage.GetComponent<TouchNotice>().On = HidePeek;
             _balScroll = _balPage.GetComponent<ScrollRect>();
@@ -821,10 +830,17 @@ namespace BoomSmash
             _balBadgeGreen.gameObject.SetActive(claim);
             _balBadgeClaim.gameObject.SetActive(claim);
             StartByItself(claim || BSBalloon.Over || BSBalloon.Fresh);
+            bool wall = claim && HomeIsFree() && !_balPage.activeSelf;
+            if (_claimWall.activeSelf != wall)
+            {
+                _claimWall.SetActive(wall);
+                if (wall) _claimWall.transform.SetAsLastSibling();
+            }
             _balBadgePill.localScale = Vector3.one * (claim ? 1.05f + 0.05f * Mathf.Sin(Time.unscaledTime * 5f) : 1f);
         }
 
         float _claimFor;
+        GameObject _claimWall;
 
         /// The label says Claim, or a new balloon begins, and nothing else is going on: the balloon's page opens by itself. Also
         /// when the app was closed, or the page left, before the chest was given.
@@ -833,6 +849,7 @@ namespace BoomSmash
             bool now = wants && !_balPrizing && !_raceNext && BSBackend.RaceEnded == null && !_cupRising && !_balComing && !_balBadgeWaits && _balRun == null && !_balPage.activeSelf && HomeIsFree();
             _claimFor = now ? _claimFor + Mathf.Min(Time.unscaledDeltaTime, 0.05f) : 0f;
             if (_claimFor < 0.7f) return;
+            _claimWall.SetActive(false);
             _claimFor = 0f;
             BSAudioManager.Instance?.PlayUi("unlock");
             OpenBalloon();

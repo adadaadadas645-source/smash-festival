@@ -162,9 +162,9 @@ namespace BoomSmash
             b.y = Mathf.Clamp(b.y, low, Mathf.Max(low, top));
             BSBlocker m;
             if (kind == BSObstacleKind.Propeller)
-                m = MakePropeller(a, Mathf.Clamp(d.width * 1.1f, 1.5f, 3.2f), Mathf.Abs(d.rotInSecEuler) > 0.01f ? -Mathf.Clamp(d.rotInSecEuler, -130f, 130f) : -70f);
+                m = MakePropeller(a, Mathf.Clamp(d.width * 1.1f, 2.5f, 3.6f), Mathf.Abs(d.rotInSecEuler) > 0.01f ? -Mathf.Clamp(d.rotInSecEuler, -130f, 130f) : -70f);
             else
-                m = MakeShield(a, Mathf.Clamp(d.width * 0.8f, 1.5f, 2.3f));
+                m = MakeShield(a, Mathf.Clamp(d.width * 0.8f, 2f, 2.8f));
             if (goes)
             {
                 m.From = a;
@@ -191,7 +191,7 @@ namespace BoomSmash
 
         static void Shields()
         {
-            float h = Mathf.Clamp(_stack.size.y * 0.4f, 1.7f, 2.7f), w = h / Shape("prop_shield");
+            float h = Mathf.Clamp(_stack.size.y * 0.45f, 2.3f, 3.2f), w = h / Shape("prop_shield"); // never small beside the stack
             // Two on a tall stack, from opposite sides and out of step.
             int count = _stack.size.y >= 7.5f ? 2 : 1;
             for (int i = 0; i < count; i++)
@@ -232,7 +232,7 @@ namespace BoomSmash
 
         static void Propeller()
         {
-            float half = Mathf.Clamp(_stack.extents.x * 1.05f, 1.8f, 3.6f), z = _front - 1.2f;
+            float half = Mathf.Clamp(Mathf.Max(_stack.extents.x * 1.05f, _stack.size.y * 0.4f), 2.5f, 3.8f), z = _front - 1.2f; // a narrow stack still gets a big one
             var m = MakePropeller(new Vector3(_stack.center.x, Seen(_stack.min.y + Mathf.Max(half * 0.75f, _stack.size.y * 0.5f), z), z), half, -70f * _pace);
             Pole(m.transform, 0, 0f);
         }
