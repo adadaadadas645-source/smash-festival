@@ -5,8 +5,9 @@ namespace BoomSmash
 {
     /// Jump Rush: a 100-player, 7-step seaside festival survival challenge across 3 stages.
     /// Beat 7 levels in a row on the first try to reach the Golden Festival Stage and win a share of the grand prize
-    /// (Stage 1: 1500, Stage 2: 3000, Stage 3: 3000). Failing drops the player into the sea; one "Try Again" retry is
-    /// offered, and a second failure starts a 30-minute cooldown before the next Jump Rush opens.
+    /// (Stage 1: 1500, Stage 2: 3000, Stage 3: 3000). Players drop out step by step until 3-5 are left on the last float.
+    /// Failing drops the player into the sea and starts a 30-minute cooldown before they can join a new race with the bots.
+    /// A round won leaves its prize waiting for the home page, where it is shown like the month's prizes.
     public static class BSJumpRace
     {
         public const int TotalSteps = 7;
@@ -28,6 +29,8 @@ namespace BoomSmash
         const string TryKey = "bs_jump_tries";         // 0 = first attempt, 1 = used Try Again
         const string CoolEndKey = "bs_jump_cool_end";  // UTC ticks when cooldown ends
         const string SeedKey = "bs_jump_seed";
+        const string PrizeKey = "bs_jump_prize";         // coins of a round won, not yet shown
+        const string PrizeRoundKey = "bs_jump_prize_round"; // 1..3, the round they were won in
 
         public enum RunState { Idle = 0, Active = 1, Cooldown = 2 }
 
@@ -144,9 +147,9 @@ namespace BoomSmash
 
         static int NextSurvivors(int current, int nextStep)
         {
-            // Smooth, exciting elimination curve from 100 down to ~5–9 finalists at step 7.
-            int[] targetMin = { 100, 62, 40, 25, 16, 10, 6, 4 };
-            int[] targetMax = { 100, 76, 52, 34, 22, 15, 10, 8 };
+            // From 100 down step by step, until only 3-5 are left on the last float.
+            int[] targetMin = { 100, 60, 38, 22, 13, 8, 5, 3 };
+            int[] targetMax = { 100, 74, 50, 32, 20, 12, 8, 5 };
             int lo = Mathf.Clamp(targetMin[nextStep], 1, Mathf.Max(1, current - 1));
             int hi = Mathf.Clamp(targetMax[nextStep], lo, Mathf.Max(lo, current - 1));
             return UnityEngine.Random.Range(lo, hi + 1);
@@ -157,6 +160,7 @@ namespace BoomSmash
         {
             Roll();
             if (State != RunState.Active || PendingFall) return;
+            if (Step >= TotalSteps) return; // the round is already won, its finish just not shown yet
             PlayerPrefs.SetInt(FallKey, 1);
             PlayerPrefs.Save();
         }
@@ -175,8 +179,10 @@ namespace BoomSmash
             int survivors = Mathf.Max(1, Players);
             int prize = GrandPrize;
             int share = Mathf.Max(50, Mathf.RoundToInt(prize / (float)survivors));
-            int nextStage = (Stage + 1) % StagePrizes.Length;
+            int stage = Stage, nextStage = (stage + 1) % StagePrizes.Length;
 
+            PlayerPrefs.SetInt(PrizeKey, PlayerPrefs.GetInt(PrizeKey, 0) + share);
+            PlayerPrefs.SetInt(PrizeRoundKey, stage + 1);
             PlayerPrefs.SetInt(StageKey, nextStage);
             PlayerPrefs.SetInt(StateKey, (int)RunState.Idle);
             PlayerPrefs.SetInt(StepKey, 0);
@@ -189,7 +195,20 @@ namespace BoomSmash
             return share;
         }
 
-        /// Ends the failed run into the 30-minute cooldown (after second failure or if player declines retry).
+        /// A round won whose prize the home page has not shown yet.
+        public static bool PrizeWaits => PlayerPrefs.GetInt(PrizeKey, 0) > 0;
+        public static int PrizeCoins => PlayerPrefs.GetInt(PrizeKey, 0);
+        public static int PrizeRound => Mathf.Clamp(PlayerPrefs.GetInt(PrizeRoundKey, 1), 1, StagePrizes.Length);
+
+        /// The prize was shown and taken.
+        public static void TakePrize()
+        {
+            PlayerPrefs.DeleteKey(PrizeKey);
+            PlayerPrefs.DeleteKey(PrizeRoundKey);
+            PlayerPrefs.Save();
+        }
+
+        /// Ends the failed run into the 30-minute cooldown.
         public static void EnterCooldown()
         {
             var end = DateTime.UtcNow.AddMinutes(CooldownMinutes);

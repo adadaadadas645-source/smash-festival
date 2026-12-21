@@ -211,3 +211,63 @@ Vertical 3:4 portrait background for a mobile game event popup in "Smash Festiva
 ```text
 A single compact floating tropical carnival prize island platform seen from the front and slightly above, 1024x1024, for my casual mobile game "Smash Festival". Follow the attached image's exact 4K HD glossy 3D cartoon style: chunky rounded toy-like shapes, rich clean colours (royal blue, warm polished gold, bright emerald turquoise, warm wood, cream), soft sunlight from the upper left. A round teal-and-gold floating wooden carnival island deck with short chunky wooden front steps descending to the waterline, two short wooden mooring bollards wrapped with cream rope on the front left and front right corners, a gleaming royal-blue-and-gold open treasure chest in the centre overflowing with a big sparkling mountain of shiny golden star coins spilling across the deck, and two cute small sunny palm trees tucked behind the left and right sides of the chest. Compact, cleanly silhouette-framed, NO water around it, NO sky, NO sign, NO tent. Single object, centred, fully visible with a small even margin, front view. Ultra sharp 4K HD render, transparent background PNG with alpha (if transparency is impossible, plain flat #FF00FF background). No water reflection, no ground shadow, no text, no letters, no numbers, no watermark, no checkerboard.
 ```
+
+---
+
+## C. Canlı deniz sürümü için yeni görseller (250–258, isteğe bağlı)
+
+Kod bu adları arar; dosya yoksa eskisini (`jump_track_bg`, `jump_pad`, `jump_start_pier`, `jump_prize_stage`) kullanır. Üretince
+`Assets/BoomSmash/Resources/UI/Festival/` içine bu adla koy; Unity otomatik sprite yapar, kod değişikliği gerekmez.
+
+Önemli kural: şamandıranın, iskelenin ve sahnenin görselinde **su olmasın** (halka, köpük, sıçrama, parıltı yok). Su, köpük ve
+dalgaları oyun canlı çiziyor; görselde su olursa denizin üstüne yapıştırılmış gibi duruyor.
+
+### 250. Yarış denizi arka planı: `jump_sea_bg` (1080 × 2340, dolu arka plan)
+**Ek:** `Design/Referans/ana_sayfa.png`
+
+```text
+A bright tropical festival sea seen from a high three-quarter angle, portrait mobile game background. The horizon line is a perfectly straight line exactly one quarter from the top of the image. Above the horizon: clear blue sky with a few soft rounded white clouds, a warm golden sun glow low on the horizon, and at the far left and far right small distant festival islands on the horizon (a tiny lighthouse, a tiny ferris wheel, palm trees, striped tents), all small and far away. Below the horizon: open calm water only, smooth turquoise near the horizon getting deeper and richer royal blue toward the bottom, gentle painted light reflections and a soft sparkling sun path under the sun. Nothing at all on the water: no boats, no floats, no rocks, no foam rings, no plants, and nothing hanging over the water (no palm leaves or flags in the corners). Style: polished stylised casual mobile game art, clean rich colours: turquoise, royal blue, cream, warm gold. No text, no letters, no numbers, no watermark.
+```
+
+### 251. Zıplama şamandırası: `jump_float_pad` (1536 × 1024, şeffaf PNG)
+**Ek:** `Assets/BoomSmash/Resources/UI/Festival/jump_pad.png`
+
+```text
+A round inflatable festival trampoline float in the same style as the reference, seen from a high three-quarter angle: a thick glossy inflatable ring with wide royal blue and cream stripes, small golden stars on the blue stripes, a shiny golden rope trim around the top edge, little golden posts and a coral red pennant scallop around the side, and a taut turquoise trampoline surface in the middle with a big glossy red star. Centred, about 85% of the image width. Its bottom edge is clean and dry: absolutely no water, no splash, no ripples, no foam, no glow and no reflection under it. Style: polished stylised 3D-rendered casual mobile game art, rounded chunky toy-like shapes, glossy finish, soft light from the upper left, rich clean colours: royal blue, cream, warm gold, small coral red accents. Transparent background PNG (if transparency is impossible, plain flat #FF00FF background). No ground shadow, no text, no letters, no numbers, no watermark, no checkerboard.
+```
+
+### 252. Başlangıç iskelesi: `jump_float_pier` (1640 × 960, şeffaf PNG)
+**Ek:** `Assets/BoomSmash/Resources/UI/Festival/jump_start_pier.png`
+
+```text
+A small floating wooden start dock in the same style as the reference, seen from a high three-quarter angle: warm honey wooden planks, a royal blue and cream striped skirt with golden scallops along the front, thick golden corner posts with round golden caps and two small coral red flags at the back corners, a thick cream rope looping along the front edge. Centred, about 85% of the image width. Its bottom edge is clean and dry: absolutely no water, no splash, no ripples, no foam, no glow under it. Style: polished stylised 3D-rendered casual mobile game art, rounded chunky toy-like shapes, glossy finish, soft light from the upper left, rich clean colours: royal blue, cream, warm gold, small coral red accents. Transparent background PNG (if transparency is impossible, plain flat #FF00FF background). No ground shadow, no text, no letters, no numbers, no watermark, no checkerboard.
+```
+
+### 253. Ödül sahnesi: `jump_float_stage` (1536 × 1024, şeffaf PNG)
+**Ek:** `Assets/BoomSmash/Resources/UI/Festival/jump_prize_stage.png`
+
+```text
+A round floating golden festival prize stage in the same style as the reference, seen from a high three-quarter angle: a wide round wooden stage floor, a glossy royal blue and cream striped base with golden trim and tiny warm light bulbs, short wooden steps coming down toward the viewer at the front, golden railing posts around the edge, and at the back a curved golden arch with a big shiny golden star on top, small red hibiscus flowers and colourful pennants. The middle of the floor is EMPTY (a treasure chest will be placed there). Centred, about 85% of the image width. Its bottom edge is clean and dry: absolutely no water, no splash, no ripples, no foam, no glow under it. Style: polished stylised 3D-rendered casual mobile game art, rounded chunky toy-like shapes, glossy finish, soft light from the upper left, rich clean colours: royal blue, cream, warm gold, small coral red accents. Transparent background PNG (if transparency is impossible, plain flat #FF00FF background). No ground shadow, no text, no letters, no numbers, no watermark, no checkerboard.
+```
+
+### 254. Suya sert düşme sıçraması: `jump_fx_splash` (1024 × 1024, şeffaf PNG)
+
+```text
+A big cartoon water splash seen from the side, as when someone falls hard into the sea: a wide crown of water shooting up and outward, chunky curling sheets of white and light turquoise water, many round droplets flying out, bright white foam at the base. The base of the splash sits at 10% from the bottom of the image, flat and wide; the splash rises to about 85% of the image height. Bright, clean, glossy, slightly translucent water. Style: polished stylised casual mobile game effect art, crisp edges, soft light from the upper left. Transparent background PNG (if transparency is impossible, plain flat #FF00FF background). Only the splash, nothing else. No text, no watermark, no checkerboard.
+```
+
+### 255–258. Denizde yüzen süsler: `jump_float_deco_1` … `jump_float_deco_4` (512 × 512, şeffaf PNG)
+
+Aynı promptu kullan, sadece `[NESNE]` kısmını değiştir:
+- `jump_float_deco_1`: A glossy inflatable beach ball with royal blue, cream, coral red and gold panels
+- `jump_float_deco_2`: A cute yellow rubber duck wearing a tiny royal blue sailor hat
+- `jump_float_deco_3`: A small pink inflatable flamingo float
+- `jump_float_deco_4`: A small inflatable donut ring with cream icing and coral sprinkles
+
+```text
+[NESNE], floating, seen from a high three-quarter angle, centred and taking about 70% of the image. Its bottom edge is clean and dry: absolutely no water, no splash, no ripples, no foam, no glow under it. Style: polished stylised 3D-rendered casual mobile game art, rounded chunky toy-like shapes, glossy finish, soft light from the upper left, rich clean colours. Transparent background PNG (if transparency is impossible, plain flat #FF00FF background). No ground shadow, no text, no letters, no numbers, no watermark, no checkerboard.
+```
+
+### Ses: `splash.wav`
+Kısa (0,5–0,8 sn), çizgi film tarzı suya sert düşme sesi. Bir ses kütüphanesinden al, `Assets/BoomSmash/Resources/Audio/splash.wav`
+olarak koy. Yoksa oyun mevcut `fallJelly` sesini kullanır.
