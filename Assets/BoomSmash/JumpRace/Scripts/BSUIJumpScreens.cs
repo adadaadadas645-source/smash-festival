@@ -55,7 +55,7 @@ namespace BoomSmash
             float pw = Mathf.Min(780f, w * 0.9f);
             var plate = JImg(card, "TitlePlate", "jump_title_plate", new Vector2(0.5f, 1f), new Vector2(0f, 12f), new Vector2(pw, pw / JAsp("jump_title_plate", 4.14f)));
             titleTxt = MakeTxt(plate.transform, "Title", title, 72, JumpGold);
-            Stretch(titleTxt.rectTransform, pw * 0.17f, 34f, pw * 0.17f, 30f);
+            Stretch(titleTxt.rectTransform, pw * 0.17f, 46f, pw * 0.17f, 20f); // the plate's blue middle sits above its ribbon tails
             JFit(titleTxt, 40);
 
             if (onClose != null)
@@ -133,13 +133,24 @@ namespace BoomSmash
             JImg(parent, "Logo", art, new Vector2(0.5f, 1f), pos, new Vector2(width, width / JAsp(art, 2f)));
         }
 
-        /// A drawn scene filling a window of the card: it covers the window, and where it must be cut, it is cut round
-        /// <paramref name="focus"/> (0..1 across and down the picture), so a face or a chest is never cut off.
+        static Sprite _jumpRound;
+
+        /// A drawn scene in a rounded window of the card with a thin gold rim, as the designs frame their pictures. It covers
+        /// the window, and where it must be cut, it is cut round <paramref name="focus"/> (0..1 across and down the picture), so
+        /// a face or a chest is never cut off.
         RectTransform JScene(Transform card, string art, Vector2 pos, Vector2 size, Vector2 focus)
         {
-            var view = new GameObject("Scene", typeof(RectTransform), typeof(RectMask2D)).GetComponent<RectTransform>();
-            view.SetParent(card, false);
-            Center(view, new Vector2(0.5f, 1f), pos, size);
+            if (_jumpRound == null) _jumpRound = CreateRoundedSprite(128, 128, 44, false);
+            var rim = MakePanel(card, "SceneRim", _jumpRound, new Color(1f, 0.80f, 0.22f));
+            rim.raycastTarget = false;
+            Center(rim.rectTransform, new Vector2(0.5f, 1f), pos, size + new Vector2(12f, 12f));
+
+            var window = MakePanel(card, "Scene", _jumpRound, Color.white);
+            window.raycastTarget = false;
+            Center(window.rectTransform, new Vector2(0.5f, 1f), pos, size);
+            window.gameObject.AddComponent<Mask>().showMaskGraphic = false;
+            var view = window.rectTransform;
+
             var img = MakeArt(view, "Art", "Festival/" + art, Color.white, false);
             img.raycastTarget = false;
             float aspect = JAsp(art, 1f);
@@ -191,45 +202,47 @@ namespace BoomSmash
             BuildJumpEnded(root);
         }
 
-        bool _jumpHowToJoins;
+        bool _jumpHowToJoins, _jumpHowToOpen;
 
-        /// Design 09: three cream rows, each its drawing at the left and its rule at the right, and Let's Go.
+        /// How to Play, as the Duck Race explains itself: the screen goes dark and the rules come one after another, a tap
+        /// bringing the next, then the warning about falling out (BSUIGuide.cs).
         void BuildJumpHowTo(Transform root)
         {
-            _jumpInfo = JumpCard(root, "JumpHowTo", "How to Play", 900f, 1470f, () => CloseCard(_jumpInfo), out var card, out _);
-            string[] rules = { "Win levels to jump forward!", "Lose a level and you are out!", "Reach the finish and share the prize!" };
-            for (int i = 0; i < 3; i++)
-            {
-                var row = JBox(card, "Rule" + (i + 1), JTop(-100f - i * 382f, 362f), new Vector2(830f, 362f));
-                string art = "jump_howto_" + (i + 1);
-                // The first two are drawings cut to one shape (rounded at the left, fading out at the right); the third stands free.
-                var size = i < 2 ? new Vector2(430f, 430f / JAsp(art, 960f / 700f)) : new Vector2(400f, 330f);
-                JImg(row, "Pic", art, new Vector2(0f, 0.5f), new Vector2(249f, i < 2 ? 0f : 2f), size);
-                var t = MakeTxt(row, "Rule", rules[i], 46, Navy, TextAnchor.MiddleCenter, false);
-                Center(t.rectTransform, new Vector2(1f, 0.5f), new Vector2(-178f, 0f), new Vector2(320f, 300f));
-                JFit(t, 30);
-            }
-            JBtn(card, "Go", "btn_green_large", "Let's Go!", 64, JTop(-1268f, 160f), new Vector2(580f, 160f), () =>
-            {
-                PlayerPrefs.SetInt(HowToSeenKey, 1);
-                PlayerPrefs.Save();
-                CloseCard(_jumpInfo);
-                if (_jumpHowToJoins) JoinJumpRace();
-            });
+            _jumpInfo = MakeGuide(root, "JumpHowTo", "Jump Race",
+                ("jump_howto_1", "Win levels to <color=#6BEA2A>jump forward!</color>"),
+                ("jump_howto_2", "Lose a level and <color=#FF4A5E>you are out!</color>"),
+                ("jump_howto_3", "Reach the finish and share the <color=#FFC92B>grand prize!</color>"));
+            GuideWarning(_jumpInfo, "jump_icon_stopwatch",
+                $"If you <color=#D9201A>fall</color>, you can join again in <color=#D9201A>{BSJumpRace.CooldownMinutes} minutes</color>.");
         }
 
         void OpenJumpHowTo(bool joins)
         {
             _jumpHowToJoins = joins;
-            OpenCard(_jumpInfo);
+            _jumpHowToOpen = true;
+            PlayerPrefs.SetInt(HowToSeenKey, 1);
+            PlayerPrefs.Save();
             _jumpInfo.transform.SetAsLastSibling();
+            OpenGuide(_jumpInfo);
+        }
+
+        /// Once the rules were read on the way into a race (the first time), the race is joined when they close.
+        void TickJumpHowTo()
+        {
+            if (!_jumpHowToOpen || _jumpInfo.activeSelf) return;
+            _jumpHowToOpen = false;
+            if (_jumpHowToJoins)
+            {
+                _jumpHowToJoins = false;
+                JoinJumpRace();
+            }
         }
 
         /// Design 15: the seagull in its lifebuoy, "You fell out of the race!", the levels done, Try Again, Back to Home.
         void BuildJumpOver(Transform root)
         {
             _jumpOver = JumpCard(root, "JumpOver", "Race Over", 860f, 1350f, CloseJumpOver, out var card, out _);
-            JScene(card, "jump_raceover_scene", JTop(-96f, 600f), new Vector2(780f, 600f), new Vector2(0.5f, 0.47f));
+            JScene(card, "jump_raceover_scene", JTop(-100f, 596f), new Vector2(752f, 596f), new Vector2(0.5f, 0.47f));
             var box = JBox(card, "Words", JTop(-712f, 320f), new Vector2(780f, 320f), null, 104f);
             JText(box, "Txt", "You fell out of the race!", 46, Navy, new Vector2(0f, -66f), new Vector2(720f, 60f));
             JText(box, "Sub", "Try again to reach the grand prize.", 34, Navy, new Vector2(0f, -120f), new Vector2(720f, 48f));
@@ -311,7 +324,7 @@ namespace BoomSmash
         void BuildJumpUnlock(Transform root)
         {
             _jumpUnlock = JumpCard(root, "JumpUnlock", "Stage Unlocked!", 860f, 1550f, () => CloseJumpCards(), out var card, out _);
-            JScene(card, "jump_unlock_scene", JTop(-96f, 600f), new Vector2(780f, 600f), new Vector2(0.5f, 0.4f));
+            JScene(card, "jump_unlock_scene", JTop(-100f, 596f), new Vector2(752f, 596f), new Vector2(0.5f, 0.4f));
 
             // The three stages in a row: done ones ticked, the new one bright, the later one locked.
             var row = new GameObject("Stages", typeof(RectTransform)).GetComponent<RectTransform>();
@@ -399,7 +412,7 @@ namespace BoomSmash
         void BuildJumpLeave(Transform root)
         {
             _jumpLeave = JumpCard(root, "JumpLeave", "Leave Race?", 840f, 1150f, () => CloseCard(_jumpLeave), out var card, out _);
-            JScene(card, "jump_leave_scene", JTop(-96f, 470f), new Vector2(760f, 470f), new Vector2(0.5f, 0.5f));
+            JScene(card, "jump_leave_scene", JTop(-100f, 466f), new Vector2(732f, 466f), new Vector2(0.5f, 0.5f));
             var box = JBox(card, "Words", JTop(-590f, 220f), new Vector2(760f, 220f));
             JText(box, "Txt", "Your race progress will be lost!", 40, Navy, new Vector2(0f, -78f), new Vector2(700f, 56f));
             JText(box, "Sub", "Are you sure you want to leave?", 34, Navy, new Vector2(0f, -138f), new Vector2(700f, 50f));
@@ -428,7 +441,7 @@ namespace BoomSmash
         void BuildJumpEnded(Transform root)
         {
             _jumpEnded = JumpCard(root, "JumpEnded", "Event Ended", 840f, 1260f, () => CloseCard(_jumpEnded), out var card, out _);
-            JScene(card, "jump_ended_scene", JTop(-96f, 640f), new Vector2(760f, 640f), new Vector2(0.5f, 0.56f));
+            JScene(card, "jump_ended_scene", JTop(-100f, 636f), new Vector2(732f, 636f), new Vector2(0.5f, 0.56f));
             float aw = 270f;
             var box = JBox(card, "Words", JTop(-800f, 230f), new Vector2(760f, 230f));
             JImg(card, "Alarm", "jump_icon_alarm", new Vector2(0.5f, 1f), new Vector2(0f, -716f), new Vector2(aw, aw / JAsp("jump_icon_alarm", 1.56f)));

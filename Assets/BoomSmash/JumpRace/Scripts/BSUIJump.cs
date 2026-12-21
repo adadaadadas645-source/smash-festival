@@ -22,7 +22,7 @@ namespace BoomSmash
 
         // "Jump Race" card
         Text _jumpIntroTimerTxt, _jumpIntroDescTxt, _jumpIntroCoolTxt, _jumpIntroStageTxt, _jumpIntroPlayersTxt, _jumpIntroLevelsTxt, _jumpIntroPrizeTxt, _jumpIntroSubTxt;
-        GameObject _jumpIntroStartBtn, _jumpIntroCoolPill;
+        GameObject _jumpIntroStartBtn, _jumpIntroCoolPill, _jumpIntroTimerPill;
 
         // Finding Players
         Text _jumpMatchCountTxt, _jumpMatchTapTxt;
@@ -88,7 +88,8 @@ namespace BoomSmash
             BuildJumpMatch(root);
             BuildJumpTrack(root);
             BuildJumpScreens(root); // How to Play and the cards after a race (BSUIJumpScreens.cs)
-            foreach (var page in new[] { _jumpIntro, _jumpMatch, _jumpTrack, _jumpInfo, _jumpOver, _jumpDone, _jumpUnlock, _jumpWon, _jumpLeave, _jumpEnded })
+            // The rules keep the face of the Duck Race's, which they are laid out like.
+            foreach (var page in new[] { _jumpIntro, _jumpMatch, _jumpTrack, _jumpOver, _jumpDone, _jumpUnlock, _jumpWon, _jumpLeave, _jumpEnded })
                 ApplyJumpFont(page);
         }
 
@@ -101,7 +102,8 @@ namespace BoomSmash
             Center(info.GetComponent<RectTransform>(), new Vector2(0f, 1f), new Vector2(14f, -6f), new Vector2(100f, 100f));
 
             // The scene: the race from the pier to the prize island, the seagull pointing the way.
-            var view = JScene(card, "jump_intro_scene", JTop(-96f, 610f), new Vector2(830f, 610f), new Vector2(0.5f, 0.52f));
+            // Cut from the bottom only, so the prize island and its gold at the top show whole.
+            var view = JScene(card, "jump_intro_scene", JTop(-100f, 618f), new Vector2(790f, 618f), new Vector2(0.5f, 0f));
             JImg(view, "Seagull", "jump_seagull_point", Vector2.zero, new Vector2(175f, 175f), new Vector2(350f, 350f));
             _jumpIntroStageTxt = JRibbon(card, "Stage 1", new Vector2(0f, -700f), 400f, 44);
 
@@ -117,10 +119,10 @@ namespace BoomSmash
             float gw = 640f;
             var prize = JImg(box, "GrandRibbon", "jump_grand_ribbon", new Vector2(0.5f, 1f), new Vector2(0f, -388f), new Vector2(gw, gw / JAsp("jump_grand_ribbon", 3.18f)));
             _jumpIntroPrizeTxt = MakeTxt(prize.transform, "Val", "2500", 62, Color.white);
-            Center(_jumpIntroPrizeTxt.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(gw * 0.115f, 22f), new Vector2(gw * 0.46f, 70f));
+            Center(_jumpIntroPrizeTxt.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(gw * 0.115f, 36f), new Vector2(gw * 0.46f, 70f));
             JFit(_jumpIntroPrizeTxt, 40);
             var prizeLbl = MakeTxt(prize.transform, "Lbl", "Grand Prize", 36, JumpCream);
-            Center(prizeLbl.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(gw * 0.115f, -30f), new Vector2(gw * 0.46f, 46f));
+            Center(prizeLbl.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(gw * 0.115f, -16f), new Vector2(gw * 0.46f, 46f));
             JFit(prizeLbl, 24);
 
             _jumpIntroStartBtn = JBtn(box, "StartBtn", "btn_green_large", "Join Race", 64, new Vector2(0f, -560f), new Vector2(580f, 156f), OnJumpStartClicked).gameObject;
@@ -137,6 +139,7 @@ namespace BoomSmash
 
             // The day's race: how long it lasts.
             var timerPill = MakeBar(box, "EventTimer", "ui_timer");
+            _jumpIntroTimerPill = timerPill.gameObject;
             Center(timerPill.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -690f), new Vector2(300f, 70f));
             JImg(timerPill.transform, "Clock", "jump_icon_stopwatch", new Vector2(0f, 0.5f), new Vector2(38f, 2f), new Vector2(56f, 56f));
             _jumpIntroTimerTxt = MakeTxt(timerPill.transform, "Txt", "23h 59m", 36, Color.white);
@@ -392,6 +395,7 @@ namespace BoomSmash
         void TickJump()
         {
             if (_jumpIntro == null) return;
+            TickJumpHowTo();
             if (_jumpTrack.activeSelf) MoveJumpTrackSea();
             if (_jumpMatch.activeSelf) BobMatch();
 
@@ -510,6 +514,7 @@ namespace BoomSmash
                 _jumpIntroSubTxt.text = "The next Jump Race starts in:";
                 _jumpIntroCoolTxt.text = BSJumpRace.FormatSpan(BSJumpRace.CooldownLeft);
                 _jumpIntroCoolPill.SetActive(true);
+                _jumpIntroTimerPill.SetActive(false); // one clock at a time: the wait for the next race
                 _jumpIntroStartBtn.SetActive(false);
             }
             else
@@ -517,6 +522,7 @@ namespace BoomSmash
                 _jumpIntroDescTxt.text = $"Win {BSJumpRace.TotalSteps} levels in a row!";
                 _jumpIntroSubTxt.text = "Keep jumping and reach the grand prize!";
                 _jumpIntroCoolPill.SetActive(false);
+                _jumpIntroTimerPill.SetActive(true);
                 _jumpIntroStartBtn.SetActive(true);
             }
         }
