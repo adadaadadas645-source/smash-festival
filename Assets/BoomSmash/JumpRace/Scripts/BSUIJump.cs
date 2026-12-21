@@ -54,7 +54,11 @@ namespace BoomSmash
         int _jumpLastSec = -1;
         Coroutine _jumpAnim;
 
-        static readonly Vector2 JumpPierPos = new Vector2(0f, -640f);
+        // The pier is the shore's, at the left edge and near the eye: it runs off the screen and does not float. The
+        // players stand on its visible boards (JumpPierPos); the picture itself sits a little further out (JumpPierArtPos).
+        static readonly Vector2 JumpPierPos = new Vector2(-240f, -600f);
+        static readonly Vector2 JumpPierArtPos = new Vector2(-320f, -640f);
+        const float JumpPierWidth = 780f;
         static readonly Vector2 JumpStagePos = new Vector2(0f, 315f);
         const string HowToSeenKey = "bs_jump_howto";
 
@@ -251,7 +255,6 @@ namespace BoomSmash
             var sign = MakeGrandSign(stageImg.transform, out _jumpTrackSignVal);
             Center(sign, new Vector2(0.5f, 0.5f), new Vector2(-235f, 55f), new Vector2(204f, 186f));
 
-            BuildJumpDecos(_jumpTrackBoard);
 
             // The glow under the next float (design 05).
             _jumpPadGlow = MakeArt(_jumpTrackBoard, "NextGlow", "Festival/jump_float_pad_glow", new Color(1f, 0.86f, 0.36f, 0.8f));
@@ -269,8 +272,10 @@ namespace BoomSmash
             }
 
             // Bottom start pier
-            var pier = MakeArt(_jumpTrackBoard, "StartPier", "Festival/jump_float_pier", Color.white);
-            Center(pier.rectTransform, new Vector2(0.5f, 0.5f), JumpPierPos, new Vector2(520f, 304f));
+            // A shore pier drawn for the left edge if one was added (jump_shore_pier), else the float pier.
+            string pierArt = JumpArt("jump_shore_pier", "jump_float_pier");
+            var pier = MakeArt(_jumpTrackBoard, "StartPier", "Festival/" + pierArt, Color.white);
+            Center(pier.rectTransform, new Vector2(0.5f, 0.5f), JumpPierArtPos, new Vector2(JumpPierWidth, JumpPierWidth / JAsp(pierArt, 1.77f)));
             _jumpStartPier = pier.rectTransform;
 
             // Avatar tokens layer (above pads & pier)
@@ -631,7 +636,7 @@ namespace BoomSmash
         {
             _jumpSteps = Mathf.Clamp(steps, 1, BSJumpRace.MaxSteps);
             _padPos = new Vector2[_jumpSteps];
-            const float low = -430f, high = 110f;
+            const float low = -400f, high = 110f;
             float[] lanes = { 150f, 0f, -150f, 0f };
             for (int i = 0; i < _jumpSteps; i++)
             {
@@ -641,6 +646,7 @@ namespace BoomSmash
                 float x = _jumpSteps <= 7
                     ? (i % 2 == 0 ? 1f : -1f) * Mathf.Lerp(140f, 110f, k)
                     : lanes[i % 4] * Mathf.Lerp(1.05f, 0.75f, k);
+                x += 60f * (1f - k); // the first floats lean right, away from the pier at the left
                 _padPos[i] = new Vector2(x, y);
             }
             for (int i = 0; i < _jumpPads.Length; i++)

@@ -375,3 +375,17 @@ A scene for a popup card at golden sunset: the cheerful captain seagull from the
 ## Ses (isteğe bağlı)
 - `splash.wav`: kısa çizgi film suya düşme sesi (yoksa `fallJelly`).
 - `jump_whoosh.wav` gerekmiyor; mevcut `whoosh` kullanılıyor.
+
+---
+
+## 304. jump_shore_pier (isteğe bağlı: yarış ekranının solundaki iskele)
+
+**Dosya:** `jump_shore_pier.png`
+**Klasör:** `Assets/BoomSmash/JumpRace/Resources/UI/Festival/`
+**Boyut:** 1600 x 900 piksel, şeffaf arka plan (PNG)
+
+Eklenince kod kendisi bunu kullanır; eklenmezse şu anki `jump_float_pier` ekranın soluna büyük olarak konuyor.
+
+**Prompt:**
+
+A wooden festival pier for a bright, glossy casual mobile game, seen from slightly above and in front, isolated on a fully transparent background. The pier comes in from the LEFT edge of the picture and ends about 85% of the way to the right, as if it starts on the beach off-screen and reaches out into the sea. Its top is a wide, flat, warm honey-coloured plank deck, perfectly level and uncluttered, filling the band from about 28% to 62% of the picture's height, so a row of square character tiles can stand on it. The front edge of the deck has a gold trim with small glowing light bulbs, and under it hangs a scalloped blue-and-cream striped fabric skirt with small gold stars, like the festival stage in the same game. At the right end: a thick polished gold post with a red pennant flag and a white rope swag curving back along the far edge of the deck. Two sturdy wooden legs with gold caps at the right end go down into the water, with a little white foam and splash where they meet the sea; no water anywhere else. Soft warm sunlight from the upper right, crisp clean outlines, rich saturated colours, smooth glossy highlights, matching a premium cartoon puzzle game UI. No characters, no text, no letters, no logos, no sky, no sea background, nothing cut off at the right or top edge; only the left edge of the pier runs out of the picture.

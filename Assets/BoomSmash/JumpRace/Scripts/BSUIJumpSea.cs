@@ -29,10 +29,7 @@ namespace BoomSmash
         readonly Dictionary<RectTransform, Vector2> _tokRest = new Dictionary<RectTransform, Vector2>();
         readonly Dictionary<RectTransform, int> _tokOn = new Dictionary<RectTransform, int>();
         readonly HashSet<RectTransform> _tokAir = new HashSet<RectTransform>();
-        readonly List<RectTransform> _jumpDecos = new List<RectTransform>();
-        readonly List<Vector2> _jumpDecoRest = new List<Vector2>();
 
-        static readonly Vector2[] JumpDecoPos = { new Vector2(-380f, -560f), new Vector2(395f, -330f), new Vector2(-400f, -20f), new Vector2(392f, 250f) };
 
         /// The new picture if it was added, else the old one.
         static string JumpArt(string newer, string older) => Fest(newer) != null ? newer : older;
@@ -60,21 +57,6 @@ namespace BoomSmash
             _jumpSplashSound = Resources.Load<AudioClip>("Audio/splash") != null ? "splash" : "fallJelly";
         }
 
-        /// Small things floating at the sides (a beach ball, a duck...), only if their pictures were added.
-        void BuildJumpDecos(RectTransform board)
-        {
-            for (int i = 0; i < JumpDecoPos.Length; i++)
-            {
-                if (Fest("jump_float_deco_" + (i + 1)) == null) continue;
-                var d = MakeArt(board, "Deco" + (i + 1), "Festival/jump_float_deco_" + (i + 1), Color.white);
-                d.raycastTarget = false;
-                float size = Mathf.Lerp(170f, 120f, (JumpDecoPos[i].y + 600f) / 900f);
-                Center(d.rectTransform, new Vector2(0.5f, 0.5f), JumpDecoPos[i], new Vector2(size, size));
-                _jumpDecos.Add(d.rectTransform);
-                _jumpDecoRest.Add(JumpDecoPos[i]);
-            }
-        }
-
         void BuildJumpFx(RectTransform board)
         {
             _jumpFx = new GameObject("Fx", typeof(RectTransform)).GetComponent<RectTransform>();
@@ -93,7 +75,7 @@ namespace BoomSmash
             return new Vector2(Mathf.Sin(t * 0.7f + seed * 1.9f) * amp * 0.45f, up * amp);
         }
 
-        float FloatAmp(int on) => on <= 0 ? 3f : on > _jumpSteps ? 3.5f : 7f * PadScale(on);
+        float FloatAmp(int on) => on <= 0 ? 0f : on > _jumpSteps ? 3.5f : 7f * PadScale(on);
 
         Vector2 FloatRest(int on) => on <= 0 ? JumpPierPos : on > _jumpSteps ? JumpStagePos : _padPos[on - 1];
 
@@ -127,7 +109,7 @@ namespace BoomSmash
                 _jumpPads[i].anchoredPosition = FloatNow(i + 1, t, out tilt);
                 _jumpPads[i].localRotation = Quaternion.Euler(0f, 0f, tilt);
             }
-            _jumpStartPier.anchoredPosition = FloatNow(0, t, out tilt);
+            _jumpStartPier.anchoredPosition = JumpPierArtPos; // on the shore: it does not ride the swell
             _jumpStageNode.anchoredPosition = FloatNow(_jumpSteps + 1, t, out tilt);
             if (_jumpPadGlow != null && _jumpPadGlow.gameObject.activeSelf)
             {
@@ -136,11 +118,6 @@ namespace BoomSmash
                 _jumpPadGlow.color = new Color(1f, 0.86f, 0.36f, 0.55f + 0.3f * Mathf.Sin(t * 3.2f));
             }
             _jumpStageNode.localRotation = Quaternion.Euler(0f, 0f, tilt * 0.4f);
-            for (int i = 0; i < _jumpDecos.Count; i++)
-            {
-                _jumpDecos[i].anchoredPosition = _jumpDecoRest[i] + FloatBob(_jumpDecoRest[i], 9f, t, 20 + i, out tilt);
-                _jumpDecos[i].localRotation = Quaternion.Euler(0f, 0f, tilt * 1.6f);
-            }
 
             // The players stand on their floats and go up and down with them.
             foreach (var kv in _tokRest)
@@ -171,10 +148,8 @@ namespace BoomSmash
                 float sc = _jumpPads[i].rect.width / 276f;
                 _seaFloats[n++] = SeaFloat(_jumpPads[i].anchoredPosition + new Vector2(0f, -34f * sc), 118f * sc, r, 1f);
             }
-            if (n < SeaFloats) _seaFloats[n++] = SeaFloat(_jumpStartPier.anchoredPosition + new Vector2(0f, -60f), 205f, r, 0.8f);
+            if (n < SeaFloats) _seaFloats[n++] = SeaFloat(JumpPierArtPos + new Vector2(60f, -150f), 320f, r, 0.8f);
             if (n < SeaFloats) _seaFloats[n++] = SeaFloat(_jumpStageNode.anchoredPosition + new Vector2(0f, -120f), 250f, r, 0.9f);
-            for (int i = 0; i < _jumpDecos.Count && n < SeaFloats; i++)
-                _seaFloats[n++] = SeaFloat(_jumpDecos[i].anchoredPosition + new Vector2(0f, -_jumpDecos[i].rect.height * 0.32f), _jumpDecos[i].rect.width * 0.42f, r, 0.7f);
             for (; n < SeaFloats; n++) _seaFloats[n] = Vector4.zero;
 
             _jumpTrackSea.SetFloat("_T", t);
