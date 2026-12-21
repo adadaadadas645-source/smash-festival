@@ -17,7 +17,12 @@ namespace BoomSmash
 
     public class BSSmashObject : MonoBehaviour
     {
-        public const float BreakSpeedThreshold = 18f;
+        /// A jar breaks on a blow this hard (the ball's own touch breaks it at once). Was 18: a little sturdier now.
+        public const float BreakSpeedThreshold = 20f;
+        /// Every piece a little sturdier against the ball: this much heavier, and the ball's push at the blow this much
+        /// weaker (BSBall.ApplyBoomOnFirstHit). The powers (TNT, rocket, wormhole, Giant Ball) push by the piece's weight and keep
+        /// their full strength. 1 = as before.
+        public const float Sturdiness = 1.12f;
         public const float WormHoleDestroyWait = 0.25f;
 
         public int Type;
@@ -83,7 +88,7 @@ namespace BoomSmash
 
             Body = GetComponent<Rigidbody>();
             if (Body == null) Body = gameObject.AddComponent<Rigidbody>();
-            Body.mass = MassFor(type, size);
+            Body.mass = MassFor(type, size) * Sturdiness;
             Body.linearDamping = 0f;
             Body.angularDamping = 0.05f;
             Body.maxAngularVelocity = 50f;

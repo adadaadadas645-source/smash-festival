@@ -15,11 +15,14 @@ namespace BoomSmash
             110, 120, 130, 140, 150, 160, 170, 180, 190, 200,
             210, 220, 230, 240, 250, 260, 270, 280, 290, 300
         };
+        /// Coins of each chest. The first chests stay about as they were (10 to 15 coins a level won); from there they climb
+        /// gently to about 40 to 70 a level, as a level itself brings 25 to 100. They used to reach 200 a level (23,090 in all,
+        /// now 11,095): coins piled up, "Continue?" (800) was always paid and the levels' balls went down for it.
         static readonly int[] Prizes =
         {
-            35, 40, 50, 60, 75, 90, 110, 130, 150, 175, 200, 225, 250, 300, 400,
-            450, 500, 550, 600, 650, 700, 750, 800, 850, 950,
-            1000, 1050, 1100, 1200, 1300, 1400, 1500, 1650, 1800, 2000
+            30, 35, 45, 55, 65, 75, 90, 100, 110, 125, 140, 155, 170, 190, 240,
+            260, 280, 300, 320, 340, 360, 380, 400, 420, 450,
+            470, 490, 510, 530, 550, 580, 610, 640, 680, 900
         };
         public static int Last => Stops[Stops.Length - 1];
         const int Days = 3;
@@ -124,7 +127,8 @@ namespace BoomSmash
         public static int CoinsOf(int chest) => Prizes[chest];
         public static int LivesOf(int chest) => 1;
 
-        /// One power in the third, the sixth... chest: each time another one. The last chest has two kinds.
+        /// One power in the third, the seventh, the eleventh... chest (every fourth; it was every third): each time another one.
+        /// The last chest has two kinds.
         static readonly (BSPower power, int n)[] Powers =
         {
             (BSPower.Wand, 1), (BSPower.Rocket, 1), (BSPower.Giant, 1), (BSPower.Unlimited, 1),
@@ -138,7 +142,7 @@ namespace BoomSmash
                 list.Add((BSPower.Giant, 1));
                 list.Add((BSPower.Unlimited, 1));
             }
-            else if (chest % 3 == 2) list.Add(Powers[(chest / 3) % Powers.Length]);
+            else if (chest % 4 == 2) list.Add(Powers[(chest / 4) % Powers.Length]);
             // One the player has not opened yet would be of no use: rockets instead.
             for (int i = list.Count - 1; i >= 0; i--)
             {

@@ -529,6 +529,8 @@ namespace BoomSmash
         public static float ViewRise = 13f;
         const float EdgeFromTop = 0.60f;
         const float ViewReach = 43.5f;
+        /// Where the view starts, as a share of ViewReach: it steps back from there (2% a step) till everything fits.
+        const float NearStart = 0.9f;
         // Its measures too: a little further off still: the stack takes up to 74% of the width, the table 82%, with air above up to the shot counter.
         const float StackTop = 0.25f;
         const float StackSide = 0.37f;
@@ -588,8 +590,12 @@ namespace BoomSmash
             float tan = Mathf.Tan(MainCamera.fieldOfView * 0.5f * Mathf.Deg2Rad);
             float rise = ViewRise * Mathf.Deg2Rad;
             cam.rotation = Quaternion.Euler(ViewRise - Mathf.Atan((EdgeFromTop - 0.5f) * 2f * tan) * Mathf.Rad2Deg, 0f, 0f);
-            float reach = ViewReach + edge.z;
-            for (int i = 0; i < 40; i++, reach *= 1.02f)
+            // As in Royal Smash, the table comes to the screen whatever the level does: a table the level sets far back is
+            // not looked at from farther away (that left it small, far off), and the view starts a little nearer and steps back
+            // only as far as this screen needs for the stack and the tables to fit. A wide tablet sees it near, a narrow phone a
+            // little farther, as before.
+            float reach = (ViewReach + Mathf.Min(0f, edge.z)) * NearStart;
+            for (int i = 0; i < 48; i++, reach *= 1.02f)
             {
                 cam.position = edge + new Vector3(0f, Mathf.Sin(rise), -Mathf.Cos(rise)) * reach;
                 bool fits = true;
@@ -649,8 +655,8 @@ namespace BoomSmash
         int[] _powersUsed = new int[4]; // BSPower order: rocket, wand, giant, unlimited
         float _levelBegan, _dealtFactor = 1f;
 
-        /// The level's own balls, times what was learnt of this player after every level (BSBackend.Learn). The first ten levels stay as they are;
-        /// a level lost twice or more gives at least its own balls back, a little more after that.
+        /// The level's own balls, times what was learnt of this player after every level (BSBackend.Learn). The first ten levels have
+        /// their own set numbers (FirstBalls); a level lost twice or more gives at least its own balls back, a little more after that.
         int BallsFor(int own)
         {
             float began = BSPerf.Now;
@@ -663,23 +669,36 @@ namespace BoomSmash
         int _lastStock;
         float _lastCut;
 
+        /// The balls of levels 1 to 10 (their files hold 13 to 45; 60% of that was dealt before, 20 at the tenth).
+        static readonly int[] FirstBalls = { 8, 9, 10, 10, 10, 12, 9, 17, 13, 15 };
+        /// Up to this level the level's own balls count as at most EarlyBalls before the player's measure.
+        const int EarlyLevels = 15, EarlyBalls = 16;
+
         int DealBalls(int own)
         {
             int balls = Mathf.Max(5, own);
             _dealtFactor = 1f;
             _lastStock = 0; _lastCut = 0f;
             if (Reviewing) return balls;
-            // The first levels were made with about as many balls as blocks: 60% of them (8 at least) still wins them easily,
-            // without balls left over by the dozen. The tenth is tight already.
-            if (CurrentLevel <= 9)
+            int lost = PlayerPrefs.GetInt(TryLevelKey, 0) == CurrentLevel ? PlayerPrefs.GetInt(TriesKey, 0) : 0;
+            // The first ten levels: a set number of balls each, from what a player who wins them easily really used ("Yol",
+            // Firebase, Dec 20-21 2026: 3 to 14 balls a level, 4 to 21 left over of the 60% dealt before), with a few to spare
+            // for a newer hand. Lost twice: three more. What is learnt from the level is still measured against its own balls.
+            if (CurrentLevel <= FirstBalls.Length)
             {
-                int few = Mathf.Min(balls, Mathf.Max(8, Mathf.RoundToInt(balls * 0.6f)));
-                _dealtFactor = few / (float)balls; // what is learnt from the level is measured against its own balls
+                int few = Mathf.Min(balls, FirstBalls[CurrentLevel - 1] + (lost >= 2 ? 3 : 0));
+                _dealtFactor = few / (float)balls;
                 return few;
             }
-            if (CurrentLevel <= 10) return balls;
+            // Levels 11 to 15 were made with 20 balls, while a good hand needs 5 to 8: they count from 16 instead, and the
+            // player's own measure (below) goes on from there as on every later level.
+            float scale = 1f;
+            if (CurrentLevel <= EarlyLevels && balls > EarlyBalls)
+            {
+                scale = EarlyBalls / (float)balls;
+                balls = EarlyBalls;
+            }
             float factor = BSBackend.BallFactor;
-            int lost = PlayerPrefs.GetInt(TryLevelKey, 0) == CurrentLevel ? PlayerPrefs.GetInt(TriesKey, 0) : 0;
             // Much in hand: balls fewer, so that it gets used (a power fired, coins spent on "Continue?"). 3% a power past two
             // (15% at most); once the coins pay for a "Continue?" (800), 3% and 2% more a thousand past it (12% at most);
             // 18% in all, never below the lowest factor, and not on a level that is being lost again and again.
@@ -693,7 +712,7 @@ namespace BoomSmash
             }
             if (lost >= 3) factor = Mathf.Max(factor, 1.1f);
             else if (lost >= 2) factor = Mathf.Max(factor, 1f);
-            _dealtFactor = factor;
+            _dealtFactor = factor * scale; // against the level's own balls, as BSBackend.Learn measures
             return Mathf.Max(5, Mathf.RoundToInt(balls * factor));
         }
 
