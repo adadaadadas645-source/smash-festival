@@ -14,6 +14,7 @@ namespace BoomSmash
             // The size at which the badge in the film is as large as its picture.
             AddBadgeFilm("EventBalloon", "badge_balloon", 254f);
             AddBadgeFilm("EventDuck", "badge_duck", 237.5f);
+            AddBadgeFilm("EventJump", "badge_jump", 190f);
             AddBadgeFilm("NoAdsBadge", "badge_remove_ads", 265.5f);
         }
 

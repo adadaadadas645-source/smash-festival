@@ -175,6 +175,7 @@ namespace BoomSmash
                 BSPerf.Log($"level {CurrentLevel} was left by closing the app: counted lost");
                 BSDuckRace.Lost();
                 BSBalloon.Lost();
+                BSJumpRace.Lost();
                 PlayerPrefs.DeleteKey(OpenTryKey);
                 PlayerPrefs.Save();
             }
@@ -829,6 +830,7 @@ namespace BoomSmash
             SendResult(true);
             int ducks = BSDuckRace.Won(Difficulty, first, out int step), stars = Difficulty + 1;
             BSBalloon.Won();
+            BSJumpRace.Won(first);
             int reward = Difficulty >= 2 ? 100 : Difficulty == 1 ? 50 : 25; // very hard, hard, plain
             Coins += reward;
             CurrentLevel++;
@@ -978,6 +980,7 @@ namespace BoomSmash
             // Left, given up or closed: the balloon and the Duck Race's multiplier come down alike, a ball thrown or not.
             BSBalloon.Lost();
             BSDuckRace.Lost();
+            BSJumpRace.Lost();
             PlayerPrefs.DeleteKey(OpenTryKey);
             SaveState();
         }

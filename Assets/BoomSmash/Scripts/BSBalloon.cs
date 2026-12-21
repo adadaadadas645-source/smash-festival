@@ -9,8 +9,18 @@ namespace BoomSmash
     /// reached and not taken yet is given on the home page; then the new balloon stands on the ground, all its chests closed.
     public static class BSBalloon
     {
-        public static readonly int[] Stops = { 3, 6, 10, 15, 21, 28, 35, 42, 50, 58, 66, 74, 82, 91, 100 };
-        static readonly int[] Prizes = { 35, 40, 50, 60, 75, 90, 110, 130, 150, 175, 200, 225, 250, 300, 400 };
+        public static readonly int[] Stops =
+        {
+            3, 6, 10, 15, 21, 28, 35, 42, 50, 58, 66, 74, 82, 91, 100,
+            110, 120, 130, 140, 150, 160, 170, 180, 190, 200,
+            210, 220, 230, 240, 250, 260, 270, 280, 290, 300
+        };
+        static readonly int[] Prizes =
+        {
+            35, 40, 50, 60, 75, 90, 110, 130, 150, 175, 200, 225, 250, 300, 400,
+            450, 500, 550, 600, 650, 700, 750, 800, 850, 950,
+            1000, 1050, 1100, 1200, 1300, 1400, 1500, 1650, 1800, 2000
+        };
         public static int Last => Stops[Stops.Length - 1];
         const int Days = 3;
         const string IdKey = "bs_balloon_id", StepKey = "bs_balloon_step", ShownKey = "bs_balloon_shown", OpenedKey = "bs_balloon_opened", IntroKey = "bs_balloon_intro", NextKey = "bs_balloon_next", FreshKey = "bs_balloon_new";
@@ -128,7 +138,7 @@ namespace BoomSmash
                 list.Add((BSPower.Giant, 1));
                 list.Add((BSPower.Unlimited, 1));
             }
-            else if (chest % 3 == 2) list.Add(Powers[chest / 3]);
+            else if (chest % 3 == 2) list.Add(Powers[(chest / 3) % Powers.Length]);
             // One the player has not opened yet would be of no use: rockets instead.
             for (int i = list.Count - 1; i >= 0; i--)
             {

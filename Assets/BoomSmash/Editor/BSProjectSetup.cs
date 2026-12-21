@@ -51,6 +51,10 @@ namespace BoomSmash.EditorTools
         [MenuItem("BoomSmash/Build iOS Device")]
         public static void BuildIOSDevice() => BuildIOS(iOSSdkVersion.DeviceSDK, IosBuildDir.TrimEnd('/').Replace("iOS-sim", "iOS-device"));
 
+        /// For App Store Connect archive: DeviceSDK with SF_STORE (no All Levels button, no perf files).
+        [MenuItem("BoomSmash/Build iOS Store")]
+        public static void BuildIOSStore() => BuildIOS(iOSSdkVersion.DeviceSDK, IosBuildDir.TrimEnd('/').Replace("iOS-sim", "iOS-device"), "SF_STORE");
+
         /// For our own iPhone on a cable: the game's pretend ads in place of real ones.
         public static void BuildIOSDeviceNoAds() => BuildIOS(iOSSdkVersion.DeviceSDK, IosBuildDir.TrimEnd('/').Replace("iOS-sim", "iOS-device"), "SF_HAND_ADS");
 

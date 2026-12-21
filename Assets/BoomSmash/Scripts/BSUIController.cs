@@ -70,6 +70,7 @@ namespace BoomSmash
             BuildLevelsPage(canvasGo.transform);
             BuildCupPage(canvasGo.transform);
             BuildBalloonPage(canvasGo.transform);
+            BuildJumpUi(canvasGo.transform);
             BuildPowerBuy(canvasGo.transform);
             BuildNoAds(canvasGo.transform);
             BuildGiftLayer(canvasGo.transform);
@@ -98,6 +99,7 @@ namespace BoomSmash
             TickOffers();
             TickBadgeFilms();
             TickBalloon();
+            TickJump();
             TickPowers();
             TickHold();
         }
@@ -389,6 +391,7 @@ namespace BoomSmash
             var left = new Vector2(0f, 1f);
             MakeEventMedallion(_menuRoot.transform, "EventBalloon", "badge_balloon", "", left, new Vector2(22f, -330f), OpenBalloon);
             MakeEventMedallion(_menuRoot.transform, "EventDuck", "badge_duck", "", left, new Vector2(22f, -550f), OpenCup);
+            MakeEventMedallion(_menuRoot.transform, "EventJump", "badge_jump", "", left, new Vector2(22f, -770f), OpenJump);
             MakeEventMedallion(_menuRoot.transform, "NoAdsBadge", "badge_remove_ads", "Remove", new Vector2(1f, 1f), new Vector2(-22f, -330f), OpenNoAds);
             BuildBadgeFilms();
 
@@ -537,7 +540,8 @@ namespace BoomSmash
         GameObject[] Overlays => new[]
         {
             _failPopup, _lostPopup, _settingsPopup, _livesPopup, _profileCard, _exitAsk, _rankInfo, _levelsPage,
-            _cupPage, _cupInfo, _cupPrize, _balPage, _balInfo, _powerBuy, _noAds, _buyFailed, _nameAsk, _account, _legal,
+            _cupPage, _cupInfo, _cupPrize, _balPage, _balInfo, _jumpIntro, _jumpMatch, _jumpTrack, _jumpInfo,
+            _powerBuy, _noAds, _buyFailed, _nameAsk, _account, _legal,
         };
 
         public void HidePopups(bool fade = false)
