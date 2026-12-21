@@ -39,13 +39,20 @@ namespace BoomSmash.EditorTools
             { "rank_tab_off",      new Vector4(95, 0, 95, 0) },
             { "prop_table_edge",   new Vector4(170, 0, 170, 0) },
             { "prop_table_pole",   new Vector4(0, 96, 0, 84) },
+            // Jump Race (Design/ziplama_ekranlari_promptlari.md)
+            { "jump_card_frame",     new Vector4(160, 160, 160, 160) },
+            { "jump_cream_box",      new Vector4(90, 90, 90, 90) },
+            { "jump_stat_pill",      new Vector4(80, 0, 80, 0) },
+            { "jump_hud_bar",        new Vector4(130, 130, 130, 130) },
+            { "jump_progress_track", new Vector4(60, 0, 60, 0) },
+            { "jump_progress_fill",  new Vector4(60, 0, 60, 0) },
         };
 
         const string GameplayDir = "Assets/BoomSmash/Resources/Gameplay/";
 
         const string ItemsDir = "Assets/BoomSmash/Resources/Items/";
 
-        public override uint GetVersion() => 2;
+        public override uint GetVersion() => 3;
 
         void OnPreprocessTexture()
         {

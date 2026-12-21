@@ -5,14 +5,15 @@ using UnityEngine.UI;
 
 namespace BoomSmash
 {
-    /// Jump Rush's sea: the live water under the race (JumpTrackSea.shader), the floats riding its swell with foam round
-    /// their feet, the players standing on them, the hard fall into the water with its splash, and the round's prize screen.
+    /// Jump Race's sea: the live water under the race (JumpTrackSea.shader), the floats riding its swell with foam round
+    /// their feet, the players standing on them, and the hard fall into the water with its splash.
     /// New pictures drop in by name (see Design/jump_rush_art_prompts.md); until they exist the old ones are used.
     public partial class BSUIController
     {
-        const int SeaFloats = 10, SeaSplashes = 6;
+        const int SeaFloats = 22, SeaSplashes = 6; // as FLOATS and SPLASHES in JumpTrackSea.shader
         const float OldSeaHorizon = 0.70f; // jump_track_bg: the water starts under the hanging flags, 30% from the top
         const float NewSeaHorizon = 0.73f; // jump_sea_bg: exact horizon line (y=391/1448 -> UV 0.730)
+        const float StageSeaHorizon = 0.74f; // jump_sea_bg_sunset / _night: the horizon a quarter from the top (prompts 289, 290)
 
         Image _jumpSeaBg;
         Material _jumpTrackSea;
@@ -92,9 +93,23 @@ namespace BoomSmash
             return new Vector2(Mathf.Sin(t * 0.7f + seed * 1.9f) * amp * 0.45f, up * amp);
         }
 
-        static float FloatAmp(int on) => on <= 0 ? 3f : on > BSJumpRace.TotalSteps ? 3.5f : 7f;
+        float FloatAmp(int on) => on <= 0 ? 3f : on > _jumpSteps ? 3.5f : 7f * PadScale(on);
 
-        Vector2 FloatRest(int on) => on <= 0 ? JumpPierPos : on > BSJumpRace.TotalSteps ? JumpStagePos : JumpPadPos[on - 1];
+        Vector2 FloatRest(int on) => on <= 0 ? JumpPierPos : on > _jumpSteps ? JumpStagePos : _padPos[on - 1];
+
+        /// Each stage its own sea: day, sunset, night (designs 04, 17), the day's if the others were not added.
+        void SetJumpSea(int stage)
+        {
+            string[] names = { "jump_sea_bg", "jump_sea_bg_sunset", "jump_sea_bg_night" };
+            string art = Fest(names[Mathf.Clamp(stage, 0, 2)]) != null ? names[Mathf.Clamp(stage, 0, 2)] : JumpArt("jump_sea_bg", "jump_track_bg");
+            var sp = Fest(art);
+            if (sp == null || _jumpSeaBg.sprite == sp) return;
+            _jumpSeaBg.sprite = sp;
+            var fit = _jumpSeaBg.GetComponent<BSCoverFit>();
+            if (fit != null) { fit.Aspect = sp.rect.width / sp.rect.height; fit.Fit(); }
+            if (_jumpTrackSea != null)
+                _jumpTrackSea.SetFloat("_Horizon", art == "jump_sea_bg" ? NewSeaHorizon : art == "jump_track_bg" ? OldSeaHorizon : StageSeaHorizon);
+        }
 
         /// Where a float is just now, swell included.
         Vector2 FloatNow(int on, float t, out float tilt)
@@ -107,13 +122,19 @@ namespace BoomSmash
         {
             float t = Time.unscaledTime;
             float tilt;
-            for (int i = 0; i < _jumpPads.Length; i++)
+            for (int i = 0; i < _jumpSteps; i++)
             {
                 _jumpPads[i].anchoredPosition = FloatNow(i + 1, t, out tilt);
                 _jumpPads[i].localRotation = Quaternion.Euler(0f, 0f, tilt);
             }
             _jumpStartPier.anchoredPosition = FloatNow(0, t, out tilt);
-            _jumpStageNode.anchoredPosition = FloatNow(BSJumpRace.TotalSteps + 1, t, out tilt);
+            _jumpStageNode.anchoredPosition = FloatNow(_jumpSteps + 1, t, out tilt);
+            if (_jumpPadGlow != null && _jumpPadGlow.gameObject.activeSelf)
+            {
+                int next = Mathf.Clamp(_jumpMyToken != null && _tokOn.TryGetValue(_jumpMyToken, out int on) ? on : 0, 0, _jumpSteps - 1);
+                _jumpPadGlow.rectTransform.anchoredPosition = _jumpPads[next].anchoredPosition + new Vector2(0f, -10f);
+                _jumpPadGlow.color = new Color(1f, 0.86f, 0.36f, 0.55f + 0.3f * Mathf.Sin(t * 3.2f));
+            }
             _jumpStageNode.localRotation = Quaternion.Euler(0f, 0f, tilt * 0.4f);
             for (int i = 0; i < _jumpDecos.Count; i++)
             {
@@ -145,7 +166,7 @@ namespace BoomSmash
             var r = _jumpSeaBg.rectTransform.rect;
             if (r.height < 1f) return;
             int n = 0;
-            for (int i = 0; i < _jumpPads.Length && n < SeaFloats; i++)
+            for (int i = 0; i < _jumpSteps && n < SeaFloats; i++)
             {
                 float sc = _jumpPads[i].rect.width / 276f;
                 _seaFloats[n++] = SeaFloat(_jumpPads[i].anchoredPosition + new Vector2(0f, -34f * sc), 118f * sc, r, 1f);
@@ -369,31 +390,6 @@ namespace BoomSmash
             for (int i = 0; i < _seaSplash.Length; i++) _seaSplash[i] = Vector4.zero;
             _jumpShake = 0f;
             _tokAir.Clear();
-        }
-
-        // ------------------------------------------------------------------ The round's prize
-
-        /// A round won: its prize waits on the home page and comes as the month's prizes do, the chest opening, the coins rising.
-        void TickJumpPrize()
-        {
-            if (!BSJumpRace.PrizeWaits || _jumpPrizing || _jumpBusy || _prizeDemo || _cupRising || _balComing
-                || BSBackend.RaceEnded != null || !HomeIsFree()) return;
-            StartCoroutine(JumpRoundPrize());
-        }
-
-        IEnumerator JumpRoundPrize()
-        {
-            _jumpPrizing = true;
-            int round = BSJumpRace.PrizeRound, coins = BSJumpRace.PrizeCoins;
-            var prize = new BSBackend.Prize { coins = coins };
-            string title = $"Round {round} Won!";
-            string text = $"You won Jump Rush round {round}!";
-            System.Action take = BSJumpRace.TakePrize;
-            if (Resources.Load<UnityEngine.Video.VideoClip>("Video/balloon_chest_open") != null)
-                yield return RankChestShow(title, text, prize, null, take);
-            else
-                yield return PrizeShow(title, text, prize, PileOf(coins), null, take);
-            _jumpPrizing = false;
         }
     }
 }

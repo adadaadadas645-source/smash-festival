@@ -38,7 +38,7 @@ Shader "BoomSmash/JumpTrackSea"
             #include "UnityCG.cginc"
             #include "UnityUI.cginc"
 
-            #define FLOATS 10
+            #define FLOATS 22
             #define SPLASHES 6
 
             struct appdata { float4 vertex : POSITION; float4 color : COLOR; float2 uv : TEXCOORD0; };

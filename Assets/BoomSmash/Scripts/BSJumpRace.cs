@@ -3,17 +3,23 @@ using UnityEngine;
 
 namespace BoomSmash
 {
-    /// Jump Rush: a 100-player, 7-step seaside festival survival challenge across 3 stages.
-    /// Beat 7 levels in a row on the first try to reach the Golden Festival Stage and win a share of the grand prize
-    /// (Stage 1: 1500, Stage 2: 3000, Stage 3: 3000). Players drop out step by step until 3-5 are left on the last float.
+    /// Jump Race: a 100-player seaside festival survival challenge across 3 stages (Design/ZiplamaYarisi).
+    /// Beat the stage's levels in a row on the first try (7, 10, 15) to reach the Golden Festival Stage and win a share of
+    /// its grand prize (2500, 5000, 10000). Players drop out step by step until 3-5 are left on the last float.
     /// Failing drops the player into the sea and starts a 30-minute cooldown before they can join a new race with the bots.
     /// A round won leaves its prize waiting for the home page, where it is shown like the month's prizes.
     public static class BSJumpRace
     {
-        public const int TotalSteps = 7;
         public const int TotalPlayers = 100;
         public const int CooldownMinutes = 30;
-        public static readonly int[] StagePrizes = { 1500, 3000, 3000 };
+        public static readonly int[] StagePrizes = { 2500, 5000, 10000 };
+        public static readonly int[] StageSteps = { 7, 10, 15 };
+        public const int MaxSteps = 15;
+        public static int StageCount => StagePrizes.Length;
+
+        /// The levels to beat on the current stage.
+        public static int TotalSteps => StepsOf(Stage);
+        public static int StepsOf(int stage) => StageSteps[Mathf.Clamp(stage, 0, StageSteps.Length - 1)];
 
         const int EventHours = 24;
         static readonly DateTime Epoch = new DateTime(2026, 1, 1, 0, 0, 0, DateTimeKind.Utc);
@@ -31,6 +37,8 @@ namespace BoomSmash
         const string SeedKey = "bs_jump_seed";
         const string PrizeKey = "bs_jump_prize";         // coins of a round won, not yet shown
         const string PrizeRoundKey = "bs_jump_prize_round"; // 1..3, the round they were won in
+        const string PrizeWinnersKey = "bs_jump_prize_winners"; // how many shared it
+        const string EndedKey = "bs_jump_ended";         // 1: the day's race ended while the player was in it
 
         public enum RunState { Idle = 0, Active = 1, Cooldown = 2 }
 
@@ -69,6 +77,8 @@ namespace BoomSmash
                                 PlayerPrefs.GetInt(StepKey, 0) > PlayerPrefs.GetInt(ShownStepKey, 0));
                 if (!pending)
                 {
+                    if (PlayerPrefs.GetInt(StateKey, 0) == (int)RunState.Active && PlayerPrefs.GetInt(StepKey, 0) > 0)
+                        PlayerPrefs.SetInt(EndedKey, 1);
                     PlayerPrefs.SetInt(CycleKey, cycle);
                     PlayerPrefs.SetInt(StateKey, (int)RunState.Idle);
                     PlayerPrefs.SetInt(StageKey, 0);
@@ -97,6 +107,9 @@ namespace BoomSmash
         public static int Stage { get { Roll(); return Mathf.Clamp(PlayerPrefs.GetInt(StageKey, 0), 0, StagePrizes.Length - 1); } }
         public static int Step { get { Roll(); return Mathf.Clamp(PlayerPrefs.GetInt(StepKey, 0), 0, TotalSteps); } }
         public static int ShownStep { get { Roll(); return Mathf.Clamp(PlayerPrefs.GetInt(ShownStepKey, 0), 0, TotalSteps); } }
+        /// The race of the day ended with the player still in it: the home page says so once.
+        public static bool EndedWaits { get { Roll(); return PlayerPrefs.GetInt(EndedKey, 0) == 1; } }
+        public static void SeenEnded() { PlayerPrefs.DeleteKey(EndedKey); PlayerPrefs.Save(); }
         public static int Players { get { Roll(); return Mathf.Clamp(PlayerPrefs.GetInt(PlayersKey, TotalPlayers), 1, TotalPlayers); } }
         public static int ShownPlayers { get { Roll(); return Mathf.Clamp(PlayerPrefs.GetInt(ShownPlKey, TotalPlayers), 1, TotalPlayers); } }
         public static bool PendingFall { get { Roll(); return PlayerPrefs.GetInt(FallKey, 0) == 1; } }
@@ -138,20 +151,21 @@ namespace BoomSmash
 
             int nextStep = step + 1;
             int curPlayers = Players;
-            int nextPlayers = NextSurvivors(curPlayers, nextStep);
+            int nextPlayers = NextSurvivors(curPlayers, nextStep, TotalSteps);
 
             PlayerPrefs.SetInt(StepKey, nextStep);
             PlayerPrefs.SetInt(PlayersKey, nextPlayers);
             PlayerPrefs.Save();
         }
 
-        static int NextSurvivors(int current, int nextStep)
+        /// From 100 down step by step, whatever the stage's length, until only 3-5 are left on the last float.
+        static int NextSurvivors(int current, int nextStep, int steps)
         {
-            // From 100 down step by step, until only 3-5 are left on the last float.
-            int[] targetMin = { 100, 60, 38, 22, 13, 8, 5, 3 };
-            int[] targetMax = { 100, 74, 50, 32, 20, 12, 8, 5 };
-            int lo = Mathf.Clamp(targetMin[nextStep], 1, Mathf.Max(1, current - 1));
-            int hi = Mathf.Clamp(targetMax[nextStep], lo, Mathf.Max(lo, current - 1));
+            int top = Mathf.Max(1, current - 1);
+            if (nextStep >= steps) return Mathf.Clamp(UnityEngine.Random.Range(3, 6), 1, top);
+            float left = 1f - nextStep / (float)steps;
+            int lo = Mathf.Clamp(Mathf.RoundToInt(4f + 88f * Mathf.Pow(left, 1.7f)), 1, top);
+            int hi = Mathf.Clamp(Mathf.RoundToInt(6f + 92f * Mathf.Pow(left, 1.5f)), lo, top);
             return UnityEngine.Random.Range(lo, hi + 1);
         }
 
@@ -183,6 +197,7 @@ namespace BoomSmash
 
             PlayerPrefs.SetInt(PrizeKey, PlayerPrefs.GetInt(PrizeKey, 0) + share);
             PlayerPrefs.SetInt(PrizeRoundKey, stage + 1);
+            PlayerPrefs.SetInt(PrizeWinnersKey, survivors);
             PlayerPrefs.SetInt(StageKey, nextStage);
             PlayerPrefs.SetInt(StateKey, (int)RunState.Idle);
             PlayerPrefs.SetInt(StepKey, 0);
@@ -199,12 +214,27 @@ namespace BoomSmash
         public static bool PrizeWaits => PlayerPrefs.GetInt(PrizeKey, 0) > 0;
         public static int PrizeCoins => PlayerPrefs.GetInt(PrizeKey, 0);
         public static int PrizeRound => Mathf.Clamp(PlayerPrefs.GetInt(PrizeRoundKey, 1), 1, StagePrizes.Length);
+        public static int PrizeWinners => Mathf.Max(1, PlayerPrefs.GetInt(PrizeWinnersKey, 5));
 
         /// The prize was shown and taken.
         public static void TakePrize()
         {
             PlayerPrefs.DeleteKey(PrizeKey);
             PlayerPrefs.DeleteKey(PrizeRoundKey);
+            PlayerPrefs.DeleteKey(PrizeWinnersKey);
+            PlayerPrefs.Save();
+        }
+
+        /// Leaves the race on the player's own wish: no cooldown, they can join a new one at once.
+        public static void Abandon()
+        {
+            PlayerPrefs.SetInt(StateKey, (int)RunState.Idle);
+            PlayerPrefs.SetInt(StepKey, 0);
+            PlayerPrefs.SetInt(ShownStepKey, 0);
+            PlayerPrefs.SetInt(PlayersKey, TotalPlayers);
+            PlayerPrefs.SetInt(ShownPlKey, TotalPlayers);
+            PlayerPrefs.SetInt(FallKey, 0);
+            PlayerPrefs.SetInt(TryKey, 0);
             PlayerPrefs.Save();
         }
 

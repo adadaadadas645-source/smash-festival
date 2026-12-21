@@ -541,6 +541,7 @@ namespace BoomSmash
         {
             _failPopup, _lostPopup, _settingsPopup, _livesPopup, _profileCard, _exitAsk, _rankInfo, _levelsPage,
             _cupPage, _cupInfo, _cupPrize, _balPage, _balInfo, _jumpIntro, _jumpMatch, _jumpTrack, _jumpInfo,
+            _jumpOver, _jumpDone, _jumpUnlock, _jumpWon, _jumpLeave, _jumpEnded,
             _powerBuy, _noAds, _buyFailed, _nameAsk, _account, _legal,
         };
 

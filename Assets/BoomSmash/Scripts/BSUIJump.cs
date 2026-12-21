@@ -6,41 +6,37 @@ using UnityEngine.UI;
 
 namespace BoomSmash
 {
-    /// Jump Rush UI: home screen left badge, Intro/Cooldown modal with clickable stage chests,
-    /// 100-player matchmaking pyramid with light haptic ticks, 7-float race track on a live sea
-    /// (BSUIJumpSea.cs: swell, foam, hard falls and splashes), and visual info overlay.
+    /// Jump Race UI, laid out after Design/ZiplamaYarisi: the home badge, the "Jump Race" card (join, or the cooldown),
+    /// Finding Players, and the race track on the live sea (BSUIJumpSea.cs) with its header, the floats of the stage
+    /// (7, 10 or 15), the pier line-up and Play. The cards that come after a fall or a win are in BSUIJumpScreens.cs.
+    /// Every new picture is looked up by name and falls back to the art the app already has.
     public partial class BSUIController
     {
         // Flip to true to lock Jump Rush as "Coming Soon"
         const bool JumpComingSoon = false;
+        const string JumpTitle = "Jump Race";
 
         GameObject _jumpIntro, _jumpMatch, _jumpTrack, _jumpInfo;
         Text _jumpBadgeTxt;
         Image _jumpBadgePill;
 
-        // Intro / Cooldown modal refs
-        Text _jumpIntroTimerTxt, _jumpIntroSignVal, _jumpIntroDescTxt, _jumpIntroCoolTxt;
+        // "Jump Race" card
+        Text _jumpIntroTimerTxt, _jumpIntroDescTxt, _jumpIntroCoolTxt, _jumpIntroStageTxt, _jumpIntroPlayersTxt, _jumpIntroLevelsTxt, _jumpIntroPrizeTxt;
         GameObject _jumpIntroStartBtn, _jumpIntroCoolPill;
         Material _jumpSeaWater;
         RectTransform _jumpIsland;
         Vector2 _jumpIslandRest;
-        Image[] _jumpStageFrames;
-        RectTransform[] _jumpStageChests;
-        RectTransform _jumpPeek;
-        Image _jumpPeekCoins;
-        Text _jumpPeekVal;
-        int _jumpPeekIdx = -1;
 
-        // Matchmaking refs
-        Text _jumpMatchStageTxt, _jumpMatchSignVal, _jumpMatchCountTxt, _jumpMatchTapTxt;
-        Image _jumpMatchOpenChest;
+        // Finding Players
+        Text _jumpMatchCountTxt, _jumpMatchTapTxt;
         RectTransform[] _jumpMatchTiles;
         Image[] _jumpMatchAvatars;
+        RectTransform _jumpMatchFill;
         bool _jumpMatchReady;
 
-        // Track refs
+        // Track
         Text _jumpTrackStageTxt, _jumpTrackLvlTxt, _jumpTrackPlTxt, _jumpTrackTimerTxt, _jumpTrackSignVal;
-        Image _jumpTrackOpenChest;
+        Image _jumpTrackOpenChest, _jumpPadGlow;
         RectTransform _jumpTrackBoard;
         RectTransform[] _jumpPads;
         RectTransform _jumpStartPier, _jumpStageNode;
@@ -50,32 +46,20 @@ namespace BoomSmash
         readonly List<Image> _jumpBotAvatars = new List<Image>();
         readonly List<RectTransform> _jumpTemps = new List<RectTransform>(); // extra players who only show to fall in
         RectTransform _jumpTokens;
-        GameObject _jumpTrackCloseBtn, _jumpTrackFooter;
+        GameObject _jumpTrackCloseBtn, _jumpTrackFooter, _jumpTrackPlayBtn;
         Text _jumpTrackFooterMsg, _jumpTrackTapTxt;
         bool _jumpTrackTapToClose;
-
-        // Info refs
-        Text _jumpInfoPrizeTxt;
-        Image _jumpInfoOpenChest;
+        int _jumpSteps = 7;           // the floats of the stage on show
+        Vector2[] _padPos = new Vector2[0];
 
         bool _jumpBusy;
         float _jumpAutoWait;
         int _jumpLastSec = -1;
         Coroutine _jumpAnim;
 
-        static readonly Vector2[] JumpPadPos =
-        {
-            new Vector2( 130f, -470f), // Step 1
-            new Vector2(-135f, -365f), // Step 2
-            new Vector2( 145f, -260f), // Step 3
-            new Vector2(-145f, -155f), // Step 4
-            new Vector2( 135f,  -50f), // Step 5
-            new Vector2(-125f,   55f), // Step 6
-            new Vector2( 110f,  160f), // Step 7 (clear of the prize stage's steps)
-        };
-
         static readonly Vector2 JumpPierPos = new Vector2(0f, -665f);
         static readonly Vector2 JumpStagePos = new Vector2(0f, 385f);
+        const string HowToSeenKey = "bs_jump_howto";
 
         // ------------------------------------------------------------------ Build
 
@@ -105,214 +89,175 @@ namespace BoomSmash
             BuildJumpIntro(root);
             BuildJumpMatch(root);
             BuildJumpTrack(root);
-            BuildJumpInfo(root);
+            BuildJumpScreens(root); // How to Play and the cards after a race (BSUIJumpScreens.cs)
         }
 
+        /// Design 08: the scene on top, the rules, players and levels, the grand prize ribbon, Join Race and the day's timer.
         void BuildJumpIntro(Transform root)
         {
-            var dim = MakePanel(root, "JumpIntro", null, new Color(0f, 0f, 0f, 0.74f), false);
-            Stretch(dim.rectTransform);
-            _jumpIntro = dim.gameObject;
+            _jumpIntro = JumpCard(root, "JumpIntro", JumpTitle, 900f, 1500f, () => CloseCard(_jumpIntro), out var card, out _);
 
-            // Tap backdrop to hide tooltip
-            var dimBtn = dim.gameObject.AddComponent<Button>();
-            dimBtn.transition = Selectable.Transition.None;
-            dimBtn.onClick.AddListener(HideJumpPeek);
+            var info = MakeArtBtn(card, "Info", "btn_info", () => OpenJumpHowTo(false));
+            Center(info.GetComponent<RectTransform>(), new Vector2(0f, 1f), new Vector2(54f, -34f), new Vector2(96f, 96f));
 
-            // Outer modal root (named "Panel" so OpenCard's Rise animation finds it)
-            var outer = MakePanel(dim.transform, "Panel", null, Color.clear, false);
-            outer.raycastTarget = false;
-            Center(outer.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0f, -18f), new Vector2(936f, 1460f));
-
-            // Inner clipped card using exact frame-hole mask (zero corner bleed behind the 4 gold corner stars!)
-            var clip = MakeArt(outer.transform, "Clip", "Festival/jump_modal_mask", Color.white, false);
-            Stretch(clip.rectTransform);
-            clip.gameObject.AddComponent<Mask>().showMaskGraphic = true;
-
-            // Live sunny sky + animated turquoise sea (same wave shader architecture as Duck Race!)
-            var bg = MakeArt(clip.transform, "Bg", "Festival/jump_modal_sea", Color.white, false);
-            Center(bg.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0f, 16f), new Vector2(975f, 1300f));
-            var seaShader = Resources.Load<Shader>("Shaders/JumpSeaWater");
-            if (seaShader != null)
+            // The scene: the drawn one if added, else the live sea with the floating prize island.
+            var view = new GameObject("Scene", typeof(RectTransform), typeof(RectMask2D)).GetComponent<RectTransform>();
+            view.SetParent(card, false);
+            Center(view, new Vector2(0.5f, 1f), new Vector2(0f, -450f), new Vector2(800f, 640f));
+            if (Fest("jump_intro_scene") != null)
             {
-                _jumpSeaWater = new Material(seaShader);
-                var seaMask = Fest("jump_modal_sea_mask");
-                if (seaMask != null) _jumpSeaWater.SetTexture("_MaskTex", seaMask.texture);
-                var waterTex = Resources.Load<Texture2D>("Gameplay/tex_water");
-                if (waterTex != null) _jumpSeaWater.SetTexture("_WaterTex", waterTex);
-                bg.material = _jumpSeaWater;
+                var scene = MakeArt(view, "Art", "Festival/jump_intro_scene", Color.white, false);
+                scene.raycastTarget = false;
+                Center(scene.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(800f, 800f * 900f / 1024f));
             }
-
-            // Tap inside card to hide peek bubble
-            var bgBtn = bg.gameObject.AddComponent<Button>();
-            bgBtn.transition = Selectable.Transition.None;
-            bgBtn.onClick.AddListener(HideJumpPeek);
-
-            // Floating golden festival prize island (bobs & tilts on live sea waves, with ripple rings around its base)
-            var island = MakeArt(clip.transform, "PrizeIsland", "Festival/jump_prize_island", Color.white);
-            _jumpIsland = island.rectTransform;
-            _jumpIslandRest = new Vector2(0f, 180f);
-            Center(_jumpIsland, new Vector2(0.5f, 0.5f), _jumpIslandRest, new Vector2(540f, 540f));
-
-            // Grand prize sign anchored to the floating island so it rides the waves together with the island
-            var sign = MakeGrandSign(_jumpIsland, out _jumpIntroSignVal);
-            Center(sign, new Vector2(0.5f, 0.5f), new Vector2(-218f, 34f), new Vector2(198f, 180f));
-
-            // 4K HD Royal-blue stages + description panel (clean margins inside frame, cleanly below stage steps)
-            var infoBox = MakeArt(clip.transform, "InfoBox", "Festival/jump_info_panel", Color.white, false);
-            Center(infoBox.rectTransform, new Vector2(0.5f, 0f), new Vector2(0f, 398f), new Vector2(766f, 316f));
-
-            // 3 Stage slots aligned over the 3 arched recesses of jump_info_panel (chests perched cleanly on top)
-            _jumpStageFrames = new Image[3];
-            _jumpStageChests = new RectTransform[3];
-            float[] xs = { -232f, 0f, 232f };
-            for (int i = 0; i < 3; i++)
+            else
             {
-                int idx = i;
-                var slot = MakeArt(infoBox.transform, "Stage" + (i + 1), "Festival/jump_stage_active", Color.white, false);
-                Center(slot.rectTransform, new Vector2(0.5f, 1f), new Vector2(xs[i], -68f), new Vector2(232f, 138f));
-                slot.raycastTarget = true;
-                _jumpStageFrames[i] = slot;
-
-                var chest = MakeArt(slot.transform, "Chest", "Festival/jump_chest_" + (i + 1), Color.white);
-                Center(chest.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, 8f), new Vector2(136f, 110f));
-                _jumpStageChests[i] = chest.rectTransform;
-
-                var lbl = MakeTxt(slot.transform, "Label", "Stage " + (i + 1), 27, Color.white);
-                Center(lbl.rectTransform, new Vector2(0.5f, 0f), new Vector2(0f, 22f), new Vector2(204f, 36f));
-
-                var btn = slot.gameObject.AddComponent<Button>();
-                btn.transition = Selectable.Transition.None;
-                btn.onClick.AddListener(() =>
+                var bg = MakeArt(view, "Sea", "Festival/jump_modal_sea", Color.white, false);
+                bg.raycastTarget = false;
+                Center(bg.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0f, -60f), new Vector2(800f, 1066f));
+                var seaShader = Resources.Load<Shader>("Shaders/JumpSeaWater");
+                if (seaShader != null)
                 {
-                    BSAudioManager.Instance?.PlayUi("tap");
-                    ToggleJumpPeek(idx);
-                });
+                    _jumpSeaWater = new Material(seaShader);
+                    var seaMask = Fest("jump_modal_sea_mask");
+                    if (seaMask != null) _jumpSeaWater.SetTexture("_MaskTex", seaMask.texture);
+                    var waterTex = Resources.Load<Texture2D>("Gameplay/tex_water");
+                    if (waterTex != null) _jumpSeaWater.SetTexture("_WaterTex", waterTex);
+                    bg.material = _jumpSeaWater;
+                }
+                var island = MakeArt(view, "PrizeIsland", "Festival/jump_prize_island", Color.white);
+                island.raycastTarget = false;
+                _jumpIsland = island.rectTransform;
+                _jumpIslandRest = new Vector2(70f, 30f);
+                Center(_jumpIsland, new Vector2(0.5f, 0.5f), _jumpIslandRest, new Vector2(470f, 470f));
             }
+            if (Fest("jump_seagull_point") != null)
+            {
+                var gull = MakeArt(view, "Seagull", "Festival/jump_seagull_point", Color.white);
+                gull.raycastTarget = false;
+                Center(gull.rectTransform, new Vector2(0f, 0f), new Vector2(190f, 210f), new Vector2(380f, 380f));
+            }
+            var ribbon = JImg(card, "StageRibbon", "jump_stage_ribbon", "ui_ribbon_gold", new Vector2(0.5f, 1f), new Vector2(0f, -760f), new Vector2(330f, 86f));
+            _jumpIntroStageTxt = MakeTxt(ribbon.transform, "Txt", "Stage 1", 36, Brown, TextAnchor.MiddleCenter, false);
+            Stretch(_jumpIntroStageTxt.rectTransform, 30, 6, 30, 6);
 
-            // Description text in the lower royal-blue zone of jump_info_panel
-            _jumpIntroDescTxt = MakeTxt(infoBox.transform, "Desc",
-                "Beat 7 levels in a row on your first try to unlock the next stages and win bigger rewards!",
-                28, Color.white);
-            Center(_jumpIntroDescTxt.rectTransform, new Vector2(0.5f, 0f), new Vector2(0f, 90f), new Vector2(690f, 122f));
-            _jumpIntroDescTxt.resizeTextForBestFit = true;
-            _jumpIntroDescTxt.resizeTextMinSize = 22;
-            _jumpIntroDescTxt.resizeTextMaxSize = 28;
+            // The cream half under the scene.
+            var box = JBox(card, "Rules", new Vector2(0f, -1110f), new Vector2(820f, 640f));
+            _jumpIntroDescTxt = JText(box, "Desc", "Win levels in a row!\nKeep jumping and reach the grand prize!", 34, Navy, new Vector2(0f, -80f), new Vector2(760f, 110f));
 
-            // Cooldown pill straddling the bottom border of infoBox (matching reference)
-            var coolPill = MakeBar(infoBox.transform, "CoolTimer", "ui_timer");
-            Center(coolPill.rectTransform, new Vector2(0.5f, 0f), new Vector2(0f, -4f), new Vector2(264f, 64f));
-            var cClk = MakeClock(coolPill.transform);
-            Center(cClk.rectTransform, new Vector2(0f, 0.5f), new Vector2(36f, 0f), new Vector2(46f, 46f));
-            _jumpIntroCoolTxt = MakeTxt(coolPill.transform, "Txt", "29m 59s", 32, Color.white);
-            Stretch(_jumpIntroCoolTxt.rectTransform, 62, 0, 12, 0);
-            _jumpIntroCoolPill = coolPill.gameObject;
+            _jumpIntroPlayersTxt = JPill(box, "Players", "jump_icon_players", "icon_crown", "100 Players", new Vector2(-190f, -200f), new Vector2(340f, 90f));
+            _jumpIntroLevelsTxt = JPill(box, "Levels", "jump_icon_levels", "icon_check", "7 Levels", new Vector2(190f, -200f), new Vector2(340f, 90f));
 
-            // Green Start button cleanly above the bottom gold border (bottom=106px > 90px frame thickness)
-            var startBtn = MakeBarBtn(clip.transform, "StartBtn", "btn_green_large", "Start", 52, OnJumpStartClicked);
-            Center(startBtn.GetComponent<RectTransform>(), new Vector2(0.5f, 0f), new Vector2(0f, 164f), new Vector2(440f, 116f));
+            var prize = JImg(box, "GrandRibbon", "jump_grand_ribbon", "ui_ribbon_blue", new Vector2(0.5f, 1f), new Vector2(0f, -330f), new Vector2(640f, 170f));
+            if (Fest("jump_grand_ribbon") == null)
+            {
+                var coin = MakeArt(prize.transform, "Coin", "Festival/icon_coin", Color.white);
+                coin.raycastTarget = false;
+                Center(coin.rectTransform, new Vector2(0f, 0.5f), new Vector2(80f, 4f), new Vector2(120f, 120f));
+            }
+            _jumpIntroPrizeTxt = MakeTxt(prize.transform, "Val", "2500\nGrand Prize", 40, Color.white);
+            Center(_jumpIntroPrizeTxt.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(60f, 2f), new Vector2(420f, 130f));
+            _jumpIntroPrizeTxt.lineSpacing = 0.85f;
+
+            var startBtn = MakeBarBtn(box, "StartBtn", "btn_green_large", "Join Race", 56, OnJumpStartClicked);
+            Center(startBtn.GetComponent<RectTransform>(), new Vector2(0.5f, 1f), new Vector2(0f, -490f), new Vector2(540f, 140f));
             _jumpIntroStartBtn = startBtn.gameObject;
 
-            // 4K HD Reward peek tooltip bubble (pointer tail aims right at the clicked chest, never covering it)
-            var peek = MakeArt(clip.transform, "Peek", "Festival/jump_peek_bubble", Color.white, true);
-            Center(peek.rectTransform, new Vector2(0.5f, 0f), new Vector2(0f, 700f), new Vector2(196f, 196f));
-            _jumpPeekCoins = MakeArt(peek.transform, "Coins", "Festival/coins_medium", Color.white);
-            Center(_jumpPeekCoins.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0f, 26f), new Vector2(118f, 90f));
-            _jumpPeekVal = MakeTxt(peek.transform, "Val", "1500", 34, new Color(1f, 0.86f, 0.22f));
-            Center(_jumpPeekVal.rectTransform, new Vector2(0.5f, 0f), new Vector2(0f, 48f), new Vector2(156f, 42f));
-            _jumpPeek = peek.rectTransform;
-            _jumpPeek.gameObject.SetActive(false);
+            // In the cooldown: the time to the next race, where Join Race was.
+            var coolPill = MakeBar(box, "CoolTimer", "ui_timer");
+            Center(coolPill.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -490f), new Vector2(420f, 96f));
+            var cClk = MakeClock(coolPill.transform);
+            Center(cClk.rectTransform, new Vector2(0f, 0.5f), new Vector2(50f, 0f), new Vector2(64f, 64f));
+            _jumpIntroCoolTxt = MakeTxt(coolPill.transform, "Txt", "29m 59s", 44, Color.white);
+            Stretch(_jumpIntroCoolTxt.rectTransform, 90, 0, 16, 0);
+            _jumpIntroCoolPill = coolPill.gameObject;
 
-            // 4K HD Gold modal frame overlay (sits over Clip edges, under TitleBanner & Close button)
-            var frame = MakeArt(outer.transform, "Frame", "Festival/jump_modal_frame", Color.white, false);
-            Stretch(frame.rectTransform);
-            frame.raycastTarget = false;
-
-            // Title banner
-            var titleBg = MakeArt(outer.transform, "TitleBanner", "Festival/ui_popup_title", Color.white);
-            Center(titleBg.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, 24f), new Vector2(650f, 158f));
-            var titleTxt = MakeTxt(titleBg.transform, "Title", "Jump Rush", 60, new Color(1f, 0.92f, 0.36f));
-            Stretch(titleTxt.rectTransform, 20, 14, 20, 10);
-
-            // Event countdown pill tucked cleanly onto top border under title (never touching tent star)
-            var timerPill = MakeBar(outer.transform, "EventTimer", "ui_timer");
-            Center(timerPill.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -64f), new Vector2(236f, 52f));
+            // The day's race: how long it lasts.
+            var timerPill = MakeBar(box, "EventTimer", "ui_timer");
+            Center(timerPill.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -606f), new Vector2(260f, 60f));
             var clk = MakeClock(timerPill.transform);
-            Center(clk.rectTransform, new Vector2(0f, 0.5f), new Vector2(30f, 0f), new Vector2(40f, 40f));
-            _jumpIntroTimerTxt = MakeTxt(timerPill.transform, "Txt", "23h 59m", 28, Color.white);
-            Stretch(_jumpIntroTimerTxt.rectTransform, 54, 0, 10, 0);
-
-            // Close button
-            var close = MakeArtBtn(outer.transform, "Close", "btn_close", () => CloseCard(_jumpIntro));
-            Center(close.GetComponent<RectTransform>(), new Vector2(1f, 1f), new Vector2(-18f, -20f), new Vector2(102f, 102f));
-
-            _jumpIntro.SetActive(false);
+            Center(clk.rectTransform, new Vector2(0f, 0.5f), new Vector2(32f, 0f), new Vector2(44f, 44f));
+            _jumpIntroTimerTxt = MakeTxt(timerPill.transform, "Txt", "23h 59m", 30, Color.white);
+            Stretch(_jumpIntroTimerTxt.rectTransform, 58, 0, 10, 0);
         }
 
+        /// Design 10: the logo, "Finding Players...", the platform filling with players, the bar and "Get ready to jump!".
         void BuildJumpMatch(Transform root)
         {
-            var dim = MakePanel(root, "JumpMatch", null, new Color(0.01f, 0.03f, 0.10f, 0.92f), false);
-            Stretch(dim.rectTransform);
-            _jumpMatch = dim.gameObject;
-
-            var tapBg = dim.gameObject.AddComponent<Button>();
+            var page = new GameObject("JumpMatch", typeof(RectTransform), typeof(Image));
+            page.transform.SetParent(root, false);
+            Stretch(page.GetComponent<RectTransform>());
+            page.GetComponent<Image>().color = new Color(0.01f, 0.05f, 0.16f, 1f);
+            _jumpMatch = page;
+            var tapBg = page.AddComponent<Button>();
             tapBg.transition = Selectable.Transition.None;
             tapBg.onClick.AddListener(OnJumpMatchTap);
 
-            _jumpMatchStageTxt = MakeTxt(dim.transform, "StageTitle", "Stage 1", 86, new Color(1f, 0.82f, 0.18f));
-            Center(_jumpMatchStageTxt.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -180f), new Vector2(700f, 120f));
+            string sea = JumpArt("jump_sea_bg", "jump_track_bg");
+            var sp = Fest(sea);
+            var bg = MakeCoverBg(page.transform, sea, sp != null ? sp.rect.width / sp.rect.height : 850f / 1850f);
+            bg.raycastTarget = false;
 
-            // Floating Festival Prize Stage + open chest + grand sign
-            var stage = MakeArt(dim.transform, "Stage", "Festival/jump_prize_stage", Color.white);
-            Center(stage.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -470f), new Vector2(640f, 426f));
+            JLogo(page.transform, "jump_logo", new Vector2(0f, -250f), new Vector2(760f, 380f), 96);
 
-            _jumpMatchOpenChest = MakeArt(stage.transform, "OpenChest", "Festival/jump_chest_1_open", Color.white);
-            Center(_jumpMatchOpenChest.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0f, 36f), new Vector2(310f, 240f));
+            var plate = JImg(page.transform, "Finding", "jump_title_plate", "ui_popup_title", new Vector2(0.5f, 1f), new Vector2(0f, -520f), new Vector2(620f, 150f));
+            Stretch(MakeTxt(plate.transform, "Txt", "Finding Players...", 46, Color.white).rectTransform, 40, 14, 40, 10);
 
-            var sign = MakeGrandSign(stage.transform, out _jumpMatchSignVal);
-            Center(sign, new Vector2(0.5f, 0.5f), new Vector2(-255f, 70f), new Vector2(230f, 210f));
-
-            // "Finding players at your level 0/100"
-            var findTxt = MakeTxt(dim.transform, "FindLbl", "Finding players at your level", 46, Color.white);
-            Center(findTxt.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0f, 16f), new Vector2(960f, 74f));
-
-            _jumpMatchCountTxt = MakeTxt(dim.transform, "CountLbl", "0/100", 54, new Color(1f, 0.90f, 0.30f));
-            Center(_jumpMatchCountTxt.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0f, -52f), new Vector2(400f, 74f));
-
-            // 19-avatar pyramid (rows: 6, 5, 4, 3, 1 -> player at bottom center)
-            var grid = new GameObject("Pyramid", typeof(RectTransform)).GetComponent<RectTransform>();
-            grid.SetParent(dim.transform, false);
-            Center(grid, new Vector2(0.5f, 0.5f), new Vector2(0f, -330f), new Vector2(900f, 480f));
-
-            int[] rowCounts = { 6, 5, 4, 3, 1 };
-            _jumpMatchTiles = new RectTransform[19];
-            _jumpMatchAvatars = new Image[19];
-            int k = 0;
-            for (int r = 0; r < rowCounts.Length; r++)
+            // The platform, the player in the middle, the others round them.
+            JImg(page.transform, "Platform", "jump_match_stage", "prize_pedestal", new Vector2(0.5f, 0.5f), new Vector2(0f, -40f), new Vector2(900f, 790f));
+            var grid = new GameObject("Players", typeof(RectTransform)).GetComponent<RectTransform>();
+            grid.SetParent(page.transform, false);
+            Center(grid, new Vector2(0.5f, 0.5f), new Vector2(0f, 40f), new Vector2(800f, 600f));
+            Vector2[] at =
             {
-                int cnt = rowCounts[r];
-                float spacing = 132f;
-                float startX = -(cnt - 1) * spacing * 0.5f;
-                float y = 175f - r * 92f;
-                for (int c = 0; c < cnt; c++)
-                {
-                    bool isMe = (k == 18);
-                    var tile = MakeJumpAvatarTile(grid, "Tile" + k, isMe, out var avImg);
-                    float sz = isMe ? 132f : 122f;
-                    Center(tile, new Vector2(0.5f, 0.5f), new Vector2(startX + c * spacing, y), new Vector2(sz, sz));
-                    _jumpMatchTiles[k] = tile;
-                    _jumpMatchAvatars[k] = avImg;
-                    k++;
-                }
+                new Vector2(-190f, 190f), new Vector2(0f, 220f), new Vector2(190f, 190f),
+                new Vector2(-280f, 40f), new Vector2(280f, 40f),
+                new Vector2(-250f, -120f), new Vector2(250f, -120f),
+                new Vector2(-110f, -230f), new Vector2(110f, -230f),
+                new Vector2(0f, 0f), // the player
+            };
+            _jumpMatchTiles = new RectTransform[at.Length];
+            _jumpMatchAvatars = new Image[at.Length];
+            for (int k = 0; k < at.Length; k++)
+            {
+                bool isMe = k == at.Length - 1;
+                var tile = MakeJumpAvatarTile(grid, "Tile" + k, isMe, out var avImg);
+                Center(tile, new Vector2(0.5f, 0.5f), at[k], Vector2.one * (isMe ? 230f : 140f));
+                _jumpMatchTiles[k] = tile;
+                _jumpMatchAvatars[k] = avImg;
             }
 
-            _jumpMatchTapTxt = MakeTxt(dim.transform, "TapContinue", "Tap to Continue", 48, Color.white);
-            Center(_jumpMatchTapTxt.rectTransform, new Vector2(0.5f, 0f), new Vector2(0f, 170f), new Vector2(700f, 80f));
+            // The bar fills as they come.
+            var track = Fest("jump_progress_track") != null
+                ? MakePanel(page.transform, "Bar", Fest("jump_progress_track"), Color.white)
+                : MakePanel(page.transform, "Bar", _pillSprite, new Color(0.04f, 0.12f, 0.36f, 0.95f));
+            track.raycastTarget = false;
+            Center(track.rectTransform, new Vector2(0.5f, 0f), new Vector2(0f, 470f), new Vector2(760f, 64f));
+            var fill = Fest("jump_progress_fill") != null
+                ? MakePanel(track.transform, "Fill", Fest("jump_progress_fill"), Color.white)
+                : MakePanel(track.transform, "Fill", _pillSprite, new Color(0.36f, 0.86f, 0.18f));
+            fill.raycastTarget = false;
+            _jumpMatchFill = fill.rectTransform;
+            _jumpMatchFill.anchorMin = new Vector2(0f, 0f);
+            _jumpMatchFill.anchorMax = new Vector2(0f, 1f);
+            _jumpMatchFill.pivot = new Vector2(0f, 0.5f);
+            _jumpMatchFill.offsetMin = new Vector2(6f, 6f);
+            _jumpMatchFill.offsetMax = new Vector2(60f, -6f);
+
+            _jumpMatchCountTxt = MakeTxt(page.transform, "CountLbl", "0/100 Players", 50, Color.white);
+            Center(_jumpMatchCountTxt.rectTransform, new Vector2(0.5f, 0f), new Vector2(0f, 390f), new Vector2(700f, 70f));
+
+            var ready = JBox(page.transform, "Ready", new Vector2(0f, 240f), new Vector2(620f, 130f), new Vector2(0.5f, 0f));
+            JText(ready, "Txt", "Get ready to jump!", 42, Navy, new Vector2(0f, -65f), new Vector2(560f, 90f));
+
+            _jumpMatchTapTxt = MakeTxt(page.transform, "TapContinue", "Tap to Continue", 46, Color.white);
+            Center(_jumpMatchTapTxt.rectTransform, new Vector2(0.5f, 0f), new Vector2(0f, 120f), new Vector2(700f, 80f));
             _jumpMatchTapTxt.gameObject.SetActive(false);
 
             _jumpMatch.SetActive(false);
         }
 
+        /// Designs 04, 11, 12, 17: the sea of the stage, the header bar, the floats from the pier to the prize stage.
         void BuildJumpTrack(Transform root)
         {
             var page = new GameObject("JumpTrack", typeof(RectTransform));
@@ -341,19 +286,24 @@ namespace BoomSmash
 
             BuildJumpDecos(_jumpTrackBoard);
 
-            // 7 floating festival trampolines (draw top-to-bottom so nearer pads overlap farther ones naturally)
-            _jumpPads = new RectTransform[BSJumpRace.TotalSteps];
-            for (int i = BSJumpRace.TotalSteps - 1; i >= 0; i--)
+            // The glow under the next float (design 05).
+            _jumpPadGlow = MakeArt(_jumpTrackBoard, "NextGlow", "Festival/" + JumpArt("jump_float_pad_glow", "balloon_glow"), new Color(1f, 0.86f, 0.36f, 0.8f));
+            _jumpPadGlow.raycastTarget = false;
+            Center(_jumpPadGlow.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(330f, 220f));
+
+            // Up to 15 floats; a stage shows as many as it has levels (LayoutJumpPads). Far ones first, so near ones overlap them.
+            _jumpPads = new RectTransform[BSJumpRace.MaxSteps];
+            for (int i = BSJumpRace.MaxSteps - 1; i >= 0; i--)
             {
-                float scale = Mathf.Lerp(1.06f, 0.78f, i / 6f);
                 var pad = MakeArt(_jumpTrackBoard, "Pad" + (i + 1), "Festival/" + JumpArt("jump_float_pad", "jump_pad"), Color.white);
-                Center(pad.rectTransform, new Vector2(0.5f, 0.5f), JumpPadPos[i], new Vector2(276f * scale, 184f * scale));
+                pad.raycastTarget = false;
+                Center(pad.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(276f, 184f));
                 _jumpPads[i] = pad.rectTransform;
             }
 
             // Bottom start pier
             var pier = MakeArt(_jumpTrackBoard, "StartPier", "Festival/" + JumpArt("jump_float_pier", "jump_start_pier"), Color.white);
-            Center(pier.rectTransform, new Vector2(0.5f, 0.5f), JumpPierPos, new Vector2(460f, 268f));
+            Center(pier.rectTransform, new Vector2(0.5f, 0.5f), JumpPierPos, new Vector2(520f, 304f));
             _jumpStartPier = pier.rectTransform;
 
             // Avatar tokens layer (above pads & pier)
@@ -365,51 +315,55 @@ namespace BoomSmash
             for (int i = 0; i < 8; i++)
             {
                 var t = MakeJumpAvatarTile(tokens, "Bot" + i, false, out var av);
-                Center(t, new Vector2(0.5f, 0.5f), JumpPierPos, new Vector2(92f, 92f));
+                Center(t, new Vector2(0.5f, 0.5f), JumpPierPos, new Vector2(96f, 96f));
                 _jumpBotTokens.Add(t);
                 _jumpBotAvatars.Add(av);
             }
 
             _jumpMyToken = MakeJumpAvatarTile(tokens, "MyToken", true, out _jumpMyAvatar);
-            Center(_jumpMyToken, new Vector2(0.5f, 0.5f), JumpPierPos, new Vector2(114f, 114f));
+            Center(_jumpMyToken, new Vector2(0.5f, 0.5f), JumpPierPos, new Vector2(124f, 124f));
+            // The green arrow over the player (design 11).
+            var arrow = MakeArt(_jumpMyToken, "Me", "Festival/icon_drop_arrow", new Color(0.45f, 0.95f, 0.3f));
+            arrow.raycastTarget = false;
+            Center(arrow.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, 34f), new Vector2(58f, 58f));
 
             // Splashes, drops (above the players)
             BuildJumpFx(_jumpTrackBoard);
 
-            // Header UI (top safe area)
-            var infoBtn = MakeArtBtn(page.transform, "InfoBtn", "btn_info", OpenJumpInfo);
+            // Header (designs 04, 11): info, the title, close; the blue bar with the stage, levels, players, and the timer.
+            var infoBtn = MakeArtBtn(page.transform, "InfoBtn", "btn_info", () => OpenJumpHowTo(false));
             Place(infoBtn.GetComponent<RectTransform>(), new Vector2(0f, 1f), new Vector2(30f, -118f), new Vector2(104f, 104f));
 
-            var titleTxt = MakeTxt(page.transform, "Title", "Jump Rush", 72, new Color(1f, 0.86f, 0.20f));
-            Center(titleTxt.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -158f), new Vector2(680f, 100f));
+            JLogo(page.transform, "jump_logo", new Vector2(0f, -170f), new Vector2(560f, 200f), 76);
 
             var closeBtn = MakeArtBtn(page.transform, "CloseBtn", "btn_close", OnJumpTrackClose);
             Place(closeBtn.GetComponent<RectTransform>(), new Vector2(1f, 1f), new Vector2(-30f, -118f), new Vector2(104f, 104f));
             _jumpTrackCloseBtn = closeBtn.gameObject;
 
-            // Stage pill + Levels / Players cards
-            var statsBox = MakePanel(page.transform, "StatsBox", _roundedSprite, new Color(0.08f, 0.24f, 0.72f, 0.92f), true);
-            Center(statsBox.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -310f), new Vector2(720f, 152f));
-            var statsRim = statsBox.gameObject.AddComponent<Outline>();
-            statsRim.effectColor = new Color(0.98f, 0.78f, 0.16f);
-            statsRim.effectDistance = new Vector2(4f, -4f);
+            var bar = MakePanel(page.transform, "StatsBox", Fest(JumpArt("jump_hud_bar", "ui_popup_panel")), Color.white);
+            bar.raycastTarget = false;
+            Center(bar.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -360f), new Vector2(780f, 180f));
 
-            var stagePill = MakePanel(statsBox.transform, "StagePill", _pillSprite, new Color(0.98f, 0.76f, 0.12f), true);
-            Center(stagePill.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, 4f), new Vector2(260f, 54f));
-            _jumpTrackStageTxt = MakeTxt(stagePill.transform, "Txt", "Stage 1", 34, Brown, TextAnchor.MiddleCenter, false);
-            Stretch(_jumpTrackStageTxt.rectTransform);
+            var ribbon = JImg(bar.transform, "StagePill", "jump_stage_ribbon", "ui_ribbon_gold", new Vector2(0.5f, 1f), new Vector2(0f, 8f), new Vector2(310f, 82f));
+            _jumpTrackStageTxt = MakeTxt(ribbon.transform, "Txt", "Stage 1", 36, Brown, TextAnchor.MiddleCenter, false);
+            Stretch(_jumpTrackStageTxt.rectTransform, 30, 6, 30, 6);
 
-            _jumpTrackLvlTxt = MakeStatCard(statsBox.transform, "Levels", -166f, "Levels", "0/7");
-            _jumpTrackPlTxt = MakeStatCard(statsBox.transform, "Players", 166f, "Players", "100/100");
+            _jumpTrackLvlTxt = JStat(bar.transform, "Levels", new Vector2(-185f, -10f), "Levels 0/7");
+            _jumpTrackPlTxt = JStat(bar.transform, "Players", new Vector2(185f, -10f), "Players 100/100");
 
-            var trackTimer = MakeBar(statsBox.transform, "Timer", "ui_timer");
-            Center(trackTimer.rectTransform, new Vector2(0.5f, 0f), new Vector2(0f, -16f), new Vector2(246f, 56f));
-            var tClk = MakeClock(trackTimer.transform);
-            Center(tClk.rectTransform, new Vector2(0f, 0.5f), new Vector2(32f, 0f), new Vector2(42f, 42f));
+            var trackTimer = MakeBar(bar.transform, "Timer", "ui_timer");
+            Center(trackTimer.rectTransform, new Vector2(0.5f, 0f), new Vector2(0f, -22f), new Vector2(250f, 58f));
+            var tClk = Fest("jump_icon_stopwatch") != null ? MakeArt(trackTimer.transform, "Clock", "Festival/jump_icon_stopwatch", Color.white) : MakeClock(trackTimer.transform);
+            Center(tClk.rectTransform, new Vector2(0f, 0.5f), new Vector2(32f, 0f), new Vector2(44f, 44f));
             _jumpTrackTimerTxt = MakeTxt(trackTimer.transform, "Txt", "23h 59m", 28, Color.white);
-            Stretch(_jumpTrackTimerTxt.rectTransform, 54, 0, 12, 0);
+            Stretch(_jumpTrackTimerTxt.rectTransform, 56, 0, 12, 0);
 
-            // Footer for win / fail ("Tap to Continue")
+            // Play (design 11): straight into the next level.
+            var play = MakeBarBtn(page.transform, "PlayBtn", "btn_green_large", "Play", 64, OnJumpPlayClicked);
+            Center(play.GetComponent<RectTransform>(), new Vector2(0.5f, 0f), new Vector2(0f, 150f), new Vector2(560f, 160f));
+            _jumpTrackPlayBtn = play.gameObject;
+
+            // Footer after a jump ("Tap to Continue", design 04)
             var footer = new GameObject("Footer", typeof(RectTransform));
             footer.transform.SetParent(page.transform, false);
             Stretch(footer.GetComponent<RectTransform>());
@@ -417,92 +371,26 @@ namespace BoomSmash
             footTap.transition = Selectable.Transition.None;
             footTap.onClick.AddListener(OnJumpFooterTap);
 
-            var footShade = MakePanel(footer.transform, "Shade", null, new Color(0f, 0.04f, 0.14f, 0.65f), false);
-            Place(footShade.rectTransform, new Vector2(0.5f, 0f), Vector2.zero, new Vector2(1200f, 340f));
+            var footShade = MakePanel(footer.transform, "Shade", null, new Color(0f, 0.04f, 0.14f, 0.55f), false);
+            Place(footShade.rectTransform, new Vector2(0.5f, 0f), Vector2.zero, new Vector2(1400f, 320f));
 
             _jumpTrackFooterMsg = MakeTxt(footer.transform, "Msg", "", 48, new Color(1f, 0.90f, 0.28f));
-            Center(_jumpTrackFooterMsg.rectTransform, new Vector2(0.5f, 0f), new Vector2(0f, 250f), new Vector2(920f, 76f));
+            Center(_jumpTrackFooterMsg.rectTransform, new Vector2(0.5f, 0f), new Vector2(0f, 230f), new Vector2(920f, 76f));
 
-            _jumpTrackTapTxt = MakeTxt(footer.transform, "TapTxt", "Tap to Continue", 46, Color.white);
-            Center(_jumpTrackTapTxt.rectTransform, new Vector2(0.5f, 0f), new Vector2(0f, 126f), new Vector2(700f, 74f));
+            _jumpTrackTapTxt = MakeTxt(footer.transform, "TapTxt", "Tap to Continue", 50, Color.white);
+            Center(_jumpTrackTapTxt.rectTransform, new Vector2(0.5f, 0f), new Vector2(0f, 120f), new Vector2(600f, 76f));
+            if (Fest("jump_tap_arrows") != null)
+            {
+                var arrows = MakeArt(_jumpTrackTapTxt.transform, "Arrows", "Festival/jump_tap_arrows", Color.white, false);
+                arrows.raycastTarget = false;
+                Center(arrows.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(560f, 70f));
+                arrows.transform.SetAsFirstSibling();
+            }
 
             _jumpTrackFooter = footer;
             _jumpTrackFooter.SetActive(false);
 
             _jumpTrack.SetActive(false);
-        }
-
-        void BuildJumpInfo(Transform root)
-        {
-            var dim = MakePanel(root, "JumpInfo", null, new Color(0.01f, 0.03f, 0.10f, 0.92f), false);
-            Stretch(dim.rectTransform);
-            _jumpInfo = dim.gameObject;
-
-            var btn = dim.gameObject.AddComponent<Button>();
-            btn.transition = Selectable.Transition.None;
-            btn.onClick.AddListener(() => FadeOut(_jumpInfo, ShadeOut));
-
-            var title = MakeTxt(dim.transform, "Title", "Jump Rush", 82, new Color(1f, 0.84f, 0.18f));
-            Center(title.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -190f), new Vector2(760f, 110f));
-
-            // Step 1: 100 players
-            var avGroup = new GameObject("AvGroup", typeof(RectTransform)).GetComponent<RectTransform>();
-            avGroup.SetParent(dim.transform, false);
-            Center(avGroup, new Vector2(0.5f, 1f), new Vector2(-210f, -430f), new Vector2(360f, 170f));
-            string[] sampleAvs = { "flamingo", "crab", "dolphin", "seagull", "parrot" };
-            for (int i = 0; i < 5; i++)
-            {
-                var t = MakeJumpAvatarTile(avGroup, "S" + i, i == 3, out var img);
-                img.sprite = Fest("avatar_" + sampleAvs[i]);
-                Center(t, new Vector2(0.5f, 0.5f), new Vector2((i - 2) * 62f, i % 2 == 0 ? 22f : -18f), new Vector2(92f, 92f));
-            }
-            var s1 = MakeTxt(dim.transform, "S1", "Start with 100 players", 38, Color.white);
-            Center(s1.rectTransform, new Vector2(0.5f, 1f), new Vector2(-210f, -560f), new Vector2(440f, 64f));
-
-            // Arrow 1 -> 2
-            var ar1 = MakeArt(dim.transform, "Ar1", "Festival/info_arrow", Color.white);
-            Center(ar1.rectTransform, new Vector2(0.5f, 1f), new Vector2(180f, -460f), new Vector2(120f, 120f));
-            ar1.rectTransform.localEulerAngles = new Vector3(0f, 0f, -20f);
-
-            // Step 2: Beat 7 levels
-            var pad = MakeArt(dim.transform, "Pad", "Festival/jump_pad", Color.white);
-            Center(pad.rectTransform, new Vector2(0.5f, 1f), new Vector2(210f, -660f), new Vector2(250f, 168f));
-            var s2 = MakeTxt(dim.transform, "S2", "Beat 7 levels in a row!", 38, Color.white);
-            Center(s2.rectTransform, new Vector2(0.5f, 1f), new Vector2(210f, -790f), new Vector2(440f, 64f));
-
-            // Arrow 2 -> 3
-            var ar2 = MakeArt(dim.transform, "Ar2", "Festival/info_arrow", Color.white);
-            Center(ar2.rectTransform, new Vector2(0.5f, 1f), new Vector2(200f, -920f), new Vector2(110f, 110f));
-            ar2.rectTransform.localScale = new Vector3(-1f, 1f, 1f);
-
-            // Step 3: Win share of grand prize
-            var stage = MakeArt(dim.transform, "Stage", "Festival/jump_prize_stage", Color.white);
-            Center(stage.rectTransform, new Vector2(0.5f, 1f), new Vector2(-210f, -980f), new Vector2(360f, 240f));
-            _jumpInfoOpenChest = MakeArt(stage.transform, "Chest", "Festival/jump_chest_1_open", Color.white);
-            Center(_jumpInfoOpenChest.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0f, 20f), new Vector2(170f, 132f));
-            _jumpInfoPrizeTxt = MakeTxt(dim.transform, "S3", "Win your share of\n1500 coins!", 38, Color.white);
-            Center(_jumpInfoPrizeTxt.rectTransform, new Vector2(0.5f, 1f), new Vector2(-210f, -1160f), new Vector2(440f, 100f));
-
-            // Step 4: 3 stages row
-            float[] cx = { -260f, 0f, 260f };
-            for (int i = 0; i < 3; i++)
-            {
-                var ch = MakeArt(dim.transform, "IChest" + i, "Festival/jump_chest_" + (i + 1), Color.white);
-                Center(ch.rectTransform, new Vector2(0.5f, 1f), new Vector2(cx[i], -1340f), new Vector2(156f, 126f));
-            }
-            var s4 = MakeTxt(dim.transform, "S4", "Advance to next stages for bigger rewards!", 36, Color.white);
-            Center(s4.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -1450f), new Vector2(920f, 64f));
-
-            // Step 5: Lose a level warning
-            var bh = MakeArt(dim.transform, "BrokenHeart", "Festival/icon_heart_broken", Color.white);
-            Center(bh.rectTransform, new Vector2(0.5f, 1f), new Vector2(-280f, -1580f), new Vector2(118f, 118f));
-            var s5 = MakeTxt(dim.transform, "S5", "Lose a level and you lose\nthe challenge!", 36, Color.white, TextAnchor.MiddleLeft);
-            Center(s5.rectTransform, new Vector2(0.5f, 1f), new Vector2(110f, -1580f), new Vector2(600f, 104f));
-
-            var tap = MakeTxt(dim.transform, "Tap", "Tap to Continue", 48, Color.white);
-            Center(tap.rectTransform, new Vector2(0.5f, 0f), new Vector2(0f, 150f), new Vector2(700f, 80f));
-
-            _jumpInfo.SetActive(false);
         }
 
         RectTransform MakeGrandSign(Transform parent, out Text valTxt)
@@ -515,7 +403,7 @@ namespace BoomSmash
             var coin = MakeArt(sign.transform, "Coin", "Festival/icon_coin", Color.white);
             Center(coin.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(-46f, -6f), new Vector2(40f, 40f));
 
-            valTxt = MakeTxt(sign.transform, "Val", "1500", 33, Color.white, TextAnchor.MiddleLeft);
+            valTxt = MakeTxt(sign.transform, "Val", "2500", 33, Color.white, TextAnchor.MiddleLeft);
             Center(valTxt.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(26f, -3f), new Vector2(108f, 44f));
             valTxt.rectTransform.localEulerAngles = new Vector3(0f, 0f, 4f);
             return sign.rectTransform;
@@ -532,15 +420,20 @@ namespace BoomSmash
             return frame.rectTransform;
         }
 
-        Text MakeStatCard(Transform parent, string name, float x, string label, string val)
+        /// A cream pill with "Levels 4/7" in it.
+        Text JStat(Transform parent, string name, Vector2 at, string text)
         {
-            var card = MakePanel(parent, name, _roundedSprite, new Color(0.95f, 0.97f, 1f), true);
-            Center(card.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(x, -6f), new Vector2(304f, 94f));
-            var l = MakeTxt(card.transform, "Lbl", label, 26, Navy, TextAnchor.MiddleCenter, false);
-            Center(l.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -22f), new Vector2(260f, 34f));
-            var v = MakeTxt(card.transform, "Val", val, 40, Navy, TextAnchor.MiddleCenter, false);
-            Center(v.rectTransform, new Vector2(0.5f, 0f), new Vector2(0f, 28f), new Vector2(260f, 48f));
-            return v;
+            var pill = Fest("jump_stat_pill") != null
+                ? MakePanel(parent, name, Fest("jump_stat_pill"), Color.white)
+                : MakePanel(parent, name, _pillSprite, new Color(1f, 0.96f, 0.86f));
+            pill.raycastTarget = false;
+            Center(pill.rectTransform, new Vector2(0.5f, 0.5f), at, new Vector2(330f, 76f));
+            var t = MakeTxt(pill.transform, "Val", text, 34, Navy, TextAnchor.MiddleCenter, false);
+            Stretch(t.rectTransform, 16, 4, 16, 4);
+            t.resizeTextForBestFit = true;
+            t.resizeTextMinSize = 22;
+            t.resizeTextMaxSize = 34;
+            return t;
         }
 
         // ------------------------------------------------------------------ Update / Tick
@@ -550,6 +443,7 @@ namespace BoomSmash
             if (_jumpIntro == null) return;
             if (_jumpIntro.activeSelf) MoveJumpSea();
             if (_jumpTrack.activeSelf) MoveJumpTrackSea();
+            if (_jumpMatch.activeSelf) BobMatch();
 
             int sec = Mathf.FloorToInt(Time.unscaledTime);
             if (sec != _jumpLastSec)
@@ -570,7 +464,7 @@ namespace BoomSmash
                 OpenJumpTrack(autoPlay: true);
                 return;
             }
-            // A round won: its prize screen, once the home page is free.
+            // A stage won (its prize screen), or the day's race over: once the home page is free.
             if (!wants) TickJumpPrize();
         }
 
@@ -583,28 +477,23 @@ namespace BoomSmash
 
             if (_jumpIsland != null)
             {
-                _jumpIsland.anchoredPosition = _jumpIslandRest + new Vector2(drift, up * 11f);
-                _jumpIsland.localRotation = Quaternion.Euler(0f, 0f, tilt * 5.5f);
+                _jumpIsland.anchoredPosition = _jumpIslandRest + new Vector2(drift, up * 9f);
+                _jumpIsland.localRotation = Quaternion.Euler(0f, 0f, tilt * 5f);
             }
-
             if (_jumpSeaWater != null)
             {
                 _jumpSeaWater.SetFloat("_T", t);
                 // Island waterline in jump_modal_sea pixels (1086 x 1448) for concentric spreading wave rings
-                _jumpSeaWater.SetVector("_Island", new Vector4(543f + drift * 1.1f, 825f - up * 6f, 490f, 0f));
+                _jumpSeaWater.SetVector("_Island", new Vector4(643f + drift * 1.1f, 820f - up * 6f, 420f, 0f));
             }
+        }
 
-            if (_jumpStageChests != null)
-            {
-                int stage = BSJumpRace.Stage;
-                for (int i = 0; i < _jumpStageChests.Length; i++)
-                {
-                    if (_jumpStageChests[i] == null) continue;
-                    float baseY = (i == stage) ? 18f : 8f;
-                    float bob = Mathf.Sin(t * 2.1f + i * 1.35f) * 3.5f;
-                    _jumpStageChests[i].anchoredPosition = new Vector2(0f, baseY + bob);
-                }
-            }
+        /// The player on the Finding Players platform breathes a little.
+        void BobMatch()
+        {
+            if (_jumpMatchTiles == null) return;
+            var me = _jumpMatchTiles[_jumpMatchTiles.Length - 1];
+            if (me.localScale.x > 0.99f) me.localScale = Vector3.one * (1f + 0.035f * Mathf.Sin(Time.unscaledTime * 3f));
         }
 
         void RefreshJumpTimers()
@@ -644,19 +533,12 @@ namespace BoomSmash
             if (_jumpIntro.activeSelf)
             {
                 _jumpIntroTimerTxt.text = evTxt;
-                if (state == BSJumpRace.RunState.Cooldown)
-                {
-                    _jumpIntroCoolTxt.text = coolTxt;
-                }
-                else if (_jumpIntroCoolPill.activeSelf)
-                {
-                    // Cooldown just finished while modal was open -> flip back to Start!
-                    RefreshJumpIntro();
-                }
+                if (state == BSJumpRace.RunState.Cooldown) _jumpIntroCoolTxt.text = coolTxt;
+                else if (_jumpIntroCoolPill.activeSelf) RefreshJumpIntro(); // the cooldown just ended: Join Race again
             }
 
-            if (_jumpTrack.activeSelf)
-                _jumpTrackTimerTxt.text = evTxt;
+            if (_jumpTrack.activeSelf) _jumpTrackTimerTxt.text = evTxt;
+            RefreshJumpOverTimer();
         }
 
         // ------------------------------------------------------------------ Opening / Navigation
@@ -665,9 +547,10 @@ namespace BoomSmash
         {
             if (JumpComingSoon)
             {
-                ShowToast("Jump Rush is coming soon!");
+                ShowToast("Jump Race is coming soon!");
                 return;
             }
+            if (BSJumpRace.EndedWaits) { OpenJumpEnded(); return; }
             var state = BSJumpRace.State;
             if (state == BSJumpRace.RunState.Active || BSJumpRace.PendingFall)
             {
@@ -682,65 +565,40 @@ namespace BoomSmash
 
         void RefreshJumpIntro()
         {
-            HideJumpPeek();
             int stage = BSJumpRace.Stage;
             bool cooldown = BSJumpRace.State == BSJumpRace.RunState.Cooldown;
 
-            _jumpIntroSignVal.text = BSJumpRace.GrandPrize.ToString();
+            _jumpIntroStageTxt.text = $"Stage {stage + 1}";
+            _jumpIntroPlayersTxt.text = $"{BSJumpRace.TotalPlayers} Players";
+            _jumpIntroLevelsTxt.text = $"{BSJumpRace.TotalSteps} Levels";
+            _jumpIntroPrizeTxt.text = $"{BSJumpRace.GrandPrize}\nGrand Prize";
             _jumpIntroTimerTxt.text = BSJumpRace.FormatSpan(BSJumpRace.EventLeft);
-
-            for (int i = 0; i < 3; i++)
-            {
-                bool cur = (i == stage);
-                _jumpStageFrames[i].color = cur ? Color.white : new Color(1f, 1f, 1f, 0f);
-                _jumpStageFrames[i].rectTransform.localScale = Vector3.one * (cur ? 1.08f : 1f);
-                _jumpStageChests[i].localScale = Vector3.one * (cur ? 1.14f : 0.92f);
-                _jumpStageChests[i].anchoredPosition = new Vector2(0f, cur ? 18f : 8f);
-            }
 
             if (cooldown)
             {
-                _jumpIntroDescTxt.text = "Challenge failed. Next Jump Rush starts in:";
+                _jumpIntroDescTxt.text = "You fell out of the race!\nThe next Jump Race starts in:";
                 _jumpIntroCoolTxt.text = BSJumpRace.FormatSpan(BSJumpRace.CooldownLeft);
                 _jumpIntroCoolPill.SetActive(true);
                 _jumpIntroStartBtn.SetActive(false);
             }
             else
             {
-                _jumpIntroDescTxt.text = "Beat 7 levels in a row on your first try to unlock the next stages and win bigger rewards!";
+                _jumpIntroDescTxt.text = $"Win {BSJumpRace.TotalSteps} levels in a row!\nKeep jumping and reach the grand prize!";
                 _jumpIntroCoolPill.SetActive(false);
                 _jumpIntroStartBtn.SetActive(true);
             }
         }
 
-        void ToggleJumpPeek(int idx)
-        {
-            if (_jumpPeek.gameObject.activeSelf && _jumpPeekIdx == idx)
-            {
-                HideJumpPeek();
-                return;
-            }
-            _jumpPeekIdx = idx;
-            float[] xs = { -232f, 0f, 232f };
-            string[] piles = { "coins_small", "coins_medium", "coins_large" };
-            _jumpPeekCoins.sprite = Fest(piles[idx]);
-            _jumpPeekVal.text = BSJumpRace.PrizeOf(idx).ToString();
-            _jumpPeek.anchoredPosition = new Vector2(xs[idx], 700f);
-            _jumpPeek.gameObject.SetActive(true);
-            StartCoroutine(BounceRect(_jumpPeek, 0.16f, 0.24f));
-            StartCoroutine(BounceRect(_jumpStageChests[idx], 0.14f, 0.22f));
-        }
-
-        void HideJumpPeek()
-        {
-            _jumpPeekIdx = -1;
-            if (_jumpPeek != null) _jumpPeek.gameObject.SetActive(false);
-        }
-
         void OnJumpStartClicked()
         {
-            HideJumpPeek();
             CloseCard(_jumpIntro);
+            // The first time: How to Play first (design 01), its Let's Go joins.
+            if (PlayerPrefs.GetInt(HowToSeenKey, 0) == 0) { OpenJumpHowTo(true); return; }
+            JoinJumpRace();
+        }
+
+        void JoinJumpRace()
+        {
             BSJumpRace.StartRun(isRetry: false);
             StartMatchmaking();
         }
@@ -751,18 +609,16 @@ namespace BoomSmash
         {
             _jumpBusy = true;
             _jumpMatchReady = false;
-            int stage = BSJumpRace.Stage;
-            _jumpMatchStageTxt.text = $"Stage {stage + 1}";
-            _jumpMatchOpenChest.sprite = Fest($"jump_chest_{stage + 1}_open");
-            _jumpMatchSignVal.text = BSJumpRace.GrandPrize.ToString();
-            _jumpMatchCountTxt.text = "0/100";
+            _jumpMatchCountTxt.text = $"0/{BSJumpRace.TotalPlayers} Players";
             _jumpMatchTapTxt.gameObject.SetActive(false);
+            SetMatchFill(0f);
 
             var rng = new System.Random(BSJumpRace.Seed);
-            for (int i = 0; i < 19; i++)
+            int me = _jumpMatchTiles.Length - 1;
+            for (int i = 0; i < _jumpMatchTiles.Length; i++)
             {
                 _jumpMatchTiles[i].localScale = Vector3.zero;
-                string avId = (i == 18) ? MyAvatar : PickRandomAvatar(rng);
+                string avId = (i == me) ? MyAvatar : PickRandomAvatar(rng);
                 _jumpMatchAvatars[i].sprite = Fest("avatar_" + avId);
             }
 
@@ -771,19 +627,28 @@ namespace BoomSmash
             _jumpAnim = StartCoroutine(MatchmakingRoutine());
         }
 
+        void SetMatchFill(float k)
+        {
+            float w = ((RectTransform)_jumpMatchFill.parent).rect.width;
+            if (w < 1f) w = 760f;
+            _jumpMatchFill.offsetMax = new Vector2(Mathf.Lerp(60f, w - 6f, Mathf.Clamp01(k)), -6f);
+        }
+
         IEnumerator MatchmakingRoutine()
         {
-            yield return new WaitForSecondsRealtime(0.22f);
-            int totalTiles = _jumpMatchTiles.Length;
-            float dur = 2.0f;
+            int me = _jumpMatchTiles.Length - 1;
+            StartCoroutine(PopInTile(_jumpMatchTiles[me]));
+            yield return new WaitForSecondsRealtime(0.3f);
+            int others = me;
+            float dur = 2.2f;
             int nextTile = 0;
             for (float t = 0f; t < dur; t += Mathf.Min(Time.unscaledDeltaTime, 0.05f))
             {
                 float k = Mathf.Clamp01(t / dur);
                 int count = Mathf.Clamp(Mathf.RoundToInt(k * BSJumpRace.TotalPlayers), 1, BSJumpRace.TotalPlayers);
-                _jumpMatchCountTxt.text = $"{count}/{BSJumpRace.TotalPlayers}";
-
-                int targetTile = Mathf.Min(totalTiles, Mathf.FloorToInt(k * totalTiles) + 1);
+                _jumpMatchCountTxt.text = $"{count}/{BSJumpRace.TotalPlayers} Players";
+                SetMatchFill(k);
+                int targetTile = Mathf.Min(others, Mathf.FloorToInt(k * others) + 1);
                 while (nextTile < targetTile)
                 {
                     StartCoroutine(PopInTile(_jumpMatchTiles[nextTile]));
@@ -793,13 +658,13 @@ namespace BoomSmash
                 }
                 yield return null;
             }
-            while (nextTile < totalTiles)
+            while (nextTile < others)
             {
                 StartCoroutine(PopInTile(_jumpMatchTiles[nextTile]));
-                BSAudioManager.Instance?.Tick();
                 nextTile++;
             }
-            _jumpMatchCountTxt.text = $"{BSJumpRace.TotalPlayers}/{BSJumpRace.TotalPlayers}";
+            _jumpMatchCountTxt.text = $"{BSJumpRace.TotalPlayers}/{BSJumpRace.TotalPlayers} Players";
+            SetMatchFill(1f);
             BSAudioManager.Instance?.PlayUi("win");
             _jumpMatchTapTxt.gameObject.SetActive(true);
             _jumpMatchReady = true;
@@ -815,11 +680,42 @@ namespace BoomSmash
             OpenJumpTrack(autoPlay: false);
         }
 
-        // ------------------------------------------------------------------ 7-Step Race Track
+        // ------------------------------------------------------------------ The race track
+
+        /// The floats of a stage from the pier up to the prize stage: a zigzag that gets narrower and smaller far away.
+        void LayoutJumpPads(int steps)
+        {
+            _jumpSteps = Mathf.Clamp(steps, 1, BSJumpRace.MaxSteps);
+            _padPos = new Vector2[_jumpSteps];
+            const float low = -470f, high = 168f;
+            float[] lanes = { 150f, 0f, -150f, 0f };
+            for (int i = 0; i < _jumpSteps; i++)
+            {
+                float k = _jumpSteps == 1 ? 0f : i / (float)(_jumpSteps - 1);
+                float y = Mathf.Lerp(low, high, k);
+                // Seven alternate left and right; longer stages weave in three lanes so the floats keep room.
+                float x = _jumpSteps <= 7
+                    ? (i % 2 == 0 ? 1f : -1f) * Mathf.Lerp(140f, 110f, k)
+                    : lanes[i % 4] * Mathf.Lerp(1.05f, 0.75f, k);
+                _padPos[i] = new Vector2(x, y);
+            }
+            for (int i = 0; i < _jumpPads.Length; i++)
+            {
+                bool on = i < _jumpSteps;
+                _jumpPads[i].gameObject.SetActive(on);
+                if (!on) continue;
+                float k = _jumpSteps == 1 ? 0f : i / (float)(_jumpSteps - 1);
+                float scale = Mathf.Lerp(1.06f, 0.78f, k) * (_jumpSteps <= 7 ? 1f : _jumpSteps <= 10 ? 0.86f : 0.72f);
+                _jumpPads[i].sizeDelta = new Vector2(276f, 184f) * scale;
+                _jumpPads[i].anchoredPosition = _padPos[i];
+            }
+        }
 
         void OpenJumpTrack(bool autoPlay)
         {
             int stage = BSJumpRace.Stage;
+            LayoutJumpPads(BSJumpRace.TotalSteps);
+            SetJumpSea(stage);
             _jumpTrackStageTxt.text = $"Stage {stage + 1}";
             _jumpTrackOpenChest.sprite = Fest($"jump_chest_{stage + 1}_open");
             _jumpTrackSignVal.text = BSJumpRace.GrandPrize.ToString();
@@ -829,12 +725,12 @@ namespace BoomSmash
             bool fromShown = autoPlay && !BSJumpRace.PendingFall;
             int showStep = fromShown ? BSJumpRace.ShownStep : BSJumpRace.Step;
             int showPl = fromShown ? BSJumpRace.ShownPlayers : BSJumpRace.Players;
-            _jumpTrackLvlTxt.text = $"{showStep}/{BSJumpRace.TotalSteps}";
-            _jumpTrackPlTxt.text = $"{showPl}/{BSJumpRace.TotalPlayers}";
+            SetJumpStats(showStep, showPl);
 
             _jumpTrackFooter.SetActive(false);
             _jumpTrackTapToClose = false;
             _jumpTrackCloseBtn.SetActive(!autoPlay);
+            _jumpTrackPlayBtn.SetActive(!autoPlay && BSJumpRace.State == BSJumpRace.RunState.Active);
 
             ClearJumpFx();
             foreach (var t in _jumpTemps) if (t != null) Destroy(t.gameObject);
@@ -847,6 +743,7 @@ namespace BoomSmash
                 _jumpBotAvatars[i].sprite = Fest("avatar_" + PickRandomAvatar(rng));
 
             PlaceTokensAtStep(showStep, showPl);
+            ShowNextGlow(showStep);
             MoveJumpTrackSea();
             FadeIn(_jumpTrack, PageFade);
 
@@ -864,12 +761,28 @@ namespace BoomSmash
             }
         }
 
+        void SetJumpStats(int step, int players)
+        {
+            _jumpTrackLvlTxt.text = $"Levels {step}/{_jumpSteps}";
+            _jumpTrackPlTxt.text = $"Players {players}/{BSJumpRace.TotalPlayers}";
+        }
+
+        /// The glow under the float the player jumps to next.
+        void ShowNextGlow(int step)
+        {
+            bool on = step < _jumpSteps;
+            _jumpPadGlow.gameObject.SetActive(on);
+            if (on) _jumpPadGlow.rectTransform.sizeDelta = _jumpPads[step].sizeDelta * 1.22f;
+        }
+
         Vector2 StepAnchor(int step)
         {
-            if (step <= 0) return JumpPierPos + new Vector2(0f, 34f);
-            if (step <= BSJumpRace.TotalSteps) return JumpPadPos[step - 1] + new Vector2(0f, 26f);
+            if (step <= 0) return JumpPierPos + new Vector2(0f, 40f);
+            if (step <= _jumpSteps) return _padPos[step - 1] + new Vector2(0f, 26f * PadScale(step));
             return JumpStagePos + new Vector2(0f, 40f);
         }
+
+        float PadScale(int step) => step >= 1 && step <= _jumpSteps ? _jumpPads[step - 1].sizeDelta.x / 276f : 1f;
 
         void PlaceTokensAtStep(int step, int survivors)
         {
@@ -877,9 +790,8 @@ namespace BoomSmash
             _tokOn.Clear();
             _tokAir.Clear();
             var center = StepAnchor(step);
-            float spreadX = step == 0 ? 115f : 62f;
-            float spreadY = step == 0 ? 34f : 22f;
             int visibleBots = Mathf.Clamp(survivors - 1, 0, _jumpBotTokens.Count);
+            float s = PadScale(step);
 
             for (int i = 0; i < _jumpBotTokens.Count; i++)
             {
@@ -890,8 +802,21 @@ namespace BoomSmash
                 Group(rt.gameObject).alpha = 1f;
                 rt.localRotation = Quaternion.identity;
                 rt.localScale = Vector3.one;
-                float angle = (i / (float)Mathf.Max(1, visibleBots)) * Mathf.PI * 2f + 0.4f;
-                var at = center + new Vector2(Mathf.Cos(angle) * spreadX, Mathf.Sin(angle) * spreadY + 12f);
+                Vector2 at;
+                if (step == 0)
+                {
+                    // On the pier in a row beside the player (design 11), the rest a row behind.
+                    int slot = i / 2 + 1;
+                    float side = i % 2 == 0 ? -1f : 1f;
+                    at = slot <= 2
+                        ? center + new Vector2(side * slot * 112f, -6f)
+                        : center + new Vector2(side * ((slot - 2) * 112f - 56f), 58f);
+                }
+                else
+                {
+                    float angle = (i / (float)Mathf.Max(1, visibleBots)) * Mathf.PI * 2f + 0.4f;
+                    at = center + new Vector2(Mathf.Cos(angle) * 62f * s, Mathf.Sin(angle) * 22f * s + 12f);
+                }
                 rt.anchoredPosition = at;
                 SetTok(rt, at, step);
             }
@@ -900,8 +825,10 @@ namespace BoomSmash
             Group(_jumpMyToken.gameObject).alpha = 1f;
             _jumpMyToken.localRotation = Quaternion.identity;
             _jumpMyToken.localScale = Vector3.one;
-            _jumpMyToken.anchoredPosition = center + new Vector2(0f, -12f);
-            SetTok(_jumpMyToken, center + new Vector2(0f, -12f), step);
+            var mine = center + new Vector2(0f, step == 0 ? -2f : -12f);
+            _jumpMyToken.anchoredPosition = mine;
+            _jumpMyToken.SetAsLastSibling();
+            SetTok(_jumpMyToken, mine, step);
         }
 
         /// Another player at the back of the crowd, there only to fall in with the rest.
@@ -909,7 +836,7 @@ namespace BoomSmash
         {
             var t = MakeJumpAvatarTile(_jumpTokens, "Extra", false, out var av);
             av.sprite = Fest("avatar_" + PickRandomAvatar(rng));
-            Center(t, new Vector2(0.5f, 0.5f), at, new Vector2(92f, 92f));
+            Center(t, new Vector2(0.5f, 0.5f), at, new Vector2(96f, 96f));
             t.SetAsFirstSibling();
             SetTok(t, at, on);
             _jumpTemps.Add(t);
@@ -931,25 +858,23 @@ namespace BoomSmash
             return new Vector2(sign * UnityEngine.Random.Range(318f, 382f), y);
         }
 
-        /// Where the player lands when they miss: the open water just above their own float, between it and the next one on
-        /// that side (the floats go left, right, left...).
-        static Vector2 MissWater(int fromStep)
+        /// Where the player lands when they miss: open water beside the way to the next float.
+        Vector2 MissWater(int fromStep)
         {
-            if (fromStep <= 0) return new Vector2(-150f, -492f);
-            var p = JumpPadPos[Mathf.Min(fromStep, BSJumpRace.TotalSteps) - 1];
-            if (fromStep >= BSJumpRace.TotalSteps - 1) return new Vector2(p.x + Mathf.Sign(p.x) * 215f, p.y + 46f);
-            return new Vector2(p.x + Mathf.Sign(p.x) * 8f, p.y + 104f);
+            var from = StepAnchor(fromStep);
+            var to = StepAnchor(fromStep + 1);
+            float side = from.x > 1f ? 1f : from.x < -1f ? -1f : (to.x >= 0f ? -1f : 1f);
+            return new Vector2(Mathf.Clamp(from.x + side * 230f, -390f, 390f), Mathf.Lerp(from.y, to.y, 0.55f));
         }
 
-        IEnumerator CountPlayers(int from, int to, float dur)
+        IEnumerator CountPlayers(int from, int to, float dur, int step)
         {
             for (float t = 0f; t < dur; t += Mathf.Min(Time.unscaledDeltaTime, 0.05f))
             {
-                int cur = Mathf.RoundToInt(Mathf.Lerp(from, to, t / dur));
-                _jumpTrackPlTxt.text = $"{cur}/{BSJumpRace.TotalPlayers}";
+                SetJumpStats(step, Mathf.RoundToInt(Mathf.Lerp(from, to, t / dur)));
                 yield return null;
             }
-            _jumpTrackPlTxt.text = $"{to}/{BSJumpRace.TotalPlayers}";
+            SetJumpStats(step, to);
         }
 
         IEnumerator PlayJumpAdvance()
@@ -958,38 +883,41 @@ namespace BoomSmash
             int toStep = BSJumpRace.Step;
             int fromPl = BSJumpRace.ShownPlayers;
             int toPl = BSJumpRace.Players;
-            int stage = BSJumpRace.Stage;
-            bool finish = toStep >= BSJumpRace.TotalSteps;
-            int toOn = finish ? BSJumpRace.TotalSteps + 1 : toStep;
+            bool finish = toStep >= _jumpSteps;
+            int toOn = finish ? _jumpSteps + 1 : toStep;
             var center = finish ? JumpStagePos + new Vector2(0f, 45f) : StepAnchor(toStep);
             var start = StepAnchor(fromStep);
+            float s = finish ? 1f : PadScale(toStep);
 
             // Those who make it jump with the player; the rest (and, while the crowd is big, a couple more from its back) fall in.
             var bots = ActiveBots();
             int keep = Mathf.Min(Mathf.Clamp(toPl - 1, 0, _jumpBotTokens.Count), bots.Count);
             var fallers = bots.GetRange(keep, bots.Count - keep);
-            int want = fromPl > toPl ? (toStep >= BSJumpRace.TotalSteps - 1 ? 1 : 2) : 0;
+            int want = fromPl > toPl ? (toStep >= _jumpSteps - 1 ? 1 : 2) : 0;
             var rng = new System.Random(BSJumpRace.Seed + toStep * 31);
             for (int e = fallers.Count; e < want; e++)
-                fallers.Add(TempBot(start + new Vector2((e % 2 == 0 ? -1f : 1f) * (fromStep == 0 ? 165f : 96f), 30f + e * 6f), fromStep, rng));
+                fallers.Add(TempBot(start + new Vector2((e % 2 == 0 ? -1f : 1f) * (fromStep == 0 ? 280f : 96f), 30f + e * 6f), fromStep, rng));
 
             yield return new WaitForSecondsRealtime(0.55f);
 
             BSAudioManager.Instance?.PlayUi("tap");
             BSAudioManager.Instance?.Tick();
+            _jumpPadGlow.gameObject.SetActive(false);
 
             StartCoroutine(FlyToken(_jumpMyToken, center + new Vector2(0f, -10f), toOn, 0f, 0.62f, 175f));
+            StartCoroutine(JumpTrail(_jumpMyToken, 0.72f));
             for (int i = 0; i < keep; i++)
             {
                 float ang = (i / (float)Mathf.Max(1, keep)) * Mathf.PI * 2f + 0.3f;
-                var dest = center + new Vector2(Mathf.Cos(ang) * 58f, Mathf.Sin(ang) * 20f + 12f);
+                var dest = center + new Vector2(Mathf.Cos(ang) * 58f * s, Mathf.Sin(ang) * 20f * s + 12f);
                 StartCoroutine(FlyToken(bots[i], dest, toOn, 0.04f + 0.04f * i, 0.58f, 155f));
             }
             for (int i = 0; i < fallers.Count; i++)
                 StartCoroutine(HardFall(fallers[i], SideWater(fallers[i].anchoredPosition, center, i), 0.1f + 0.09f * i, false));
 
-            yield return CountPlayers(fromPl, toPl, 0.65f);
-            _jumpTrackLvlTxt.text = $"{toStep}/{BSJumpRace.TotalSteps}";
+            yield return CountPlayers(fromPl, toPl, 0.65f, fromStep);
+            SetJumpStats(toStep, toPl);
+            StartCoroutine(PlusOne(center + new Vector2(70f, 90f)));
 
             // Bounce landed pad or prize stage
             if (!finish && toStep >= 1) StartCoroutine(BounceRect(_jumpPads[toStep - 1], 0.12f, 0.28f));
@@ -997,22 +925,24 @@ namespace BoomSmash
 
             BSAudioManager.Instance?.Tick();
             BSJumpRace.MarkJumpShown();
+            ShowNextGlow(toStep);
 
             yield return new WaitForSecondsRealtime(0.5f);
 
             if (finish)
             {
-                // On the prize stage: the round is won. Its prize waits for the home page (TickJumpPrize).
+                // On the prize stage: the stage is won. Its card comes now; the prize also waits for the home page.
                 BSJumpRace.CompleteStageWin();
                 BSAudioManager.Instance?.PlayUi("win");
                 if (_canvasRt != null) BSConfettiRain.Make(_canvasRt);
                 StartCoroutine(BounceRect(_jumpTrackOpenChest.rectTransform, 0.22f, 0.4f));
-                _jumpTrackFooterMsg.text = $"Round {stage + 1} won! {toPl} players made it";
+                yield return new WaitForSecondsRealtime(0.9f);
+                _jumpBusy = false;
+                _jumpAnim = null;
+                ShowJumpPrizeCards();
+                yield break;
             }
-            else
-            {
-                _jumpTrackFooterMsg.text = $"Step {toStep}/7 Reached!";
-            }
+            _jumpTrackFooterMsg.text = $"Level {toStep}/{_jumpSteps} done!";
             _jumpTrackCloseBtn.SetActive(true);
             _jumpTrackTapTxt.gameObject.SetActive(true);
             _jumpTrackFooter.SetActive(true);
@@ -1023,11 +953,12 @@ namespace BoomSmash
 
         IEnumerator PlayJumpFall()
         {
-            int fromStep = Mathf.Min(BSJumpRace.Step, BSJumpRace.TotalSteps - 1);
+            int fromStep = Mathf.Min(BSJumpRace.Step, _jumpSteps - 1);
             int nextStep = fromStep + 1;
             var nextCenter = StepAnchor(nextStep);
             var start = StepAnchor(fromStep);
             int fromPl = BSJumpRace.Players;
+            float s = PadScale(nextStep);
 
             // A few go into the sea together with the player; the others jump across.
             var bots = ActiveBots();
@@ -1035,38 +966,83 @@ namespace BoomSmash
             var fallers = bots.GetRange(bots.Count - fall, fall);
             var rng = new System.Random(BSJumpRace.Seed + 977);
             for (int e = fallers.Count; e < 2; e++)
-                fallers.Add(TempBot(start + new Vector2((e % 2 == 0 ? -1f : 1f) * (fromStep == 0 ? 165f : 96f), 30f + e * 6f), fromStep, rng));
+                fallers.Add(TempBot(start + new Vector2((e % 2 == 0 ? -1f : 1f) * (fromStep == 0 ? 280f : 96f), 30f + e * 6f), fromStep, rng));
             int jumpers = bots.Count - fall;
 
             yield return new WaitForSecondsRealtime(0.55f);
+            _jumpPadGlow.gameObject.SetActive(false);
 
             for (int i = 0; i < jumpers; i++)
             {
                 float ang = (i / (float)Mathf.Max(1, jumpers)) * Mathf.PI * 2f + 0.3f;
-                var dest = nextCenter + new Vector2(Mathf.Cos(ang) * 58f, Mathf.Sin(ang) * 20f + 10f);
+                var dest = nextCenter + new Vector2(Mathf.Cos(ang) * 58f * s, Mathf.Sin(ang) * 20f * s + 10f);
                 StartCoroutine(FlyToken(bots[i], dest, nextStep, 0.04f * i, 0.56f, 150f));
             }
             for (int i = 0; i < fallers.Count; i++)
                 StartCoroutine(HardFall(fallers[i], SideWater(fallers[i].anchoredPosition, nextCenter, i), 0.08f + 0.1f * i, false));
 
             int left = Mathf.Max(jumpers + 1, Mathf.RoundToInt(fromPl * 0.72f));
-            StartCoroutine(CountPlayers(fromPl, left, 0.9f));
+            StartCoroutine(CountPlayers(fromPl, left, 0.9f, fromStep));
 
             // The player misses and goes down hard into the sea.
             yield return HardFall(_jumpMyToken, MissWater(fromStep), 0.2f, true);
 
             yield return new WaitForSecondsRealtime(0.35f);
 
-            // The challenge is over: the next one opens after the cooldown, from the badge on the home page.
+            // The challenge is over: Race Over (design 15), Try Again once the cooldown has run.
             BSJumpRace.EnterCooldown();
             RefreshJumpTimers();
-            _jumpTrackFooterMsg.text = "You fell into the sea!";
-            _jumpTrackTapTxt.gameObject.SetActive(true);
-            _jumpTrackCloseBtn.SetActive(true);
-            _jumpTrackTapToClose = true;
-            _jumpTrackFooter.SetActive(true);
             _jumpBusy = false;
             _jumpAnim = null;
+            OpenJumpOver(fromStep, _jumpSteps);
+        }
+
+        /// A "+1" that rises over the float just reached (design 05).
+        IEnumerator PlusOne(Vector2 at)
+        {
+            var t = MakeTxt(_jumpFx, "PlusOne", "+1", 64, new Color(1f, 0.86f, 0.22f));
+            var rt = t.rectTransform;
+            Center(rt, new Vector2(0.5f, 0.5f), at, new Vector2(160f, 90f));
+            for (float k = 0f; k < 1f && t != null; k += Mathf.Min(Time.unscaledDeltaTime, 0.05f) / 0.9f)
+            {
+                rt.anchoredPosition = at + new Vector2(0f, 60f * k);
+                rt.localScale = Vector3.one * (k < 0.2f ? Mathf.Lerp(0.4f, 1.15f, k / 0.2f) : 1f);
+                t.color = new Color(1f, 0.86f, 0.22f, k < 0.6f ? 1f : 1f - (k - 0.6f) / 0.4f);
+                yield return null;
+            }
+            if (t != null) Destroy(t.gameObject);
+        }
+
+        /// Golden sparkles left behind the player's jump (designs 05, 12).
+        IEnumerator JumpTrail(RectTransform rt, float dur)
+        {
+            string art = JumpArt("jump_sparkle", "icon_score_star");
+            for (float t = 0f; t < dur; t += 0.05f)
+            {
+                StartCoroutine(Sparkle(rt.anchoredPosition, art));
+                yield return new WaitForSecondsRealtime(0.05f);
+            }
+        }
+
+        IEnumerator Sparkle(Vector2 at, string art)
+        {
+            var img = MakeArt(_jumpFx, "Spark", "Festival/" + art, Color.white);
+            img.raycastTarget = false;
+            float size = UnityEngine.Random.Range(26f, 44f);
+            Center(img.rectTransform, new Vector2(0.5f, 0.5f), at + new Vector2(UnityEngine.Random.Range(-16f, 16f), UnityEngine.Random.Range(-16f, 16f)), new Vector2(size, size));
+            for (float k = 0f; k < 1f && img != null; k += Mathf.Min(Time.unscaledDeltaTime, 0.05f) / 0.6f)
+            {
+                img.rectTransform.localScale = Vector3.one * Mathf.Sin(Mathf.Min(1f, k * 1.3f) * Mathf.PI);
+                img.color = new Color(1f, 1f, 1f, 1f - k);
+                yield return null;
+            }
+            if (img != null) Destroy(img.gameObject);
+        }
+
+        void OnJumpPlayClicked()
+        {
+            HideNow(_jumpTrack);
+            PlayLevel();
         }
 
         void OnJumpFooterTap()
@@ -1084,16 +1060,12 @@ namespace BoomSmash
             {
                 BSJumpRace.EnterCooldown();
                 RefreshJumpTimers();
+                FadeOut(_jumpTrack, PageFade);
+                return;
             }
+            // In a race: Leave Race? (design 16). Keep Playing keeps the race, Leave Race ends it.
+            if (BSJumpRace.State == BSJumpRace.RunState.Active && BSJumpRace.Step < BSJumpRace.TotalSteps) { OpenJumpLeave(); return; }
             FadeOut(_jumpTrack, PageFade);
-        }
-
-        void OpenJumpInfo()
-        {
-            int stage = BSJumpRace.Stage;
-            _jumpInfoOpenChest.sprite = Fest($"jump_chest_{stage + 1}_open");
-            _jumpInfoPrizeTxt.text = $"Win your share of\n{BSJumpRace.GrandPrize} coins!";
-            FadeIn(_jumpInfo, ShadeIn);
         }
 
         // ------------------------------------------------------------------ Animation Helpers
