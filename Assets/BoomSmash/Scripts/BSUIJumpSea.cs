@@ -12,7 +12,7 @@ namespace BoomSmash
     {
         const int SeaFloats = 10, SeaSplashes = 6;
         const float OldSeaHorizon = 0.70f; // jump_track_bg: the water starts under the hanging flags, 30% from the top
-        const float NewSeaHorizon = 0.74f; // jump_sea_bg: the horizon a quarter from the top, nothing hanging over the water
+        const float NewSeaHorizon = 0.73f; // jump_sea_bg: exact horizon line (y=391/1448 -> UV 0.730)
 
         Image _jumpSeaBg;
         Material _jumpTrackSea;

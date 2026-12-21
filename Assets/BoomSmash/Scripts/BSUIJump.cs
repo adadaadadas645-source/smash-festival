@@ -11,8 +11,8 @@ namespace BoomSmash
     /// (BSUIJumpSea.cs: swell, foam, hard falls and splashes), and visual info overlay.
     public partial class BSUIController
     {
-        // Flip to false when Jump Rush is ready to open publicly
-        const bool JumpComingSoon = true;
+        // Flip to true to lock Jump Rush as "Coming Soon"
+        const bool JumpComingSoon = false;
 
         GameObject _jumpIntro, _jumpMatch, _jumpTrack, _jumpInfo;
         Text _jumpBadgeTxt;
