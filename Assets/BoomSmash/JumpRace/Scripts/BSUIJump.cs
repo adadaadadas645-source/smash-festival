@@ -104,7 +104,10 @@ namespace BoomSmash
             // The scene: the race from the pier to the prize island, the seagull pointing the way.
             // Cut from the bottom only, so the prize island and its gold at the top show whole.
             var view = JScene(card, "jump_intro_scene", JTop(-100f, 618f), new Vector2(790f, 618f), new Vector2(0.5f, 0f));
-            JImg(view, "Seagull", "jump_seagull_point", Vector2.zero, new Vector2(175f, 175f), new Vector2(350f, 350f));
+            // The seagull stands on the pier at the scene's left, its feet on the boards (the pier's deck is drawn 70%
+            // down the picture, a fifth of the way in; the bird's feet are at the bottom of its picture, 38% across).
+            float gh = 330f, gw = gh * JAsp("jump_seagull_point", 0.79f);
+            JImg(view, "Seagull", "jump_seagull_point", Vector2.zero, new Vector2(142f - gw * 0.38f + gw * 0.5f, 52f + gh * 0.5f), new Vector2(gw, gh));
             _jumpIntroStageTxt = JRibbon(card, "Stage 1", new Vector2(0f, -700f), 400f, 44);
 
             // The cream half under the scene.
