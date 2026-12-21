@@ -70,7 +70,7 @@ namespace BoomSmash
             BuildLevelsPage(canvasGo.transform);
             BuildCupPage(canvasGo.transform);
             BuildBalloonPage(canvasGo.transform);
-            BuildJumpUi(canvasGo.transform);
+            BuildFeatureUi(canvasGo.transform);
             BuildPowerBuy(canvasGo.transform);
             BuildNoAds(canvasGo.transform);
             BuildGiftLayer(canvasGo.transform);
@@ -99,7 +99,7 @@ namespace BoomSmash
             TickOffers();
             TickBadgeFilms();
             TickBalloon();
-            TickJump();
+            TickFeatures();
             TickPowers();
             TickHold();
         }
@@ -391,7 +391,7 @@ namespace BoomSmash
             var left = new Vector2(0f, 1f);
             MakeEventMedallion(_menuRoot.transform, "EventBalloon", "badge_balloon", "", left, new Vector2(22f, -330f), OpenBalloon);
             MakeEventMedallion(_menuRoot.transform, "EventDuck", "badge_duck", "", left, new Vector2(22f, -550f), OpenCup);
-            MakeEventMedallion(_menuRoot.transform, "EventJump", "badge_jump", "", left, new Vector2(22f, -770f), OpenJump);
+            AddFeatureBadges(left);
             MakeEventMedallion(_menuRoot.transform, "NoAdsBadge", "badge_remove_ads", "Remove", new Vector2(1f, 1f), new Vector2(-22f, -330f), OpenNoAds);
             BuildBadgeFilms();
 
@@ -537,13 +537,27 @@ namespace BoomSmash
         }
 
         /// Every page and card that opens over the home page or a level.
-        GameObject[] Overlays => new[]
+        GameObject[] Overlays
         {
-            _failPopup, _lostPopup, _settingsPopup, _livesPopup, _profileCard, _exitAsk, _rankInfo, _levelsPage,
-            _cupPage, _cupInfo, _cupPrize, _balPage, _balInfo, _jumpIntro, _jumpMatch, _jumpTrack, _jumpInfo,
-            _jumpOver, _jumpDone, _jumpUnlock, _jumpWon, _jumpLeave, _jumpEnded,
-            _powerBuy, _noAds, _buyFailed, _nameAsk, _account, _legal,
-        };
+            get
+            {
+                var list = new System.Collections.Generic.List<GameObject>
+                {
+                    _failPopup, _lostPopup, _settingsPopup, _livesPopup, _profileCard, _exitAsk, _rankInfo, _levelsPage,
+                    _cupPage, _cupInfo, _cupPrize, _balPage, _balInfo,
+                    _powerBuy, _noAds, _buyFailed, _nameAsk, _account, _legal,
+                };
+                AddFeatureOverlays(list);
+                return list.ToArray();
+            }
+        }
+
+        // Hooks for features that live in their own folder (Assets/BoomSmash/JumpRace).
+        // Delete such a folder and these calls simply drop out: the rest of the game builds without it.
+        partial void BuildFeatureUi(Transform root);
+        partial void TickFeatures();
+        partial void AddFeatureBadges(Vector2 left);
+        partial void AddFeatureOverlays(System.Collections.Generic.List<GameObject> list);
 
         public void HidePopups(bool fade = false)
         {

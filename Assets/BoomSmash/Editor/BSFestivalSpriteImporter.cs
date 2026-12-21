@@ -9,6 +9,7 @@ namespace BoomSmash.EditorTools
     public class BSFestivalSpriteImporter : AssetPostprocessor
     {
         const string Dir = "Assets/BoomSmash/Resources/UI/Festival/";
+        const string JumpDir = "Assets/BoomSmash/JumpRace/Resources/UI/Festival/"; // the Jump Race's own folder
 
         // left, bottom, right, top (pixels of the imported PNG)
         static readonly Dictionary<string, Vector4> Borders = new Dictionary<string, Vector4>
@@ -71,7 +72,7 @@ namespace BoomSmash.EditorTools
                 return;
             }
             bool gameplay = assetPath.StartsWith(GameplayDir);
-            if (!gameplay && !assetPath.StartsWith(Dir)) return;
+            if (!gameplay && !assetPath.StartsWith(Dir) && !assetPath.StartsWith(JumpDir)) return;
             var imp = (TextureImporter)assetImporter;
             if (gameplay && Path.GetFileName(assetPath).StartsWith("tex_"))
             {

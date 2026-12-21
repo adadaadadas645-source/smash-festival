@@ -13,9 +13,13 @@ namespace BoomSmash
         FailOffer
     }
 
-    public class BSGameManager : MonoBehaviour
+    public partial class BSGameManager : MonoBehaviour
     {
         public static BSGameManager Instance { get; private set; }
+
+        // Hooks for features that live in their own folder (Assets/BoomSmash/JumpRace); without it they drop out.
+        partial void OnFeatureLevelLost();
+        partial void OnFeatureLevelWon(bool firstTry);
 
         public BSObjectRegistry Registry;
         public BSCannon Cannon;
@@ -175,7 +179,7 @@ namespace BoomSmash
                 BSPerf.Log($"level {CurrentLevel} was left by closing the app: counted lost");
                 BSDuckRace.Lost();
                 BSBalloon.Lost();
-                BSJumpRace.Lost();
+                OnFeatureLevelLost();
                 PlayerPrefs.DeleteKey(OpenTryKey);
                 PlayerPrefs.Save();
             }
@@ -853,7 +857,7 @@ namespace BoomSmash
             SendResult(true);
             int ducks = BSDuckRace.Won(Difficulty, first, out int step), stars = Difficulty + 1;
             BSBalloon.Won();
-            BSJumpRace.Won(first);
+            OnFeatureLevelWon(first);
             int reward = Difficulty >= 2 ? 100 : Difficulty == 1 ? 50 : 25; // very hard, hard, plain
             Coins += reward;
             CurrentLevel++;
@@ -1003,7 +1007,7 @@ namespace BoomSmash
             // Left, given up or closed: the balloon and the Duck Race's multiplier come down alike, a ball thrown or not.
             BSBalloon.Lost();
             BSDuckRace.Lost();
-            BSJumpRace.Lost();
+            OnFeatureLevelLost();
             PlayerPrefs.DeleteKey(OpenTryKey);
             SaveState();
         }
