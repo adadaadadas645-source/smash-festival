@@ -13,6 +13,8 @@ namespace BoomSmash
         /// The movement is ours: the level file has none for this table.
         public bool Added;
         public BSObstacleKind Obstacle;
+        /// A second one, nearer the camera (written "propeller+shield"); only some super hard levels have it.
+        public BSObstacleKind Obstacle2;
 
         static Dictionary<int, BSLevelSpread> _all;
 
@@ -20,6 +22,12 @@ namespace BoomSmash
         {
             if (_all == null) Load();
             return _all.TryGetValue(level, out var s) ? s : default;
+        }
+
+        static BSObstacleKind Kind(string field, int which)
+        {
+            var parts = field.Split('+');
+            return which < parts.Length && System.Enum.TryParse(parts[which].Trim(), true, out BSObstacleKind k) ? k : BSObstacleKind.None;
         }
 
         static void Load()
@@ -38,7 +46,8 @@ namespace BoomSmash
                     Lift = f[1].Contains("lift"),
                     Wagon = f[1].Contains("wagon"),
                     Added = f[1].EndsWith("!"),
-                    Obstacle = System.Enum.TryParse(f[2], true, out BSObstacleKind k) ? k : BSObstacleKind.None,
+                    Obstacle = Kind(f[2], 0),
+                    Obstacle2 = Kind(f[2], 1),
                 };
             }
         }

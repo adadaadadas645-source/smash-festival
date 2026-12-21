@@ -15,8 +15,12 @@ namespace BoomSmash
         static float _front;    // nothing of the level comes nearer the camera than this
         static float _pace;
         static Transform _body; // whose colliders are being made
+        static bool _second;    // the second of two: one only, and nearer the camera than the first
+        const float Clearance = 0.6f; // on super hard levels nothing comes down to the table's edge
+        const float SecondGap = 3.6f; // the second obstacle stands this much nearer the camera, clear of the first's swing
 
-        public static void Build(Transform stage, Camera cam, BSObstacleKind kind, List<BSLevelBlockerData> laid, List<BSTable> tables, List<BSSmashObject> items, int level)
+        public static void Build(Transform stage, Camera cam, BSObstacleKind kind, List<BSLevelBlockerData> laid, List<BSTable> tables, List<BSSmashObject> items, int level,
+            bool clear = false, bool second = false)
         {
             if (kind == BSObstacleKind.None || cam == null || tables.Count == 0) return;
             for (int i = 0; i < 32; i++) Physics.IgnoreLayerCollision(Layer, i);
@@ -24,7 +28,10 @@ namespace BoomSmash
             _stage = stage;
             _cam = cam;
             _pace = Mathf.Lerp(1f, 1.5f, Mathf.InverseLerp(60f, 700f, level));
+            _second = second;
             Measure(tables, items);
+            if (clear) KeepOffTable(tables);
+            if (second) _front -= SecondGap;
 
             if (laid != null && laid.Count > 0 && (kind == BSObstacleKind.Shield || kind == BSObstacleKind.Propeller))
             {
@@ -69,6 +76,15 @@ namespace BoomSmash
                 }
             if (!any) _stack = new Bounds(tables[0].transform.position + Vector3.up * 1.5f, new Vector3(4f, 3f, 2f));
             _front -= 0.15f;
+        }
+
+        /// Everything placed from the stack's foot starts a little higher, and over a table that rises, above its highest point:
+        /// seen from the cannon no obstacle then reaches down to a table.
+        static void KeepOffTable(List<BSTable> tables)
+        {
+            float rise = 0f;
+            foreach (var t in tables) rise = Mathf.Max(rise, t.Rise);
+            _stack.SetMinMax(_stack.min + Vector3.up * (Clearance + rise), Vector3.Max(_stack.max, _stack.min + Vector3.up * (Clearance + rise + 1f)));
         }
 
         /// A height meant at the pieces' depth, for something nearer the camera: where it is seen at the same spot.
@@ -193,7 +209,7 @@ namespace BoomSmash
         {
             float h = Mathf.Clamp(_stack.size.y * 0.45f, 2.3f, 3.2f), w = h / Shape("prop_shield"); // never small beside the stack
             // Two on a tall stack, from opposite sides and out of step.
-            int count = _stack.size.y >= 7.5f ? 2 : 1;
+            int count = _stack.size.y >= 7.5f && !_second ? 2 : 1;
             for (int i = 0; i < count; i++)
             {
                 float z = _front - 1f - i * 0.5f, y = Seen(_stack.min.y + h * 0.55f + i * Mathf.Max(h * 1.15f, _stack.size.y * 0.45f), z);

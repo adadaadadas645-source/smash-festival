@@ -368,7 +368,11 @@ namespace BoomSmash
             var spread = BSLevelSpread.Of(map);
             BuildStage(data.stages[0], spread);
             FrameStage();
-            BSObstacles.Build(_stageContainer.transform, MainCamera, spread.Obstacle, data.stages[0].blockers, _tables, _liveObjects, map);
+            // Super hard levels keep their obstacles well clear of the table; a second one stands nearer the camera.
+            bool superHard = Difficulty >= 2;
+            BSObstacles.Build(_stageContainer.transform, MainCamera, spread.Obstacle, data.stages[0].blockers, _tables, _liveObjects, map, clear: superHard);
+            if (spread.Obstacle2 != BSObstacleKind.None)
+                BSObstacles.Build(_stageContainer.transform, MainCamera, spread.Obstacle2, null, _tables, _liveObjects, map, clear: superHard, second: true);
             foreach (var t in _tables) t.Begin(_liveObjects);
             BSPerf.Took("level build", began);
             State = BSGameState.Warmup;

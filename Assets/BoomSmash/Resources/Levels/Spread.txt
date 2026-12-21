@@ -2,14 +2,16 @@
 21,slide!,
 29,slide!,
 35,,shield
+40,,propeller
 45,slide!,
 50,,shield
 51,spin!,
 58,spin!,
+60,,gears
 66,slide!,
 71,,propeller
 78,spin!,
-80,,propeller
+80,,propeller+shield
 81,spin,
 82,spin,
 85,,shield
@@ -20,6 +22,7 @@
 95,spin,
 97,spin,
 98,,propeller
+100,,hammer+shield
 107,spin,
 109,spin,
 110,spin,
@@ -38,6 +41,7 @@
 134,,propeller
 138,slide,
 139,spin,
+140,,hammer
 141,,propeller
 142,,shield
 143,,propeller
@@ -54,12 +58,14 @@
 165,wagon!,
 167,,hammer
 169,lift,
+170,,propeller
 174,lift,
 177,lift,
 181,,shield
 182,spin,
 187,spin,
 188,spin,
+190,,mace
 192,spin,
 193,lift,
 195,,propeller
@@ -69,6 +75,7 @@
 205,,bridge
 207,spin,
 208,spin,
+210,,propeller+shield
 211,slide,
 213,spin,
 214,spin,
@@ -79,6 +86,7 @@
 224,spin,
 227,lift,
 228,spin,
+230,,gears
 232,,propeller
 235,spin,
 237,spin,
@@ -96,6 +104,7 @@
 266,spin,
 268,lift,
 269,spin,
+270,,shield
 271,,bridge
 277,,propeller
 278,spin,
@@ -129,6 +138,7 @@
 335,spin,
 337,spin,
 338,,bridge
+340,,bridge
 342,spin,
 344,spin,
 346,spin,
@@ -148,6 +158,7 @@
 375,spin,
 378,lift,
 379,spin,
+380,,mace+shield
 383,spin,
 384,,gears
 386,spin,
@@ -173,6 +184,7 @@
 426,spin,
 428,spin,
 429,slide,
+430,,hammer
 431,,hammer
 432,spin,
 439,,gears
@@ -180,6 +192,7 @@
 443,slide,
 445,spin,
 447,spin,
+450,,propeller
 451,slide,propeller
 452,spin,
 456,,shield
@@ -191,6 +204,7 @@
 465,,propeller
 468,spin,
 469,spin,
+470,,mace
 472,,mace
 476,spin,
 479,lift,
@@ -203,6 +217,7 @@
 493,wagon!,
 498,slide,
 499,,hammer
+500,,gears+bridge
 501,spin,
 503,lift,
 504,spin,
@@ -221,6 +236,7 @@
 533,wagon!,
 534,slide,
 539,,mace
+540,,gears
 542,spin,
 544,spin,
 545,spin,shield
@@ -236,6 +252,7 @@
 566,spin,propeller
 568,slide,
 569,spin,
+570,,shield
 571,,hammer
 573,spin,
 579,,gears
@@ -246,6 +263,7 @@
 595,,shield
 597,spin,
 598,spin,
+600,,bridge
 601,spin,
 602,spin,
 605,,bridge
@@ -261,6 +279,7 @@
 624,,propeller
 626,spin,
 629,spin,
+630,,hammer+shield
 631,spin,
 632,spin,
 635,,hammer
@@ -276,6 +295,7 @@
 654,,mace
 657,spin,
 658,slide,
+660,,hammer
 661,lift,
 662,,shield
 667,spin,
@@ -290,6 +310,7 @@
 683,spin,
 688,spin+slide,
 689,spin,
+690,,propeller
 691,lift,
 692,spin,
 695,spin,
@@ -309,6 +330,7 @@
 722,spin,
 728,,mace
 729,lift,
+730,,mace
 736,spin,
 737,spin,
 740,spin,
@@ -332,6 +354,7 @@
 783,spin,propeller
 785,wagon!,
 788,,gears
+790,,propeller+shield
 791,spin,
 793,,propeller
 794,spin,
@@ -341,6 +364,7 @@
 801,slide,
 803,,mace
 804,spin,
+810,,gears
 811,,bridge
 812,lift,
 816,lift,
@@ -364,6 +388,7 @@
 853,wagon!,
 857,spin,
 858,slide,
+860,,shield
 862,,propeller
 865,lift,
 866,spin,
@@ -371,6 +396,7 @@
 869,spin+slide,
 873,spin,
 879,spin,
+880,,bridge
 881,,shield
 885,wagon!,
 887,spin,
@@ -389,6 +415,7 @@
 915,lift,shield
 917,spin,
 918,wagon!,
+920,,mace+shield
 921,spin+slide,
 922,spin,
 924,spin,
@@ -399,6 +426,7 @@
 935,,gears
 943,,mace
 946,spin,
+950,,hammer
 952,,propeller
 953,wagon!,
 956,spin,
@@ -408,6 +436,7 @@
 964,spin,
 965,spin,
 969,,propeller
+970,,propeller
 971,spin+slide,propeller
 974,spin,
 975,spin,
