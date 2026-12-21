@@ -162,7 +162,11 @@ namespace BoomSmash
             tapBg.transition = Selectable.Transition.None;
             tapBg.onClick.AddListener(OnJumpMatchTap);
 
+            // The sea stays, darkened, as the race's other waiting screens dim what is behind them.
             MakeCoverBg(page.transform, "jump_sea_bg", JAsp("jump_sea_bg", 1086f / 1448f)).raycastTarget = false;
+            var dim = MakePanel(page.transform, "Dim", null, new Color(0f, 0.02f, 0.08f, 0.72f), false);
+            Stretch(dim.rectTransform);
+            dim.raycastTarget = false;
 
             JLogo(page.transform, "jump_logo", new Vector2(0f, -250f), 660f);
             float pw = 640f;
@@ -171,18 +175,17 @@ namespace BoomSmash
             Stretch(finding.rectTransform, pw * 0.17f, 28f, pw * 0.17f, 24f);
             JFit(finding, 30);
 
-            // The platform, the player in the middle, the others round them.
-            JImg(page.transform, "Platform", "jump_match_stage", new Vector2(0.5f, 0.5f), new Vector2(0f, -60f), new Vector2(940f, 940f / JAsp("jump_match_stage", 1.3f)));
+            // The players gather as a heap over the dark sea: the player first, at the bottom, the others in rows above,
+            // two, then three, then four, in the order they are found.
             var grid = new GameObject("Players", typeof(RectTransform)).GetComponent<RectTransform>();
             grid.SetParent(page.transform, false);
-            Center(grid, new Vector2(0.5f, 0.5f), new Vector2(0f, 40f), new Vector2(800f, 600f));
+            Center(grid, new Vector2(0.5f, 0.5f), new Vector2(0f, 20f), new Vector2(800f, 700f));
             Vector2[] at =
             {
-                new Vector2(-190f, 190f), new Vector2(0f, 220f), new Vector2(190f, 190f),
-                new Vector2(-280f, 40f), new Vector2(280f, 40f),
-                new Vector2(-250f, -120f), new Vector2(250f, -120f),
-                new Vector2(-110f, -230f), new Vector2(110f, -230f),
-                new Vector2(0f, 0f), // the player
+                new Vector2(-82.5f, -80f), new Vector2(82.5f, -80f),
+                new Vector2(-165f, 70f), new Vector2(0f, 70f), new Vector2(165f, 70f),
+                new Vector2(-247.5f, 220f), new Vector2(-82.5f, 220f), new Vector2(82.5f, 220f), new Vector2(247.5f, 220f),
+                new Vector2(0f, -245f), // the player
             };
             _jumpMatchTiles = new RectTransform[at.Length];
             _jumpMatchAvatars = new Image[at.Length];
@@ -190,7 +193,7 @@ namespace BoomSmash
             {
                 bool isMe = k == at.Length - 1;
                 var tile = MakeJumpAvatarTile(grid, "Tile" + k, isMe, out var avImg);
-                Center(tile, new Vector2(0.5f, 0.5f), at[k], Vector2.one * (isMe ? 230f : 140f));
+                Center(tile, new Vector2(0.5f, 0.5f), at[k], Vector2.one * (isMe ? 190f : 140f));
                 _jumpMatchTiles[k] = tile;
                 _jumpMatchAvatars[k] = avImg;
             }
