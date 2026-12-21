@@ -62,9 +62,11 @@ Shader "BoomSmash/JumpTrackSea"
 
             float Swell(float2 p, float t)
             {
-                return 0.5 * sin(p.x * 4.0 + p.y * 7.0 + t * 1.5)
-                     + 0.3 * sin(p.x * -7.0 + p.y * 5.0 + t * 2.1 + 1.0)
-                     + 0.2 * sin(p.x * 3.0 - p.y * 13.0 + t * 2.9);
+                // Long rollers coming in from the horizon toward the eye, with the old chop over them.
+                return 0.45 * sin(p.y * 9.0 + p.x * 1.2 + t * 2.4)
+                     + 0.25 * sin(p.x * 4.0 + p.y * 7.0 + t * 1.5)
+                     + 0.18 * sin(p.x * -7.0 + p.y * 5.0 + t * 2.1 + 1.0)
+                     + 0.12 * sin(p.x * 3.0 - p.y * 13.0 + t * 2.9);
             }
 
             // From a point on the water to another, in picture heights, the far side squeezed as the sea lies flat.
@@ -87,8 +89,8 @@ Shader "BoomSmash/JumpTrackSea"
                     float near = saturate(depth / max(_Horizon, 0.01));
                     float2 P = float2((i.uv.x - 0.5) * _Aspect / depth, 1.0 / depth) * 0.42;
 
-                    float2 s1 = tex2D(_WaterTex, P * 0.55 + float2(0.021, 0.034) * _T).gb * 2.0 - 1.0;
-                    float2 s2 = tex2D(_WaterTex, P.yx * 0.8 + float2(-0.030, 0.019) * _T).bg * 2.0 - 1.0;
+                    float2 s1 = tex2D(_WaterTex, P * 0.55 + float2(0.036, 0.058) * _T).gb * 2.0 - 1.0;
+                    float2 s2 = tex2D(_WaterTex, P.yx * 0.8 + float2(-0.050, 0.032) * _T).bg * 2.0 - 1.0;
                     float2 slope = s1 + s2;
                     float foam = 0.0;
 
@@ -132,16 +134,19 @@ Shader "BoomSmash/JumpTrackSea"
                     }
 
                     float swell = Swell(P, _T);
+                    float rollPhase = P.y * 9.0 + P.x * 1.2 + _T * 2.4;
+                    slope += float2(0.0, cos(rollPhase)) * 0.9;
                     float2 q = P + slope * 0.035;
-                    float a = tex2D(_WaterTex, q * 0.95 + float2(0.030, 0.022) * _T).r;
-                    float b = tex2D(_WaterTex, float2(q.x * 0.8 + q.y * 0.6, q.y * 0.8 - q.x * 0.6) * 0.85 + float2(-0.034, 0.027) * _T).r;
+                    float a = tex2D(_WaterTex, q * 0.95 + float2(0.050, 0.040) * _T).r;
+                    float b = tex2D(_WaterTex, float2(q.x * 0.8 + q.y * 0.6, q.y * 0.8 - q.x * 0.6) * 0.85 + float2(-0.056, 0.046) * _T).r;
                     float web = min(a, b) * 1.55 + (a + b) * 0.22;
 
-                    float2 uv = i.uv + float2(slope.x, slope.y * 0.5) * 0.006 * near;
+                    float2 uv = i.uv + float2(slope.x, slope.y * 0.5) * 0.010 * near;
                     uv.y = min(uv.y, _Horizon - 0.004);
                     float3 w = tex2D(_MainTex, uv).rgb;
                     float shade = 0.5 + 0.5 * swell;
-                    w *= lerp(0.88, 1.12, shade) + slope.y * 0.10;
+                    w *= lerp(0.84, 1.16, shade) + slope.y * 0.10;
+                    w += smoothstep(0.75, 1.0, sin(rollPhase)) * 0.10 * near; // a lighter crest on each roller
                     w += web * lerp(0.55, 1.05, shade) * float3(0.30, 0.62, 0.60) * lerp(0.55, 1.0, near);
                     float glint = smoothstep(0.62, 1.15, web + slope.x * 0.3 + shade * 0.35) * lerp(1.0, 0.35, near);
                     w += glint * float3(0.85, 0.96, 1.0) * 0.8;

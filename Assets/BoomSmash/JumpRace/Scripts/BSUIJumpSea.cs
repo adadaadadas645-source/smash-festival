@@ -70,12 +70,17 @@ namespace BoomSmash
         static Vector2 FloatBob(Vector2 at, float amp, float t, int seed, out float tilt)
         {
             float x = at.x * 0.0035f, z = (at.y + 1000f) * 0.0035f;
-            float up = Swell(x, z, t);
-            tilt = (Swell(x + 0.06f, z, t) - Swell(x - 0.06f, z, t)) * amp * 0.55f;
+            // The long rollers that come in from the horizon toward the eye (the sea's shader draws the same ones): a float
+            // rises as a crest reaches it, a nearer one a moment later, and leans with the water's slope.
+            float roll = Mathf.Sin(at.y * 0.009f + at.x * 0.002f + t * 2.4f);
+            float rollSlope = Mathf.Cos(at.y * 0.009f + at.x * 0.002f + t * 2.4f);
+            float up = Swell(x, z, t) * 0.55f + roll * 0.75f;
+            tilt = (Swell(x + 0.06f, z, t) - Swell(x - 0.06f, z, t)) * amp * 0.55f + rollSlope * amp * 0.22f;
             return new Vector2(Mathf.Sin(t * 0.7f + seed * 1.9f) * amp * 0.45f, up * amp);
         }
 
-        float FloatAmp(int on) => on <= 0 ? 0f : on > _jumpSteps ? 3.5f : 7f * PadScale(on);
+        // The pier is on the shore and the prize island stands on the sea bed: only the floats ride the waves.
+        float FloatAmp(int on) => on <= 0 || on > _jumpSteps ? 0f : 12f * PadScale(on);
 
         Vector2 FloatRest(int on) => on <= 0 ? JumpPierPos : on > _jumpSteps ? JumpStagePos : _padPos[on - 1];
 
@@ -110,14 +115,18 @@ namespace BoomSmash
                 _jumpPads[i].localRotation = Quaternion.Euler(0f, 0f, tilt);
             }
             _jumpStartPier.anchoredPosition = JumpPierArtPos; // on the shore: it does not ride the swell
-            _jumpStageNode.anchoredPosition = FloatNow(_jumpSteps + 1, t, out tilt);
+            _jumpStageNode.anchoredPosition = JumpStagePos;
             if (_jumpPadGlow != null && _jumpPadGlow.gameObject.activeSelf)
             {
                 int next = Mathf.Clamp(_jumpMyToken != null && _tokOn.TryGetValue(_jumpMyToken, out int on) ? on : 0, 0, _jumpSteps - 1);
                 _jumpPadGlow.rectTransform.anchoredPosition = _jumpPads[next].anchoredPosition + new Vector2(0f, -10f);
                 _jumpPadGlow.color = new Color(1f, 0.86f, 0.36f, 0.55f + 0.3f * Mathf.Sin(t * 3.2f));
             }
-            _jumpStageNode.localRotation = Quaternion.Euler(0f, 0f, tilt * 0.4f);
+            _jumpStageNode.localRotation = Quaternion.identity;
+            // "Tap to Continue" breathes, as on the other screens that wait for a tap.
+            float pulse = 0.72f + 0.28f * Mathf.Cos(t * 4f);
+            if (_jumpTrackPlayTxt != null) _jumpTrackPlayTxt.color = new Color(1f, 1f, 1f, pulse);
+            if (_jumpTrackTapTxt != null) _jumpTrackTapTxt.color = new Color(1f, 1f, 1f, pulse);
 
             // The players stand on their floats and go up and down with them.
             foreach (var kv in _tokRest)

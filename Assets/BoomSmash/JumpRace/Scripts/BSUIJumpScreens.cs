@@ -203,17 +203,121 @@ namespace BoomSmash
         }
 
         bool _jumpHowToJoins, _jumpHowToOpen;
+        Coroutine _jumpHowToRun;
+        RectTransform[] _jumpHowToBeats;           // what comes in, one after another
+        Text _jumpHowToPlayers, _jumpHowToLevels, _jumpHowToPrize;
+        Image[] _jumpHowToAvatars;
 
-        /// How to Play, as the Duck Race explains itself: the screen goes dark and the rules come one after another, a tap
-        /// bringing the next, then the warning about falling out (BSUIGuide.cs).
+        /// How to Play over the darkened screen, as in the reference: the players, the levels, the prize island, the three
+        /// stages' chests and the broken heart, each with its words, coming in one after another with gold arrows between
+        /// the first ones; a tap brings the next at once, and once all are there a tap closes it.
         void BuildJumpHowTo(Transform root)
         {
-            _jumpInfo = MakeGuide(root, "JumpHowTo", "Jump Race",
-                ("jump_howto_1", "Win levels to <color=#6BEA2A>jump forward!</color>"),
-                ("jump_howto_2", "Lose a level and <color=#FF4A5E>you are out!</color>"),
-                ("jump_howto_3", "Reach the finish and share the <color=#FFC92B>grand prize!</color>"));
-            GuideWarning(_jumpInfo, "jump_icon_stopwatch",
-                $"If you <color=#D9201A>fall</color>, you can join again in <color=#D9201A>{BSJumpRace.CooldownMinutes} minutes</color>.");
+            var shade = MakePanel(root, "JumpHowTo", null, new Color(0.01f, 0.02f, 0.07f, 0.93f), false);
+            Stretch(shade.rectTransform, -4f, -4f, -4f, -4f);
+            shade.gameObject.AddComponent<Tap>();
+            _jumpInfo = shade.gameObject;
+            var top = new Vector2(0.5f, 1f);
+            JLogo(shade.transform, "jump_logo", new Vector2(0f, -200f), 640f);
+
+            // 1. The players: a heap of tiles, the player's own in front.
+            var heap = new GameObject("Players", typeof(RectTransform)).GetComponent<RectTransform>();
+            heap.SetParent(shade.transform, false);
+            Vector2[] at =
+            {
+                new Vector2(-105f, 60f), new Vector2(-35f, 60f), new Vector2(35f, 60f), new Vector2(105f, 60f),
+                new Vector2(-70f, 10f), new Vector2(0f, 10f), new Vector2(70f, 10f),
+                new Vector2(-35f, -40f), new Vector2(35f, -40f), new Vector2(0f, -85f),
+            };
+            _jumpHowToAvatars = new Image[at.Length];
+            for (int k = 0; k < at.Length; k++)
+            {
+                bool me = k == at.Length - 1;
+                var tile = MakeJumpAvatarTile(heap, "Tile" + k, me, out _jumpHowToAvatars[k]);
+                Center(tile, new Vector2(0.5f, 0.5f), at[k] * 1.1f, Vector2.one * (me ? 100f : 84f));
+            }
+            _jumpHowToPlayers = JHowToText(shade.transform, "PlayersTxt");
+
+            var arrow1 = JImg(shade.transform, "Arrow1", "info_arrow", top, Vector2.zero, new Vector2(150f, 131f));
+
+            // 2. The levels: the ball knocking the cans over.
+            var levels = JImg(shade.transform, "Levels", "info_step_cans", top, Vector2.zero, Vector2.one * 300f);
+            _jumpHowToLevels = JHowToText(shade.transform, "LevelsTxt");
+
+            var arrow2 = JImg(shade.transform, "Arrow2", "info_arrow", top, Vector2.zero, new Vector2(150f, 131f));
+
+            // 3. The prize island with its chest of gold.
+            var island = JImg(shade.transform, "Island", "jump_float_stage", top, Vector2.zero, new Vector2(360f, 243f));
+            JImg(island.transform, "Chest", "jump_chest_1_open", new Vector2(0.5f, 0.5f), new Vector2(0f, 20f), new Vector2(172f, 134f));
+            _jumpHowToPrize = JHowToText(shade.transform, "PrizeTxt");
+
+            // 4. The three stages' chests, each bigger than the last, arrows between.
+            var chests = new GameObject("Chests", typeof(RectTransform)).GetComponent<RectTransform>();
+            chests.SetParent(shade.transform, false);
+            for (int k = 0; k < 3; k++)
+            {
+                JImg(chests, "Chest" + k, "jump_chest_" + (k + 1), new Vector2(0.5f, 0.5f), new Vector2((k - 1) * 300f, 0f), new Vector2(170f, 128f));
+                if (k == 2) continue;
+                var a = JImg(chests, "To" + k, "info_arrow", new Vector2(0.5f, 0.5f), new Vector2((k - 0.5f) * 300f, 0f), new Vector2(84f, 73f));
+                a.rectTransform.localEulerAngles = new Vector3(0f, 0f, 40f); // drawn going down to the right: turned to point right
+            }
+            var stagesTxt = JHowToText(shade.transform, "StagesTxt");
+            stagesTxt.text = "Go on to the next stages for bigger rewards!";
+
+            // 5. The warning: one level lost and the race is over.
+            var heart = JImg(shade.transform, "Heart", "icon_heart_broken", top, Vector2.zero, Vector2.one * 140f);
+            var loseTxt = JHowToText(shade.transform, "LoseTxt");
+            loseTxt.text = "Lose a level and you are out of the race!";
+
+            var hint = MakeTxt(shade.transform, "Hint", "Tap to Continue", 54, Color.white);
+            Center(hint.rectTransform, new Vector2(0.5f, 0f), new Vector2(0f, 110f), new Vector2(800f, 80f));
+            JFit(hint, 36);
+
+            _jumpHowToBeats = new[]
+            {
+                heap, _jumpHowToPlayers.rectTransform, arrow1.rectTransform,
+                levels.rectTransform, _jumpHowToLevels.rectTransform, arrow2.rectTransform,
+                island.rectTransform, _jumpHowToPrize.rectTransform,
+                chests, stagesTxt.rectTransform,
+                heart.rectTransform, loseTxt.rectTransform,
+            };
+            shade.gameObject.SetActive(false);
+        }
+
+        Text JHowToText(Transform parent, string name)
+        {
+            var t = MakeTxt(parent, name, "", 46, Color.white);
+            t.horizontalOverflow = HorizontalWrapMode.Wrap;
+            JFit(t, 30);
+            return t;
+        }
+
+        /// Laid out for the screen's real size: the steps share the height between the title and "Tap to Continue".
+        void LayoutJumpHowTo()
+        {
+            var full = _canvasRt.rect;
+            float W = full.width, H = full.height;
+            const float head = 330f;
+            float U = H - head - 200f, s = Mathf.Min(U * 0.2f, 320f);
+            float Y(float f) => -(head + f * U);
+            var top = new Vector2(0.5f, 1f);
+            var b = _jumpHowToBeats;
+            Center(b[0], top, new Vector2(-0.2f * W, Y(0.09f)), Vector2.one * s);
+            b[0].localScale = Vector3.one * (s / 320f);
+            Center(b[1], top, new Vector2(-0.2f * W, Y(0.205f)), new Vector2(0.52f * W, 110f));
+            Center(b[2], top, new Vector2(0.27f * W, Y(0.11f)), new Vector2(150f, 131f));
+            Center(b[3], top, new Vector2(0.2f * W, Y(0.30f)), Vector2.one * s);
+            Center(b[4], top, new Vector2(0.2f * W, Y(0.415f)), new Vector2(0.52f * W, 80f));
+            Center(b[5], top, new Vector2(0.27f * W, Y(0.47f)), new Vector2(150f, 131f));
+            b[2].localScale = Vector3.one;
+            b[5].localScale = new Vector3(-1f, 1f, 1f); // back down to the left, to the island
+            Center(b[6], top, new Vector2(-0.2f * W, Y(0.55f)), new Vector2(s * 1.25f, s * 1.25f * 243f / 360f));
+            Center(b[7], top, new Vector2(-0.2f * W, Y(0.665f)), new Vector2(0.56f * W, 120f));
+            Center(b[8], top, new Vector2(0f, Y(0.775f)), new Vector2(W, 140f));
+            b[8].localScale = Vector3.one * Mathf.Min(1f, W / 1000f);
+            Center(b[9], top, new Vector2(0f, Y(0.85f)), new Vector2(0.94f * W, 70f));
+            Center(b[10], top, new Vector2(-0.31f * W, Y(0.95f)), Vector2.one * Mathf.Min(150f, U * 0.1f));
+            Center(b[11], top, new Vector2(0.11f * W, Y(0.95f)), new Vector2(0.62f * W, 140f));
         }
 
         void OpenJumpHowTo(bool joins)
@@ -222,8 +326,65 @@ namespace BoomSmash
             _jumpHowToOpen = true;
             PlayerPrefs.SetInt(HowToSeenKey, 1);
             PlayerPrefs.Save();
+
+            _jumpHowToPlayers.text = $"Start with {BSJumpRace.TotalPlayers} players";
+            _jumpHowToLevels.text = $"Pass {BSJumpRace.TotalSteps} levels!";
+            _jumpHowToPrize.text = $"Win your share of {BSJumpRace.GrandPrize} coins!";
+            var rng = new System.Random(BSJumpRace.Seed + 11);
+            for (int k = 0; k < _jumpHowToAvatars.Length; k++)
+                _jumpHowToAvatars[k].sprite = Fest("avatar_" + (k == _jumpHowToAvatars.Length - 1 ? MyAvatar : PickRandomAvatar(rng)));
+
+            LayoutJumpHowTo();
             _jumpInfo.transform.SetAsLastSibling();
-            OpenGuide(_jumpInfo);
+            _jumpInfo.GetComponent<Tap>().Tapped = false;
+            FadeIn(_jumpInfo, ShadeIn);
+            if (_jumpHowToRun != null) StopCoroutine(_jumpHowToRun);
+            _jumpHowToRun = StartCoroutine(JumpHowToRun());
+        }
+
+        /// Pictures spring in, words rise in under them, arrows grow; then "Tap to Continue" breathes until a tap.
+        IEnumerator JumpHowToRun()
+        {
+            var tap = _jumpInfo.GetComponent<Tap>();
+            var hint = Group(_jumpInfo.transform.Find("Hint").gameObject);
+            hint.alpha = 0f;
+            var rest = new Vector3[_jumpHowToBeats.Length];
+            for (int k = 0; k < _jumpHowToBeats.Length; k++)
+            {
+                rest[k] = _jumpHowToBeats[k].localScale;
+                _jumpHowToBeats[k].localScale = Vector3.zero;
+            }
+            yield return new WaitForSecondsRealtime(0.25f);
+            for (int k = 0; k < _jumpHowToBeats.Length; k++)
+            {
+                var rt = _jumpHowToBeats[k];
+                bool words = rt.GetComponent<Text>() != null;
+                if (!words) BSAudioManager.Instance?.PlayUi(rt.name.StartsWith("Arrow") ? "whoosh" : "popupOpen");
+                tap.Tapped = false;
+                float dur = words ? 0.35f : 0.55f;
+                for (float t = 0f; t < dur && !tap.Tapped; t += Mathf.Min(Time.unscaledDeltaTime, 0.05f))
+                {
+                    if (!_jumpInfo.activeSelf) yield break;
+                    float x = t / dur;
+                    float e = words ? 1f - (1f - x) * (1f - x) : 1f - Mathf.Exp(-7f * t) * Mathf.Cos(13f * t);
+                    rt.localScale = rest[k] * e;
+                    yield return null;
+                }
+                rt.localScale = rest[k];
+                // A short pause after each step's words, none inside a step.
+                if (words && !tap.Tapped)
+                    for (float t = 0f; t < 0.45f && !tap.Tapped; t += Mathf.Min(Time.unscaledDeltaTime, 0.05f)) yield return null;
+            }
+            tap.Tapped = false;
+            for (float t = 0f; !tap.Tapped; t += Mathf.Min(Time.unscaledDeltaTime, 0.05f))
+            {
+                if (!_jumpInfo.activeSelf) yield break;
+                hint.alpha = t < 0.5f ? t * 2f : 0.725f + 0.275f * Mathf.Cos((t - 0.5f) * 5f);
+                yield return null;
+            }
+            BSAudioManager.Instance?.PlayUi("popupClose");
+            CloseCard(_jumpInfo);
+            _jumpHowToRun = null;
         }
 
         /// Once the rules were read on the way into a race (the first time), the race is joined when they close.

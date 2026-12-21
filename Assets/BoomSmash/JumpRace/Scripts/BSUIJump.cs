@@ -44,7 +44,7 @@ namespace BoomSmash
         readonly List<RectTransform> _jumpTemps = new List<RectTransform>(); // extra players who only show to fall in
         RectTransform _jumpTokens;
         GameObject _jumpTrackCloseBtn, _jumpTrackFooter, _jumpTrackPlayBtn;
-        Text _jumpTrackFooterMsg, _jumpTrackTapTxt;
+        Text _jumpTrackFooterMsg, _jumpTrackTapTxt, _jumpTrackPlayTxt;
         bool _jumpTrackTapToClose;
         int _jumpSteps = 7;           // the floats of the stage on show
         Vector2[] _padPos = new Vector2[0];
@@ -56,9 +56,9 @@ namespace BoomSmash
 
         // The pier is the shore's, at the left edge and near the eye: it runs off the screen and does not float. The
         // players stand on its visible boards (JumpPierPos); the picture itself sits a little further out (JumpPierArtPos).
-        static readonly Vector2 JumpPierPos = new Vector2(-240f, -600f);
-        static readonly Vector2 JumpPierArtPos = new Vector2(-320f, -640f);
-        const float JumpPierWidth = 780f;
+        static readonly Vector2 JumpPierPos = new Vector2(-300f, -760f);
+        static readonly Vector2 JumpPierArtPos = new Vector2(-400f, -830f);
+        const float JumpPierWidth = 620f;
         static readonly Vector2 JumpStagePos = new Vector2(0f, 315f);
         const string HowToSeenKey = "bs_jump_howto";
 
@@ -92,8 +92,7 @@ namespace BoomSmash
             BuildJumpMatch(root);
             BuildJumpTrack(root);
             BuildJumpScreens(root); // How to Play and the cards after a race (BSUIJumpScreens.cs)
-            // The rules keep the face of the Duck Race's, which they are laid out like.
-            foreach (var page in new[] { _jumpIntro, _jumpMatch, _jumpTrack, _jumpOver, _jumpDone, _jumpUnlock, _jumpWon, _jumpLeave, _jumpEnded })
+            foreach (var page in new[] { _jumpIntro, _jumpMatch, _jumpTrack, _jumpInfo, _jumpOver, _jumpDone, _jumpUnlock, _jumpWon, _jumpLeave, _jumpEnded })
                 ApplyJumpFont(page);
         }
 
@@ -328,9 +327,18 @@ namespace BoomSmash
             Stretch(_jumpTrackTimerTxt.rectTransform, 62, 0, 14, 0);
             JFit(_jumpTrackTimerTxt, 22);
 
-            // Play (design 11): straight into the next level.
-            var play = JBtn(page.transform, "PlayBtn", "btn_green_large", "Play", 72, new Vector2(0f, 140f), new Vector2(560f, 150f), OnJumpPlayClicked, new Vector2(0.5f, 0f));
-            _jumpTrackPlayBtn = play.gameObject;
+            // No Play button: a tap anywhere on the race goes on to the next level, and the words at the bottom say so.
+            var tapLayer = MakePanel(page.transform, "TapToPlay", null, new Color(0f, 0f, 0f, 0f), false);
+            Stretch(tapLayer.rectTransform);
+            var tapBtn = tapLayer.gameObject.AddComponent<Button>();
+            tapBtn.transition = Selectable.Transition.None;
+            tapBtn.onClick.AddListener(() => { BSAudioManager.Instance?.PlayUi("tap"); OnJumpPlayClicked(); });
+            _jumpTrackPlayTxt = MakeTxt(tapLayer.transform, "Txt", "Tap to Continue", 54, Color.white);
+            Center(_jumpTrackPlayTxt.rectTransform, new Vector2(0.5f, 0f), new Vector2(0f, 90f), new Vector2(760f, 80f));
+            JFit(_jumpTrackPlayTxt, 36);
+            _jumpTrackPlayBtn = tapLayer.gameObject;
+            // Under the header's buttons, so info and close still take their own taps.
+            tapLayer.transform.SetSiblingIndex(infoBtn.transform.GetSiblingIndex());
 
             // Footer after a jump ("Tap to Continue", design 04)
             var footer = new GameObject("Footer", typeof(RectTransform));
@@ -340,21 +348,14 @@ namespace BoomSmash
             footTap.transition = Selectable.Transition.None;
             footTap.onClick.AddListener(OnJumpFooterTap);
 
-            var footShade = MakePanel(footer.transform, "Shade", null, new Color(0f, 0.04f, 0.14f, 0.55f), false);
-            Place(footShade.rectTransform, new Vector2(0.5f, 0f), Vector2.zero, new Vector2(1400f, 320f));
-
             _jumpTrackFooterMsg = MakeTxt(footer.transform, "Msg", "", 48, new Color(1f, 0.90f, 0.28f));
+            _jumpTrackFooterMsg.gameObject.SetActive(false); // the header's Levels already says how far they are
             Center(_jumpTrackFooterMsg.rectTransform, new Vector2(0.5f, 0f), new Vector2(0f, 230f), new Vector2(920f, 76f));
 
-            _jumpTrackTapTxt = MakeTxt(footer.transform, "TapTxt", "Tap to Continue", 50, Color.white);
-            Center(_jumpTrackTapTxt.rectTransform, new Vector2(0.5f, 0f), new Vector2(0f, 120f), new Vector2(600f, 76f));
-            if (Fest("jump_tap_arrows") != null)
-            {
-                var arrows = MakeArt(_jumpTrackTapTxt.transform, "Arrows", "Festival/jump_tap_arrows", Color.white, false);
-                arrows.raycastTarget = false;
-                Center(arrows.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(560f, 70f));
-                arrows.transform.SetAsFirstSibling();
-            }
+            // After a jump only the words, as before a level: no band, no arrows.
+            _jumpTrackTapTxt = MakeTxt(footer.transform, "TapTxt", "Tap to Continue", 54, Color.white);
+            Center(_jumpTrackTapTxt.rectTransform, new Vector2(0.5f, 0f), new Vector2(0f, 90f), new Vector2(760f, 80f));
+            JFit(_jumpTrackTapTxt, 36);
 
             _jumpTrackFooter = footer;
             _jumpTrackFooter.SetActive(false);
@@ -632,31 +633,53 @@ namespace BoomSmash
         // ------------------------------------------------------------------ The race track
 
         /// The floats of a stage from the pier up to the prize stage: a zigzag that gets narrower and smaller far away.
+        // The floats' path, as in the reference the race is laid out after: from the nearest float, big at the bottom, it weaves
+        // right, back across, left and right again up to the prize island, each float smaller with the distance. A stage's
+        // floats are spread evenly along it, so that they never touch, and the more there are, the smaller they are.
+        static readonly Vector3[] JumpPath =
+        {
+            new Vector3(70f, -666f, 362f), new Vector3(257f, -479f, 300f), new Vector3(1f, -341f, 294f),
+            new Vector3(-246f, -172f, 250f), new Vector3(-17f, -29f, 250f), new Vector3(201f, 78f, 225f),
+        };
+
+        static Vector3 JumpPathAt(float u)
+        {
+            int last = JumpPath.Length - 1;
+            float f = Mathf.Clamp01(u) * last;
+            int i = Mathf.Min(Mathf.FloorToInt(f), last - 1);
+            float t = f - i;
+            Vector3 p0 = JumpPath[Mathf.Max(i - 1, 0)], p1 = JumpPath[i], p2 = JumpPath[i + 1], p3 = JumpPath[Mathf.Min(i + 2, last)];
+            // Catmull-Rom: a smooth curve through every point.
+            return 0.5f * (2f * p1 + (p2 - p0) * t + (2f * p0 - 5f * p1 + 4f * p2 - p3) * t * t + (3f * p1 - p0 - 3f * p2 + p3) * t * t * t);
+        }
+
         void LayoutJumpPads(int steps)
         {
             _jumpSteps = Mathf.Clamp(steps, 1, BSJumpRace.MaxSteps);
             _padPos = new Vector2[_jumpSteps];
-            const float low = -400f, high = 110f;
-            float[] lanes = { 150f, 0f, -150f, 0f };
-            for (int i = 0; i < _jumpSteps; i++)
+            // Even spacing along the curve: its length measured in small pieces.
+            const int N = 200;
+            var len = new float[N + 1];
+            for (int k = 1; k <= N; k++)
             {
-                float k = _jumpSteps == 1 ? 0f : i / (float)(_jumpSteps - 1);
-                float y = Mathf.Lerp(low, high, k);
-                // Seven alternate left and right; longer stages weave in three lanes so the floats keep room.
-                float x = _jumpSteps <= 7
-                    ? (i % 2 == 0 ? 1f : -1f) * Mathf.Lerp(140f, 110f, k)
-                    : lanes[i % 4] * Mathf.Lerp(1.05f, 0.75f, k);
-                x += 60f * (1f - k); // the first floats lean right, away from the pier at the left
-                _padPos[i] = new Vector2(x, y);
+                Vector3 a = JumpPathAt((k - 1) / (float)N), b = JumpPathAt(k / (float)N);
+                len[k] = len[k - 1] + Vector2.Distance(a, b);
             }
+            float shrink = Mathf.Min(1f, Mathf.Pow((JumpPath.Length - 1) / (float)Mathf.Max(1, _jumpSteps - 1), 0.65f));
             for (int i = 0; i < _jumpPads.Length; i++)
             {
                 bool on = i < _jumpSteps;
                 _jumpPads[i].gameObject.SetActive(on);
                 if (!on) continue;
-                float k = _jumpSteps == 1 ? 0f : i / (float)(_jumpSteps - 1);
-                float scale = Mathf.Lerp(1.06f, 0.78f, k) * (_jumpSteps <= 7 ? 1f : _jumpSteps <= 10 ? 0.86f : 0.72f);
-                _jumpPads[i].sizeDelta = new Vector2(276f, 184f) * scale;
+                float want = _jumpSteps == 1 ? 0f : len[N] * i / (_jumpSteps - 1);
+                int k = 0;
+                while (k < N && len[k + 1] < want) k++;
+                float seg = len[Mathf.Min(k + 1, N)] - len[k];
+                float u = (k + (seg > 0.001f ? (want - len[k]) / seg : 0f)) / N;
+                var p = JumpPathAt(u);
+                _padPos[i] = new Vector2(p.x, p.y);
+                float w = p.z * shrink;
+                _jumpPads[i].sizeDelta = new Vector2(w, w * 184f / 276f);
                 _jumpPads[i].anchoredPosition = _padPos[i];
             }
         }
@@ -755,12 +778,10 @@ namespace BoomSmash
                 Vector2 at;
                 if (step == 0)
                 {
-                    // On the pier in a row beside the player (design 11), the rest a row behind.
-                    int slot = i / 2 + 1;
-                    float side = i % 2 == 0 ? -1f : 1f;
-                    at = slot <= 2
-                        ? center + new Vector2(side * slot * 112f, -6f)
-                        : center + new Vector2(side * ((slot - 2) * 112f - 56f), 58f);
+                    // On the pier, a pile behind the player's own tile, fanned up and to the left: the further back, the higher.
+                    int deep = i / 2 + 1, col = i % 2;
+                    at = center + new Vector2(-26f * deep + col * 60f, 18f * deep + col * 6f);
+                    rt.SetAsFirstSibling();
                 }
                 else
                 {
