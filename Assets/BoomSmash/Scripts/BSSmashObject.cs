@@ -23,6 +23,24 @@ namespace BoomSmash
         /// weaker (BSBall.ApplyBoomOnFirstHit). The powers (TNT, rocket, wormhole, Giant Ball) push by the piece's weight and keep
         /// their full strength. 1 = as before.
         public const float Sturdiness = 1.12f;
+        /// One step ("tık") of a kind's own strength on top of that: 10% heavier against the ball and its push 10% weaker, like
+        /// Sturdiness. Powers keep their full strength.
+        public const float NotchStep = 0.10f;
+
+        /// The steps a kind of piece has (Dec 22 2026): ice +3 (a long or big piece of ice +4), tin cans +2, every other piece
+        /// longer than one cell +1, the rest 0.
+        public static int NotchesOf(int type, Vector3Int size)
+        {
+            int cells = Mathf.Max(1, size.x) * Mathf.Max(1, size.y) * Mathf.Max(1, size.z);
+            if (CategoryOf(type) == BSObjectCategory.Ice) return cells > 1 ? 4 : 3;
+            if (type == 1) return 2;
+            return cells > 1 ? 1 : 0;
+        }
+
+        /// How much heavier this piece is against the ball, and how much weaker the ball's push on it is.
+        public static float StrengthOf(int type, Vector3Int size) => Sturdiness * (1f + NotchStep * NotchesOf(type, size));
+
+        public float Strength { get; private set; } = Sturdiness;
         public const float WormHoleDestroyWait = 0.25f;
 
         public int Type;
@@ -88,7 +106,8 @@ namespace BoomSmash
 
             Body = GetComponent<Rigidbody>();
             if (Body == null) Body = gameObject.AddComponent<Rigidbody>();
-            Body.mass = MassFor(type, size) * Sturdiness;
+            Strength = StrengthOf(type, size);
+            Body.mass = MassFor(type, size) * Strength;
             Body.linearDamping = 0f;
             Body.angularDamping = 0.05f;
             Body.maxAngularVelocity = 50f;

@@ -436,7 +436,7 @@ namespace BoomSmash
                     obj.Shatter(obj.transform.position);
                     continue;
                 }
-                Vector3 impulse = (dir * 0.85f + Vector3.up * 0.45f).normalized * ((_giant ? FirstHitBoomPower * GiantPower : FirstHitBoomPower / BSSmashObject.Sturdiness) * obj.Body.mass);
+                Vector3 impulse = (dir * 0.85f + Vector3.up * 0.45f).normalized * ((_giant ? FirstHitBoomPower * GiantPower : FirstHitBoomPower / obj.Strength) * obj.Body.mass);
                 obj.Body.AddForceAtPosition(impulse, hitPoint, ForceMode.Impulse);
             }
         }
