@@ -11,6 +11,16 @@ namespace BoomSmash
 
         partial void TickFeatures() => TickJump();
 
+        /// The race's jumps playing by themselves, the moment before they start, and the moment before its card opens by itself.
+        partial void FeatureShowing(ref bool showing)
+        {
+            if (_jumpIntro == null) return;
+            if (_jumpBusy || _jumpAutoWait > 0.05f || _jumpPushWait > 0.4f) showing = true;
+            // A race page still coming in.
+            foreach (var p in new[] { _jumpIntro, _jumpMatch, _jumpTrack, _jumpOver, _jumpUnlock, _jumpEnded, _jumpCongrats })
+                if (Arriving(p)) { showing = true; return; }
+        }
+
         partial void AddFeatureBadges(Vector2 left)
         {
             MakeEventMedallion(_menuRoot.transform, "EventJump", "badge_jump", "", left, new Vector2(22f, -770f), OpenJump);

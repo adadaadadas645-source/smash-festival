@@ -919,6 +919,15 @@ namespace BoomSmash
         }
 
         /// Nothing else was opened on the home page meanwhile.
+        /// The balloon is showing itself: the star dropping into its badge, the page opening by itself, the climb and a chest
+        /// opening, up to its Claim (the How to Play card on top of the page keeps its taps).
+        bool BalloonShowing()
+        {
+            if (_balPage == null) return false;
+            if (_claimFor > 0.05f) return true;
+            return _balRun != null && _balPage.activeSelf && !_balInfo.activeSelf && (_chestClaim == null || !_chestClaim.blocksRaycasts);
+        }
+
         bool HomeIsFree()
         {
             if (_splash != null || _consent.activeSelf || _notice.activeSelf || !_menuRoot.activeInHierarchy || !_nav.blocksRaycasts || _tab != 1 || _loadingScreen.activeSelf) return false;

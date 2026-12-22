@@ -487,6 +487,7 @@ namespace BoomSmash
 
             // Auto-open track on returning to Home if a win-jump or fall-into-sea animation is waiting
             if (JumpComingSoon) return;
+            if (!BSJumpRace.Open) return;
             bool wants = (BSJumpRace.JumpWaits || BSJumpRace.PendingFall)
                          && !_jumpBusy && !_cupRising && !_balComing
                          && BSBackend.RaceEnded == null && HomeIsFree();
@@ -499,6 +500,8 @@ namespace BoomSmash
             }
             // A stage won (its prize screen), or the day's race over: once the home page is free.
             if (!wants) TickJumpPrize();
+            // The race just opened at its level, or the app just started: its card, once all else is done.
+            if (!wants) TickJumpPush();
         }
 
         /// The player on the Finding Players platform breathes a little.
@@ -515,9 +518,16 @@ namespace BoomSmash
             string evTxt = BSJumpRace.FormatSpan(BSJumpRace.EventLeft);
             string coolTxt = BSJumpRace.FormatSpan(BSJumpRace.CooldownLeft);
 
+            RefreshJumpLock();
             if (_jumpBadgeTxt != null)
             {
-                if (JumpComingSoon)
+                if (!BSJumpRace.Open)
+                {
+                    _jumpBadgeTxt.text = "Level " + BSJumpRace.OpensAt;
+                    _jumpBadgePill.sprite = Fest("ui_badge_label");
+                    _jumpBadgeTxt.color = Brown;
+                }
+                else if (JumpComingSoon)
                 {
                     _jumpBadgeTxt.text = "Coming Soon";
                     _jumpBadgePill.sprite = Fest("ui_badge_label");
@@ -563,6 +573,7 @@ namespace BoomSmash
                 ShowToast("Jump Race is coming soon!");
                 return;
             }
+            if (!BSJumpRace.Open) { ShowToast($"Jump Race unlocks at Level {BSJumpRace.OpensAt}"); return; }
             if (BSJumpRace.EndedWaits) { OpenJumpEnded(); return; }
             var state = BSJumpRace.State;
             if (state == BSJumpRace.RunState.Active || BSJumpRace.PendingFall)

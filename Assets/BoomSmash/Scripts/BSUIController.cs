@@ -100,6 +100,7 @@ namespace BoomSmash
             TickBadgeFilms();
             TickBalloon();
             TickFeatures();
+            TickShowWall();
             TickPowers();
             TickHold();
         }
@@ -570,6 +571,38 @@ namespace BoomSmash
         partial void TickFeatures();
         partial void AddFeatureBadges(Vector2 left);
         partial void AddFeatureOverlays(System.Collections.Generic.List<GameObject> list);
+        partial void FeatureShowing(ref bool showing);
+
+        GameObject _showWall;
+
+        /// A page on its way in (still fading up).
+        bool Arriving(GameObject page)
+        {
+            if (page == null || !page.activeSelf) return false;
+            var g = page.GetComponent<CanvasGroup>();
+            return g != null && g.blocksRaycasts && g.alpha < 0.98f;
+        }
+
+        /// While the game shows something by itself (the ducks and the climbs after a win, the Duck Race's page climbing, the
+        /// balloon flying up and its chest opening, a feature's own, such as the Jump Race's jumps) and while one of these pages
+        /// is still coming in, nothing on the screen takes a tap: a clear wall over everything catches them, until the show stops
+        /// or asks for a tap of its own (the chest's Claim).
+        void TickShowWall()
+        {
+            if (_canvasRt == null) return;
+            bool on = _holdOn || BalloonShowing() || Arriving(_cupPage) || Arriving(_cupPrize) || Arriving(_balPage);
+            FeatureShowing(ref on);
+            if (_showWall == null)
+            {
+                if (!on) return;
+                _showWall = new GameObject("ShowWall", typeof(RectTransform), typeof(Image));
+                _showWall.transform.SetParent(_canvasRt, false);
+                Stretch((RectTransform)_showWall.transform);
+                _showWall.GetComponent<Image>().color = Color.clear;
+            }
+            if (_showWall.activeSelf != on) _showWall.SetActive(on);
+            if (on && _showWall.transform.GetSiblingIndex() != _canvasRt.childCount - 1) _showWall.transform.SetAsLastSibling();
+        }
 
         public void HidePopups(bool fade = false)
         {

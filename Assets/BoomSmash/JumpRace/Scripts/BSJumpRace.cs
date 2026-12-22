@@ -15,6 +15,9 @@ namespace BoomSmash
         public static readonly int[] StagePrizes = { 1500, 3500, 5000 };
         public static readonly int[] StageSteps = { 7, 10, 15 };
         public const int MaxSteps = 15;
+        /// The race opens at this level; before it, its badge is locked.
+        public const int OpensAt = 78;
+        public static bool Open => Mathf.Max(1, PlayerPrefs.GetInt("bs_level", 1)) >= OpensAt;
         public static int StageCount => StagePrizes.Length;
 
         /// The levels to beat on the current stage.

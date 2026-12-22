@@ -1048,7 +1048,7 @@ namespace BoomSmash
             if (BSBalloon.FallWaits && HomeIsFree()) OpenBalloon();
         }
 
-        GameObject _hold;
+        bool _holdOn;
         float _heldFor;
         bool _letGo; // a climb was seen to its end: the page's buttons work again
 
@@ -1058,25 +1058,17 @@ namespace BoomSmash
             bool on = _menuRoot != null && _menuRoot.activeInHierarchy && (((_cupRising || _balComing) && !_letGo) || _balHold);
             _heldFor = on ? _heldFor + Time.unscaledDeltaTime : 0f;
             if (_heldFor > 25f) on = false; // never for good, whatever happens
-            if (_hold == null)
-            {
-                if (!on) return;
-                var glass = MakePanel(_menuRoot.transform.parent, "Hold", null, Color.clear, false);
-                Stretch(glass.rectTransform);
-                _hold = glass.gameObject;
-            }
-            if (_hold.activeSelf == on) return;
-            _hold.SetActive(on);
-            _hold.transform.SetAsLastSibling();
+            _holdOn = on;   // the clear wall over everything (TickShowWall) catches the taps
         }
 
         bool _stays;
 
-        /// A page that came by itself stays a moment, its buttons working; a touch keeps it open (`_stays`).
+        /// A page that came by itself stays a moment; a touch keeps it open (`_stays`) and only then do its buttons work: until
+        /// that touch, nothing on it takes a tap (the user's wish: nothing pressed while a climb is being shown).
         IEnumerator Linger(System.Func<bool> open)
         {
             _stays = false;
-            _letGo = true;
+            _letGo = false;
             for (float t = 0f; t < 1.5f && !_stays && open(); t += Time.unscaledDeltaTime)
             {
                 _stays = Pressed;

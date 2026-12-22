@@ -11,7 +11,9 @@ namespace BoomSmash
 {
     /// The phone's reminders while the game is away, as in Royal Smash: set when it goes to the background, all taken back when it
     /// comes again. Two a day at the player's own 17:30 and 20:30, for a week after the last visit and then none, so a player who
-    /// stopped is not chased. Among them, in place of the hour's own: a new Duck Race, a new balloon, and the lives full again.
+    /// stopped is not chased. Among them, in place of the hour's own: a new Duck Race, a new balloon, the Duck Race or the balloon
+    /// about to end while the player is in it, a feature's own (the Jump Race adds its own through FeatureEvents), and the lives
+    /// full again.
     /// The phone's permission is asked once, after the first level is won (on the home page), not at the first launch.
     public static class BSNotifications
     {
@@ -36,6 +38,9 @@ namespace BoomSmash
             ("Can you beat Level {0}? 🏆", "Show the World who the champion is!"),
             ("Coins are calling! 🪙", "Win levels and fill your pockets."),
         };
+
+        /// A feature that may be left out of the build (the Jump Race) adds its own reminders here: when, title and body.
+        public static event Action<DateTime, List<(DateTime when, string title, string body)>> FeatureEvents;
 
         static bool _ready;
 #if UNITY_IOS && !UNITY_EDITOR
@@ -115,6 +120,13 @@ namespace BoomSmash
             // A new Duck Race (every two days) and a new balloon: at the hour after it begins, not in the night.
             if (BSDuckRace.Open) events.Add((Daytime(now + BSDuckRace.Left), "A new Duck Race has started! 🦆", "Win levels, collect ducks and race for 2,000 coins!"));
             events.Add((Daytime(now + BSBalloon.Left), "A new balloon is taking off! 🎈", "Fly it up and open the chests on the way!"));
+            // About to end while the player is in it: two hours before the Duck Race's end, three before the balloon lands.
+            if (BSDuckRace.Open && BSDuckRace.Step > 0)
+                AddIfDay(events, now + BSDuckRace.Left - TimeSpan.FromHours(2), "The Duck Race ends in 2 hours! 🦆", "Win a few more levels to keep your place!");
+            if (BSBalloon.Step > 0 && BSBalloon.Opened < BSBalloon.Stops.Length)
+                AddIfDay(events, now + BSBalloon.Left - TimeSpan.FromHours(3), "Your balloon lands in 3 hours! 🎈", "Win levels and reach the next chest before it's gone!");
+            try { FeatureEvents?.Invoke(now, events); }
+            catch (Exception e) { Debug.LogException(e); }
             // The lives full again, at that moment.
             if (gm != null && gm.Lives < BSGameManager.MaxLives && gm.EndlessLivesSeconds == 0)
             {
@@ -132,8 +144,14 @@ namespace BoomSmash
             return list;
         }
 
+        /// Only when it falls in the day (9:00 to 22:00): a "soon" in the night would come too late in the morning.
+        public static void AddIfDay(List<(DateTime when, string title, string body)> events, DateTime at, string title, string body)
+        {
+            if (at.Hour >= 9 && at.Hour < 22) events.Add((at, title, body));
+        }
+
         /// The same moment, or the morning after when it falls in the night.
-        static DateTime Daytime(DateTime at)
+        public static DateTime Daytime(DateTime at)
         {
             if (at.Hour < 9) return at.Date.AddHours(10);
             if (at.Hour >= 22) return at.Date.AddDays(1).AddHours(10);
