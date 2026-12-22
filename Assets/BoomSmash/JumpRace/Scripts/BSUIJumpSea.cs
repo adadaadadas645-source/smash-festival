@@ -113,11 +113,13 @@ namespace BoomSmash
             var page = (RectTransform)_jumpTrack.transform;
             var r = page.rect;
             if (r.width < 1f || r.height < 1f) return;
-            float sc = Mathf.Min(1f, r.height / 2040f);
+            // A little bigger than before on short, wide screens (tablets): the floats' path uses their wider sea.
+            float sc = Mathf.Min(1f, r.height / 1900f);
             if (!Mathf.Approximately(_jumpTrackBoard.localScale.x, sc)) _jumpTrackBoard.localScale = new Vector3(sc, sc, 1f);
             // The prize island's top (501 over the middle) stays under the header, which ends about 450 below the top of the screen, with a little room.
             _jumpBoardBase = new Vector2(0f, Mathf.Min(0f, r.height * 0.5f - 480f - 501f * sc));
             float left = -r.width * 0.5f / sc, bottom = (-r.height * 0.5f - _jumpBoardBase.y) / sc;
+            _jumpHalfW = r.width * 0.5f / sc;
             float artX = left + JumpPierWidth * 0.5f - 170f;
             float artY = Mathf.Max(JumpPierArtBase.y, bottom + 176f);
             _jumpPierShift = new Vector2(artX, artY) - JumpPierArtBase;

@@ -700,24 +700,72 @@ namespace BoomSmash
         // ------------------------------------------------------------------ The race track
 
         /// The floats of a stage from the pier up to the prize stage: a zigzag that gets narrower and smaller far away.
-        // The floats' path, as in the reference the race is laid out after: from the nearest float, big at the bottom, it weaves
-        // right, back across, left and right again up to the prize island, each float smaller with the distance. A stage's
-        // floats are spread evenly along it, so that they never touch, and the more there are, the smaller they are.
-        static readonly Vector3[] JumpPath =
-        {
-            new Vector3(70f, -666f, 362f), new Vector3(257f, -479f, 300f), new Vector3(1f, -341f, 294f),
-            new Vector3(-246f, -172f, 250f), new Vector3(-17f, -29f, 250f), new Vector3(201f, 78f, 225f),
-        };
+        // Laid out for the stage and the screen each time the race opens: the first float a short hop from the pier's boards,
+        // then rows right and left across the sea (the wider the screen, the wider they run) up to the prize island. The floats are spread evenly along it, each smaller with the distance, never so big
+        // that two touch, and on a tablet's wider sea they are spread further apart and drawn bigger.
+        Vector3[] _jumpPath = { new Vector3(0f, -600f, 330f), new Vector3(0f, 60f, 215f) };
+        float _jumpHalfW = 540f;
 
-        static Vector3 JumpPathAt(float u)
+        Vector3 JumpPathAt(float u)
         {
-            int last = JumpPath.Length - 1;
+            var path = _jumpPath;
+            int last = path.Length - 1;
             float f = Mathf.Clamp01(u) * last;
             int i = Mathf.Min(Mathf.FloorToInt(f), last - 1);
             float t = f - i;
-            Vector3 p0 = JumpPath[Mathf.Max(i - 1, 0)], p1 = JumpPath[i], p2 = JumpPath[i + 1], p3 = JumpPath[Mathf.Min(i + 2, last)];
+            Vector3 p0 = path[Mathf.Max(i - 1, 0)], p1 = path[i], p2 = path[i + 1], p3 = path[Mathf.Min(i + 2, last)];
             // Catmull-Rom: a smooth curve through every point.
             return 0.5f * (2f * p1 + (p2 - p0) * t + (2f * p0 - 5f * p1 + 4f * p2 - p3) * t * t + (3f * p1 - p0 - 3f * p2 + p3) * t * t * t);
+        }
+
+        /// The path is laid in rows across the sea, a snake: from the pier's boards to the right, up and back to the left, up
+        /// and right again... to the island. Rows are far enough apart that no float covers the one behind it, and the number
+        /// of rows is the one that lets the floats be biggest on this screen with this many floats.
+        void BuildJumpPath(int pads)
+        {
+            var start = JumpPierPos + new Vector2(250f, 150f);         // a short hop up and right of the pier's boards
+            var end = new Vector2(0f, 60f);                              // just under the prize island's steps
+            float swing = Mathf.Clamp((_jumpHalfW - 200f) / 1.15f, 220f, 520f);   // the rows' half width
+            Vector3[] best = null;
+            float bestSize = -1f;
+            for (int rows = 2; rows <= 6; rows++)
+            {
+                var path = SnakePath(start, end, swing, rows);
+                float row = (end.y - start.y) / (rows - 1);
+                float size = Mathf.Min(PathLength(path) / Mathf.Max(1, pads - 1) * 0.88f, row * 0.95f / 0.667f);
+                if (size > bestSize) { bestSize = size; best = path; }
+            }
+            _jumpPath = best;
+            _jumpPadMax = bestSize;
+        }
+
+        float _jumpPadMax = 330f;
+
+        static Vector3[] SnakePath(Vector2 start, Vector2 end, float swing, int rows)
+        {
+            const float nearW = 330f, farW = 215f;
+            float Width(float y) => Mathf.Lerp(nearW, farW, Mathf.InverseLerp(start.y, end.y, y));
+            var pts = new List<Vector3> { new Vector3(start.x, start.y, Width(start.y)) };
+            for (int r = 0; r < rows; r++)
+            {
+                float k = r / (float)(rows - 1), y = Mathf.Lerp(start.y, end.y, k), a = swing * Mathf.Lerp(1f, 0.78f, k);
+                float d = r % 2 == 0 ? 1f : -1f;                 // the first row runs right, away from the pier
+                if (r > 0) pts.Add(new Vector3(-d * a, y, Width(y)));
+                if (r < rows - 1) pts.Add(new Vector3(d * a, y, Width(y)));
+            }
+            pts.Add(new Vector3(end.x, end.y, Width(end.y)));
+            return pts.ToArray();
+        }
+
+        float PathLength(Vector3[] path)
+        {
+            var keep = _jumpPath;
+            _jumpPath = path;
+            float len = 0f;
+            const int N = 200;
+            for (int k = 1; k <= N; k++) len += Vector2.Distance(JumpPathAt((k - 1) / (float)N), JumpPathAt(k / (float)N));
+            _jumpPath = keep;
+            return len;
         }
 
         void LayoutJumpPads(int steps)
@@ -725,15 +773,15 @@ namespace BoomSmash
             _jumpSteps = Mathf.Clamp(steps, 1, BSJumpRace.MaxSteps);
             int pads = JumpPadCount;
             _padPos = new Vector2[Mathf.Max(1, pads)];
+            BuildJumpPath(pads);
             // Even spacing along the curve: its length measured in small pieces.
-            const int N = 200;
+            const int N = 400;
             var len = new float[N + 1];
             for (int k = 1; k <= N; k++)
             {
                 Vector3 a = JumpPathAt((k - 1) / (float)N), b = JumpPathAt(k / (float)N);
                 len[k] = len[k - 1] + Vector2.Distance(a, b);
             }
-            float shrink = Mathf.Min(1f, Mathf.Pow((JumpPath.Length - 1) / (float)Mathf.Max(1, pads - 1), 0.65f));
             for (int i = 0; i < _jumpPads.Length; i++)
             {
                 bool on = i < pads;
@@ -746,7 +794,7 @@ namespace BoomSmash
                 float u = (k + (seg > 0.001f ? (want - len[k]) / seg : 0f)) / N;
                 var p = JumpPathAt(u);
                 _padPos[i] = new Vector2(p.x, p.y);
-                float w = p.z * shrink;
+                float w = Mathf.Min(p.z, _jumpPadMax);             // never touching the next one or the row behind
                 _jumpPads[i].sizeDelta = new Vector2(w, w * 184f / 276f);
                 _jumpPads[i].anchoredPosition = _padPos[i];
             }
@@ -755,6 +803,7 @@ namespace BoomSmash
         void OpenJumpTrack(bool autoPlay)
         {
             int stage = BSJumpRace.Stage;
+            FitJumpBoard();                       // the screen's size first: the path is laid out for it
             LayoutJumpPads(BSJumpRace.TotalSteps);
             SetJumpSea(stage);
             _jumpTrackStageTxt.text = $"Stage {stage + 1}";

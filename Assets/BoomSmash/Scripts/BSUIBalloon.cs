@@ -361,6 +361,7 @@ namespace BoomSmash
                 }
             }
             var list = new List<(string art, string text)> { ("icon_coin", coins.ToString()), ("icon_heart", "+" + lives) };
+            if (coins <= 0) list.RemoveAt(0);
             foreach (var (power, n) in powers) list.Add((BSPowers.Of(power).Icon, "+" + n));
             yield return PrizeShow("Captain's Balloon", "Won on your last balloon flight!", new BSBackend.Prize { coins = coins }, "balloon_chest_opened", null, () =>
             {
@@ -617,7 +618,7 @@ namespace BoomSmash
             if (same) return;
             _balPeek.name = "Peek" + i;
             foreach (Transform c in _balPeek) Destroy(c.gameObject);
-            int n = 2 + BSBalloon.PowersOf(i).Count;
+            int n = (BSBalloon.CoinsOf(i) > 0 ? 2 : 1) + BSBalloon.PowersOf(i).Count;
             float w = n * 140f + 50f;
             AtFoot(_balPeek, DeckX + DeckW * 0.53f, StepY(BSBalloon.Stops[i]) + 12f + ChestW * 0.95f + 14f, w, 196f);
             var tail = MakePanel(_balPeek, "Tail", null, new Color(1f, 0.76f, 0.10f), false);
@@ -637,6 +638,7 @@ namespace BoomSmash
         void AddPrizes(Transform parent, int chest, float cell, float icon, int size, bool light)
         {
             var list = new List<(string art, int n)> { ("icon_coin", BSBalloon.CoinsOf(chest)), ("icon_heart", BSBalloon.LivesOf(chest)) };
+            if (list[0].n <= 0) list.RemoveAt(0);   // a rocket's chest: no coins
             foreach (var (power, n) in BSBalloon.PowersOf(chest)) list.Add((BSPowers.Of(power).Icon, n));
             if (list.Count > 3) cell = Mathf.Min(cell, 226f);
             for (int j = 0; j < list.Count; j++)
@@ -754,7 +756,7 @@ namespace BoomSmash
                 {
                     float p = popped - j * 0.2f;
                     if (p <= 0f) continue;
-                    if (j == shown) { shown++; BSAudioManager.Instance?.PlayUi(j == 0 ? "coins" : "popupOpen"); }
+                    if (j == shown) { shown++; BSAudioManager.Instance?.PlayUi(j == 0 && BSBalloon.CoinsOf(BSBalloon.Opened - 1) > 0 ? "coins" : "popupOpen"); }
                     var slot = (RectTransform)_chestPrizes.GetChild(j);
                     float k = Mathf.Clamp01(p / 0.6f), up = 1f - Mathf.Pow(1f - k, 3f), side = k * k * (3f - 2f * k);
                     Vector2 from = ChestMouth - PrizesAt;
