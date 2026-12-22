@@ -436,17 +436,19 @@ namespace BoomSmash
         void BuildJumpOver(Transform root)
         {
             const float k = 1.152f;
-            float Y(float px) => -(px - 385f) * k;     // a height on the reference, from the card's top
-            float BY(float px) => -(px - 1030f) * k;   // the same, from the cream box's top
-            _jumpOver = JumpCard(root, "JumpOver", "Race Over", 961f, 1515f, CloseJumpOver, out var card, out _, -60f, 520f, 138f, 760f, -17f);
+            float BY(float px) => -(px - 1030f) * k;   // a height on the reference, from the cream box's top
+            // Top to bottom inside the 1530 card: the scene (-47..-700), the cream box (-688..-1088), 44 apart the purple
+            // "Try again in" (-1132..-1282), 30 apart Back to Home (-1312..-1428), and 55 to the frame's gold rim (-1483).
+            _jumpOver = JumpCard(root, "JumpOver", "Race Over", 961f, 1530f, CloseJumpOver, out var card, out _, -60f, 520f, 138f, 760f, -17f);
+            _jumpOverCard = card;
             var close = card.Find("Close") as RectTransform;
             if (close != null) Center(close, new Vector2(1f, 1f), new Vector2(-71f, -35f), new Vector2(112f, 112f));
-            JScene(card, "jump_raceover_scene", JTop(-47f, 708f), new Vector2(0f, 708f), new Vector2(0.5f, 0.5f));   // down under the cream box
+            JScene(card, "jump_raceover_scene", JTop(-47f, 653f), new Vector2(0f, 653f), new Vector2(0.5f, 0.5f));   // just under the cream box
             card.Find("TitlePlate")?.SetAsLastSibling();
             card.Find("Crown")?.SetSiblingIndex(card.Find("TitlePlate").GetSiblingIndex());
             if (close != null) close.SetAsLastSibling();
 
-            var box = JBox(card, "Words", JTop(Y(1030f), 403f), new Vector2(876f, 403f));
+            var box = JBox(card, "Words", JTop(-688f, 403f), new Vector2(876f, 403f));
             JText(box, "Txt", "You fell out of the race!", 58, Navy, new Vector2(0f, BY(1083f)), new Vector2(820f, 70f));
             JImg(box, "Ornament", "jump_cream_ornament", new Vector2(0.5f, 1f), new Vector2(0f, BY(1130f)), new Vector2(369f, 369f / JAsp("jump_cream_ornament", 6.7f)));
             JText(box, "Sub", "Try again to reach the grand prize.", 38, Navy, new Vector2(0f, BY(1182f)), new Vector2(800f, 52f));
@@ -473,25 +475,27 @@ namespace BoomSmash
             var timer = MakeBar(card, "TryAgainIn", "btn_purple_large");
             timer.raycastTarget = false;
             _jumpOverTimer = timer.rectTransform;
-            Center(_jumpOverTimer, new Vector2(0.5f, 1f), JTop(Y(1400f), 161f), new Vector2(616f, 161f));
-            JImg(timer.transform, "Alarm", "jump_icon_alarm", new Vector2(0.5f, 0.5f), new Vector2(-192f, 0f), new Vector2(132f, 132f / JAsp("jump_icon_alarm", 1.0f)));
-            var tin = MakeTxt(timer.transform, "In", "Try again in", 42, Color.white);
-            Center(tin.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(62f, 40f), new Vector2(400f, 56f));
+            var btnAt = JTop(-1132f, 150f);
+            var btnSize = new Vector2(600f, 150f);
+            Center(_jumpOverTimer, new Vector2(0.5f, 1f), btnAt, btnSize);
+            JImg(timer.transform, "Alarm", "jump_icon_alarm", new Vector2(0.5f, 0.5f), new Vector2(-188f, 0f), new Vector2(124f, 124f / JAsp("jump_icon_alarm", 1.0f)));
+            var tin = MakeTxt(timer.transform, "In", "Try again in", 40, Color.white);
+            Center(tin.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(62f, 37f), new Vector2(400f, 52f));
             JFit(tin, 26);
-            _jumpOverTimerTxt = MakeTxt(timer.transform, "Left", "29m 51s", 68, new Color(1f, 0.86f, 0.2f));
-            Center(_jumpOverTimerTxt.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(72f, -30f), new Vector2(420f, 80f));
+            _jumpOverTimerTxt = MakeTxt(timer.transform, "Left", "29m 51s", 64, new Color(1f, 0.86f, 0.2f));
+            Center(_jumpOverTimerTxt.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(72f, -27f), new Vector2(420f, 74f));
             JFit(_jumpOverTimerTxt, 40);
-            foreach (var (x, y, sz) in new[] { (-338f, 40f, 46f), (-366f, 6f, 30f), (338f, 40f, 46f), (366f, 6f, 30f) })
+            foreach (var (x, y, sz) in new[] { (-336f, 36f, 44f), (-362f, 4f, 28f), (336f, 36f, 44f), (362f, 4f, 28f) })
             {
-                var spark = JImg(card, "Spark", JumpArt("jump_sparkle", "icon_score_star"), new Vector2(0.5f, 1f), JTop(Y(1400f), 161f) + new Vector2(x, y), new Vector2(sz, sz));
+                var spark = JImg(card, "Spark", JumpArt("jump_sparkle", "icon_score_star"), new Vector2(0.5f, 1f), btnAt + new Vector2(x, y), new Vector2(sz, sz));
                 spark.color = new Color(1f, 0.95f, 0.7f, 1f);
             }
 
-            var retry = JBtn(card, "Retry", "btn_green_large", "Try Again", 62, JTop(Y(1400f), 161f), new Vector2(616f, 161f), OnJumpRetry);
+            var retry = JBtn(card, "Retry", "btn_green_large", "Try Again", 62, btnAt, btnSize, OnJumpRetry);
             _jumpOverRetry = retry.gameObject;
             _jumpOverRetryImg = retry.GetComponent<Image>();
             _jumpOverRetryTxt = retry.GetComponentInChildren<Text>();
-            JBtn(card, "Home", "btn_blue_large", "Back to Home", 52, JTop(Y(1565f), 121f), new Vector2(553f, 121f), CloseJumpOver);
+            JBtn(card, "Home", "btn_blue_large", "Back to Home", 50, JTop(-1312f, 116f), new Vector2(540f, 116f), CloseJumpOver);
 
             if (Fest("jump_corner_flower") != null)
             {
@@ -501,8 +505,31 @@ namespace BoomSmash
             }
         }
 
+        RectTransform _jumpOverCard;
+
+        /// The card, its crown included (237 above its top, 1767 in all), fits between the screen's safe edges on any phone or
+        /// tablet: it shrinks when the screen is shorter or narrower than it, and sits in the middle of the safe part.
+        void FitJumpOver()
+        {
+            if (_jumpOverCard == null || _canvasRt == null) return;
+            float h = _canvasRt.rect.height, w = _canvasRt.rect.width;
+            float top = 0f, bottom = 0f;
+            if (Screen.height > 0)
+            {
+                var safe = Screen.safeArea;
+                top = Mathf.Max(0f, (Screen.height - safe.yMax) / Screen.height * h);
+                bottom = Mathf.Max(0f, safe.yMin / Screen.height * h);
+            }
+            const float span = 1767f, crown = 237f;
+            float fit = Mathf.Min(1f, Mathf.Min((h - top - bottom - 40f) / span, (w - 12f) / 975f));
+            _jumpOverCard.localScale = new Vector3(fit, fit, 1f);
+            // The span's middle on the safe part's middle: the card's centre sits half the crown's height below it.
+            _jumpOverCard.anchoredPosition = new Vector2(0f, (bottom - top) * 0.5f - crown * 0.5f * fit);
+        }
+
         void OpenJumpOver(int levelsDone, int steps)
         {
+            FitJumpOver();
             _jumpOverLevels.text = $"{levelsDone}/{steps} Levels Completed";
             float k = steps > 0 ? Mathf.Clamp01(levelsDone / (float)steps) : 0f;
             float w = ((RectTransform)_jumpOverFill.parent).rect.width;
