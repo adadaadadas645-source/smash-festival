@@ -204,6 +204,7 @@ namespace BoomSmash
             BuildJumpWon(root);
             BuildJumpLeave(root);
             BuildJumpEnded(root);
+            BuildJumpCongrats(root); // BSUIJumpCongrats.cs
         }
 
         bool _jumpHowToJoins, _jumpHowToOpen;
@@ -673,6 +674,10 @@ namespace BoomSmash
                 if (_canvasRt != null) BSConfettiRain.Make(_canvasRt);
                 return;
             }
+            // Stages 1 and 2: the Congratulations flow of the user's video (BSUIJumpCongrats.cs).
+            StartCoroutine(JumpCongratsShow(round, coins, winners));
+            return;
+#pragma warning disable CS0162
             _jumpDoneTitle.text = "Stage Complete!";
             _jumpDoneChest.sprite = Fest($"jump_chest_{round}_open");
             _jumpDoneGrand.text = $"Grand Prize: {grand}";
@@ -680,6 +685,7 @@ namespace BoomSmash
             _jumpDoneReward.text = coins.ToString();
             OpenCard(_jumpDone);
             _jumpDone.transform.SetAsLastSibling();
+#pragma warning restore CS0162
         }
 
         IEnumerator ClaimJumpPrize(GameObject from)

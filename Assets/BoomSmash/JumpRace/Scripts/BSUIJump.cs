@@ -27,6 +27,7 @@ namespace BoomSmash
         // Finding Players
         Text _jumpMatchCountTxt, _jumpMatchTapTxt;
         RectTransform[] _jumpMatchTiles;
+        Text _jumpMatchTitle;
         Image[] _jumpMatchAvatars;
         RectTransform _jumpMatchFill;
         bool _jumpMatchReady;
@@ -47,7 +48,7 @@ namespace BoomSmash
         RectTransform _jumpTokens;
         GameObject _jumpTrackCloseBtn, _jumpTrackFooter, _jumpTrackPlayBtn;
         Text _jumpTrackFooterMsg, _jumpTrackTapTxt, _jumpTrackPlayTxt;
-        bool _jumpTrackTapToClose;
+        bool _jumpTrackTapToClose, _jumpTrackTapToClaim;
         int _jumpSteps = 7;           // the floats of the stage on show
         Vector2[] _padPos = new Vector2[0];
 
@@ -194,6 +195,7 @@ namespace BoomSmash
             float pw = 640f;
             var plate = JImg(page.transform, "Finding", "jump_title_plate", new Vector2(0.5f, 1f), new Vector2(0f, -530f), new Vector2(pw, pw / JAsp("jump_title_plate", 4.14f)));
             var finding = MakeTxt(plate.transform, "Txt", "Finding Players...", 50, Color.white);
+            _jumpMatchTitle = finding;
             Stretch(finding.rectTransform, pw * 0.17f, 28f, pw * 0.17f, 24f);
             JFit(finding, 30);
 
@@ -616,6 +618,8 @@ namespace BoomSmash
             _jumpBusy = true;
             _jumpMatchReady = false;
             _jumpMatchCountTxt.text = $"0/{BSJumpRace.TotalPlayers} Players";
+            // From the second stage on, the plate names the stage, as in the user's video.
+            _jumpMatchTitle.text = BSJumpRace.Stage > 0 ? $"Stage {BSJumpRace.Stage + 1}" : "Finding Players...";
             _jumpMatchTapTxt.gameObject.SetActive(false);
             SetMatchFill(0f);
 
@@ -759,6 +763,7 @@ namespace BoomSmash
 
             _jumpTrackFooter.SetActive(false);
             _jumpTrackTapToClose = false;
+            _jumpTrackTapToClaim = false;
             _jumpTrackCloseBtn.SetActive(!autoPlay);
             _jumpTrackPlayBtn.SetActive(!autoPlay && BSJumpRace.State == BSJumpRace.RunState.Active);
 
@@ -959,18 +964,24 @@ namespace BoomSmash
 
             if (finish)
             {
-                // On the prize stage: the stage is won. Its card comes now; the prize also waits for the home page.
+                // On the prize island: the stage is won, and "Tap to Claim" waits under it, as in the user's video. The tap
+                // opens the Congratulations flow; closed instead, the prize waits for the home page.
                 BSJumpRace.CompleteStageWin();
                 BSAudioManager.Instance?.PlayUi("win");
                 if (_canvasRt != null) BSConfettiRain.Make(_canvasRt);
                 StartCoroutine(BounceRect(_jumpTrackOpenChest.rectTransform, 0.22f, 0.4f));
-                yield return new WaitForSecondsRealtime(0.9f);
+                yield return new WaitForSecondsRealtime(0.6f);
+                _jumpTrackTapTxt.text = "Tap to Claim";
+                _jumpTrackCloseBtn.SetActive(true);
+                _jumpTrackTapTxt.gameObject.SetActive(true);
+                _jumpTrackFooter.SetActive(true);
+                _jumpTrackTapToClaim = true;
                 _jumpBusy = false;
                 _jumpAnim = null;
-                ShowJumpPrizeCards();
                 yield break;
             }
             _jumpTrackFooterMsg.text = $"Level {toStep}/{_jumpSteps} done!";
+            _jumpTrackTapTxt.text = "Tap to Continue";
             _jumpTrackCloseBtn.SetActive(true);
             _jumpTrackTapTxt.gameObject.SetActive(true);
             _jumpTrackFooter.SetActive(true);
@@ -1076,6 +1087,14 @@ namespace BoomSmash
 
         void OnJumpFooterTap()
         {
+            if (_jumpTrackTapToClaim)
+            {
+                _jumpTrackTapToClaim = false;
+                _jumpTrackFooter.SetActive(false);
+                BSAudioManager.Instance?.PlayUi("tap");
+                ShowJumpPrizeCards();
+                return;
+            }
             if (!_jumpTrackTapToClose) return;
             _jumpTrackTapToClose = false;
             BSAudioManager.Instance?.PlayUi("tap");
