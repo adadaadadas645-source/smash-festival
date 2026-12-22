@@ -135,7 +135,14 @@ namespace BoomSmash
         /// a face or a chest is never cut off.
         RectTransform JScene(Transform card, string art, Vector2 pos, Vector2 size, Vector2 focus, bool goldRim = true)
         {
-            if (_jumpRound == null) _jumpRound = CreateRoundedSprite(128, 128, 44, false);
+            // The scene always sits inside the card frame's gold rim (52 wide on every side, its inner corners rounded), with a
+            // little blue showing between: never over the rim, as on the user's references.
+            if (_jumpRound == null) _jumpRound = CreateRoundedSprite(128, 128, 60, false);
+            const float inset = 60f;
+            float cardW = card is RectTransform crt ? crt.sizeDelta.x : 0f;
+            if (cardW > 0f && size.x > cardW - 2f * inset) size.x = cardW - 2f * inset;
+            float topEdge = pos.y + size.y * 0.5f;
+            if (topEdge > -inset) { size.y -= topEdge + inset; pos.y = -inset - size.y * 0.5f; }
             if (goldRim)
             {
                 var rim = MakePanel(card, "SceneRim", _jumpRound, new Color(1f, 0.80f, 0.22f));
@@ -209,7 +216,7 @@ namespace BoomSmash
         /// the first ones; a tap brings the next at once, and once all are there a tap closes it.
         void BuildJumpHowTo(Transform root)
         {
-            var shade = MakePanel(root, "JumpHowTo", null, new Color(0.01f, 0.02f, 0.07f, 0.93f), false);
+            var shade = MakePanel(root, "JumpHowTo", null, new Color(0.01f, 0.02f, 0.07f, 0.975f), false); // as dark as the Duck Race's rules
             Stretch(shade.rectTransform, -4f, -4f, -4f, -4f);
             shade.gameObject.AddComponent<Tap>();
             _jumpInfo = shade.gameObject;
@@ -304,8 +311,9 @@ namespace BoomSmash
             Center(b[2], top, new Vector2(0.27f * W, Y(0.11f)), new Vector2(150f, 131f));
             Center(b[3], top, new Vector2(0.2f * W, Y(0.30f)), Vector2.one * s);
             Center(b[4], top, new Vector2(0.2f * W, Y(0.415f)), new Vector2(0.52f * W, 80f));
-            // In the gap between the cans and the island, pointing down to the island (the user asked it moved there).
-            Center(b[5], top, new Vector2(0.03f * W, Y(0.455f)), new Vector2(150f, 131f));
+            // Up and to the left of the cans, in the empty space between "Start with 100 players" and the island, clear of every
+            // text (the user asked it moved there), pointing down to the island.
+            Center(b[5], top, new Vector2(-0.04f * W, Y(0.36f)), new Vector2(150f, 131f));
             b[2].localScale = Vector3.one;
             b[5].localScale = new Vector3(-1f, 1f, 1f); // back down to the left, to the island
             Center(b[6], top, new Vector2(-0.2f * W, Y(0.55f)), new Vector2(s * 1.25f, s * 1.25f * 243f / 360f));
@@ -314,7 +322,8 @@ namespace BoomSmash
             b[8].localScale = Vector3.one * Mathf.Min(1f, W / 1000f);
             Center(b[9], top, new Vector2(0f, Y(0.85f)), new Vector2(0.94f * W, 70f));
             Center(b[10], top, new Vector2(-0.31f * W, Y(0.95f)), Vector2.one * Mathf.Min(150f, U * 0.1f));
-            Center(b[11], top, new Vector2(0.11f * W, Y(0.95f)), new Vector2(0.62f * W, 140f));
+            Center(b[11], top, new Vector2(0.13f * W, Y(0.95f)), new Vector2(0.66f * W, 170f));
+            JFit(b[11].GetComponent<Text>(), 40); // as large as the other steps' words
         }
 
         void OpenJumpHowTo(bool joins)
@@ -396,26 +405,90 @@ namespace BoomSmash
             }
         }
 
-        /// Design 15: the seagull in its lifebuoy, "You fell out of the race!", the levels done, Try Again, Back to Home.
+        RectTransform _jumpOverTimer;
+        Text _jumpOverTimerTxt;
+        RectTransform _jumpOverFill;
+
+        /// Laid out as the user's reference for this card (Design/ZiplamaYarisi/21_race_over_ref.png), measured from it at 1.152
+        /// canvas units to its pixel: "Race Over" under its crown, the sad seagull in its lifebuoy, the cream box with the words,
+        /// the levels done and their bar, the purple "Try again in" with the alarm clock (Try Again in green once it may),
+        /// Back to Home, and the flowers in the bottom corners.
         void BuildJumpOver(Transform root)
         {
-            _jumpOver = JumpCard(root, "JumpOver", "Race Over", 860f, 1350f, CloseJumpOver, out var card, out _);
-            JScene(card, "jump_raceover_scene", JTop(-100f, 596f), new Vector2(752f, 596f), new Vector2(0.5f, 0.47f));
-            var box = JBox(card, "Words", JTop(-712f, 320f), new Vector2(780f, 320f), null, 104f);
-            JText(box, "Txt", "You fell out of the race!", 46, Navy, new Vector2(0f, -66f), new Vector2(720f, 60f));
-            JText(box, "Sub", "Try again to reach the grand prize.", 34, Navy, new Vector2(0f, -120f), new Vector2(720f, 48f));
-            _jumpOverLevels = JPill(box, "Levels", "jump_icon_levels", "0/7 Levels Completed", new Vector2(0f, -248f), new Vector2(540f, 88f), 34);
+            const float k = 1.152f;
+            float Y(float px) => -(px - 385f) * k;     // a height on the reference, from the card's top
+            float BY(float px) => -(px - 1030f) * k;   // the same, from the cream box's top
+            _jumpOver = JumpCard(root, "JumpOver", "Race Over", 961f, 1515f, CloseJumpOver, out var card, out _, -60f, 520f, 138f, 760f, -17f);
+            var close = card.Find("Close") as RectTransform;
+            if (close != null) Center(close, new Vector2(1f, 1f), new Vector2(-71f, -35f), new Vector2(112f, 112f));
+            JScene(card, "jump_raceover_scene", JTop(Y(455f), 657f), new Vector2(869f, 657f), new Vector2(0.5f, 0.5f), false);
+            card.Find("TitlePlate")?.SetAsLastSibling();
+            card.Find("Crown")?.SetSiblingIndex(card.Find("TitlePlate").GetSiblingIndex());
+            if (close != null) close.SetAsLastSibling();
 
-            var retry = JBtn(card, "Retry", "btn_green_large", "Try Again", 62, JTop(-1060f, 150f), new Vector2(580f, 150f), OnJumpRetry);
+            var box = JBox(card, "Words", JTop(Y(1030f), 403f), new Vector2(876f, 403f));
+            JText(box, "Txt", "You fell out of the race!", 58, Navy, new Vector2(0f, BY(1083f)), new Vector2(820f, 70f));
+            JImg(box, "Ornament", "jump_cream_ornament", new Vector2(0.5f, 1f), new Vector2(0f, BY(1130f)), new Vector2(369f, 369f / JAsp("jump_cream_ornament", 6.7f)));
+            JText(box, "Sub", "Try again to reach the grand prize.", 38, Navy, new Vector2(0f, BY(1182f)), new Vector2(800f, 52f));
+            var pill = MakeBar(box, "Levels", "jump_stat_pill");
+            pill.raycastTarget = false;
+            Center(pill.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, BY(1287f)), new Vector2(760f, 144f));
+            JImg(pill.transform, "Flag", "jump_icon_levels", new Vector2(0f, 0.5f), new Vector2(81f, 25f), new Vector2(104f, 104f));
+            _jumpOverLevels = MakeTxt(pill.transform, "Txt", "0/7 Levels Completed", 42, Navy, TextAnchor.MiddleCenter, false);
+            Center(_jumpOverLevels.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(29f, 31f), new Vector2(560f, 56f));
+            JFit(_jumpOverLevels, 26);
+            var track = MakeBar(pill.transform, "Bar", "jump_progress_track");
+            track.raycastTarget = false;
+            Center(track.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(29f, -32f), new Vector2(634f, 50f));
+            var fill = MakeBar(track.transform, "Fill", "jump_progress_fill");
+            fill.raycastTarget = false;
+            _jumpOverFill = fill.rectTransform;
+            _jumpOverFill.anchorMin = Vector2.zero;
+            _jumpOverFill.anchorMax = new Vector2(0f, 1f);
+            _jumpOverFill.pivot = new Vector2(0f, 0.5f);
+            _jumpOverFill.offsetMin = new Vector2(6f, 6f);
+            _jumpOverFill.offsetMax = new Vector2(60f, -6f);
+
+            // "Try again in" on a purple plate while the race cools down; Try Again in green in its place once it may.
+            var timer = MakeBar(card, "TryAgainIn", "btn_purple_large");
+            timer.raycastTarget = false;
+            _jumpOverTimer = timer.rectTransform;
+            Center(_jumpOverTimer, new Vector2(0.5f, 1f), JTop(Y(1400f), 161f), new Vector2(616f, 161f));
+            JImg(timer.transform, "Alarm", "jump_icon_alarm", new Vector2(0.5f, 0.5f), new Vector2(-192f, 0f), new Vector2(132f, 132f / JAsp("jump_icon_alarm", 1.0f)));
+            var tin = MakeTxt(timer.transform, "In", "Try again in", 42, Color.white);
+            Center(tin.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(62f, 40f), new Vector2(400f, 56f));
+            JFit(tin, 26);
+            _jumpOverTimerTxt = MakeTxt(timer.transform, "Left", "29m 51s", 68, new Color(1f, 0.86f, 0.2f));
+            Center(_jumpOverTimerTxt.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(72f, -30f), new Vector2(420f, 80f));
+            JFit(_jumpOverTimerTxt, 40);
+            foreach (var (x, y, sz) in new[] { (-338f, 40f, 46f), (-366f, 6f, 30f), (338f, 40f, 46f), (366f, 6f, 30f) })
+            {
+                var spark = JImg(card, "Spark", JumpArt("jump_sparkle", "icon_score_star"), new Vector2(0.5f, 1f), JTop(Y(1400f), 161f) + new Vector2(x, y), new Vector2(sz, sz));
+                spark.color = new Color(1f, 0.95f, 0.7f, 1f);
+            }
+
+            var retry = JBtn(card, "Retry", "btn_green_large", "Try Again", 62, JTop(Y(1400f), 161f), new Vector2(616f, 161f), OnJumpRetry);
             _jumpOverRetry = retry.gameObject;
             _jumpOverRetryImg = retry.GetComponent<Image>();
             _jumpOverRetryTxt = retry.GetComponentInChildren<Text>();
-            JBtn(card, "Home", "btn_blue_large", "Back to Home", 40, JTop(-1222f, 96f), new Vector2(420f, 96f), CloseJumpOver);
+            JBtn(card, "Home", "btn_blue_large", "Back to Home", 52, JTop(Y(1565f), 121f), new Vector2(553f, 121f), CloseJumpOver);
+
+            if (Fest("jump_corner_flower") != null)
+            {
+                float fw = 190f, fh = fw / JAsp("jump_corner_flower", 1.2f);
+                JImg(card, "FlowerL", "jump_corner_flower", new Vector2(0f, 0f), new Vector2(95f, 115f), new Vector2(fw, fh));
+                JImg(card, "FlowerR", "jump_corner_flower", new Vector2(1f, 0f), new Vector2(-95f, 115f), new Vector2(fw, fh)).rectTransform.localScale = new Vector3(-1f, 1f, 1f);
+            }
         }
 
         void OpenJumpOver(int levelsDone, int steps)
         {
             _jumpOverLevels.text = $"{levelsDone}/{steps} Levels Completed";
+            float k = steps > 0 ? Mathf.Clamp01(levelsDone / (float)steps) : 0f;
+            float w = ((RectTransform)_jumpOverFill.parent).rect.width;
+            if (w < 1f) w = 634f;
+            _jumpOverFill.offsetMax = new Vector2(Mathf.Lerp(60f, w - 6f, k), -6f);
+            _jumpOverFill.gameObject.SetActive(levelsDone > 0);
             RefreshJumpOverTimer();
             OpenCard(_jumpOver);
             _jumpOver.transform.SetAsLastSibling();
@@ -426,9 +499,9 @@ namespace BoomSmash
         {
             if (_jumpOver == null || !_jumpOver.activeSelf) return;
             bool cooling = BSJumpRace.State == BSJumpRace.RunState.Cooldown && BSJumpRace.CooldownLeft > System.TimeSpan.Zero;
-            _jumpOverRetryTxt.text = cooling ? "Try again in " + BSJumpRace.FormatSpan(BSJumpRace.CooldownLeft) : "Try Again";
-            _jumpOverRetryImg.sprite = Fest(cooling ? "btn_gray_large" : "btn_green_large");
-            _jumpOverRetry.GetComponent<Button>().interactable = !cooling;
+            _jumpOverTimer.gameObject.SetActive(cooling);
+            _jumpOverRetry.SetActive(!cooling);
+            if (cooling) _jumpOverTimerTxt.text = BSJumpRace.FormatSpan(BSJumpRace.CooldownLeft);
         }
 
         void OnJumpRetry()
