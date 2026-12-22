@@ -225,10 +225,11 @@ namespace BoomSmash
             PlayerPrefs.Save();
         }
 
-        /// Leaves the race on the player's own wish: no cooldown, they can join a new one at once.
+        /// Leaves the race on the player's own wish: no cooldown, they can join a new one at once, from Stage 1.
         public static void Abandon()
         {
             PlayerPrefs.SetInt(StateKey, (int)RunState.Idle);
+            PlayerPrefs.SetInt(StageKey, 0);
             PlayerPrefs.SetInt(StepKey, 0);
             PlayerPrefs.SetInt(ShownStepKey, 0);
             PlayerPrefs.SetInt(PlayersKey, TotalPlayers);
@@ -238,11 +239,12 @@ namespace BoomSmash
             PlayerPrefs.Save();
         }
 
-        /// Ends the failed run into the 30-minute cooldown.
+        /// Ends the failed run into the 30-minute cooldown; the next race starts again from Stage 1.
         public static void EnterCooldown()
         {
             var end = DateTime.UtcNow.AddMinutes(CooldownMinutes);
             PlayerPrefs.SetInt(StateKey, (int)RunState.Cooldown);
+            PlayerPrefs.SetInt(StageKey, 0);          // a fall, in any stage, starts the next race again from Stage 1
             PlayerPrefs.SetInt(StepKey, 0);
             PlayerPrefs.SetInt(ShownStepKey, 0);
             PlayerPrefs.SetInt(PlayersKey, TotalPlayers);

@@ -198,11 +198,12 @@ namespace BoomSmash
             JLogo(page.transform, "jump_logo", new Vector2(0f, -250f), 660f);
             float pw = 640f;
             var plate = JImg(page.transform, "Finding", "jump_title_plate", new Vector2(0.5f, 1f), new Vector2(0f, -530f), new Vector2(pw, pw / JAsp("jump_title_plate", 4.14f)));
-            var finding = MakeTxt(plate.transform, "Txt", "Finding Players...", 50, Color.white);
+            // The plate's words as the cards' titles: big, gold, a gentle arch (a short "Stage 3" bends less than a long line).
+            var finding = MakeTxt(plate.transform, "Txt", "Finding Players...", 84, JumpGold);
             _jumpMatchTitle = finding;
-            finding.gameObject.AddComponent<BSArcText>();
-            Stretch(finding.rectTransform, pw * 0.17f, 28f, pw * 0.17f, 24f);
-            JFit(finding, 30);
+            finding.gameObject.AddComponent<BSArcText>().bend = 0.18f;
+            Stretch(finding.rectTransform, pw * 0.13f, 40f, pw * 0.13f, 20f);
+            JFit(finding, 40);
 
             // The players line up over the dark sea one row behind another, the player alone in front: the nearest row is the
             // narrowest and biggest, each row further back a little higher, wider and smaller, half hidden behind the one before it.
