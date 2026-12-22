@@ -42,7 +42,8 @@ namespace BoomSmash
         static Vector2 JTop(float top, float height, float x = 0f) => new Vector2(x, top - height * 0.5f);
 
         /// A card as in the designs: the shade, the gold-rimmed blue card, the striped crown and the title plate, the close button.
-        GameObject JumpCard(Transform root, string name, string title, float w, float h, UnityEngine.Events.UnityAction onClose, out RectTransform card, out Text titleTxt, float y = -40f)
+        GameObject JumpCard(Transform root, string name, string title, float w, float h, UnityEngine.Events.UnityAction onClose, out RectTransform card, out Text titleTxt, float y = -40f,
+            float crownW = 0f, float crownY = 128f, float plateW = 0f, float plateY = 12f)
         {
             var dim = MakePanel(root, name, null, new Color(0f, 0.02f, 0.08f, 0.74f), false);
             Stretch(dim.rectTransform);
@@ -50,12 +51,12 @@ namespace BoomSmash
             Center(frame.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0f, y), new Vector2(w, h));
             card = frame.rectTransform;
 
-            float cw = w * 0.6f;
-            JImg(card, "Crown", "jump_title_crown", new Vector2(0.5f, 1f), new Vector2(0f, 128f), new Vector2(cw, cw / JAsp("jump_title_crown", 2.62f)));
-            float pw = Mathf.Min(780f, w * 0.9f);
-            var plate = JImg(card, "TitlePlate", "jump_title_plate", new Vector2(0.5f, 1f), new Vector2(0f, 12f), new Vector2(pw, pw / JAsp("jump_title_plate", 4.14f)));
-            titleTxt = MakeTxt(plate.transform, "Title", title, 72, JumpGold);
-            Stretch(titleTxt.rectTransform, pw * 0.17f, 46f, pw * 0.17f, 20f); // the plate's blue middle sits above its ribbon tails
+            float cw = crownW > 0f ? crownW : w * 0.6f;
+            JImg(card, "Crown", "jump_title_crown", new Vector2(0.5f, 1f), new Vector2(0f, crownY), new Vector2(cw, cw / JAsp("jump_title_crown", 2.62f)));
+            float pw = plateW > 0f ? plateW : Mathf.Min(780f, w * 0.9f);
+            var plate = JImg(card, "TitlePlate", "jump_title_plate", new Vector2(0.5f, 1f), new Vector2(0f, plateY), new Vector2(pw, pw / JAsp("jump_title_plate", 4.14f)));
+            titleTxt = MakeTxt(plate.transform, "Title", title, 92, JumpGold);
+            Stretch(titleTxt.rectTransform, pw * 0.13f, 46f, pw * 0.13f, 20f); // the plate's blue middle sits above its ribbon tails
             JFit(titleTxt, 40);
 
             if (onClose != null)
@@ -84,13 +85,13 @@ namespace BoomSmash
         }
 
         /// The cream panel that holds a card's words; the gold star ornament under them where <paramref name="ornament"/> says.
-        RectTransform JBox(Transform parent, string name, Vector2 pos, Vector2 size, Vector2? anchor = null, float ornament = -1f)
+        RectTransform JBox(Transform parent, string name, Vector2 pos, Vector2 size, Vector2? anchor = null, float ornament = -1f, float ornamentWidth = 300f)
         {
             var box = MakePanel(parent, name, Fest("jump_cream_box"), Color.white);
             box.raycastTarget = false;
             Center(box.rectTransform, anchor ?? new Vector2(0.5f, 1f), pos, size);
             if (ornament >= 0f)
-                JImg(box.transform, "Ornament", "jump_cream_ornament", new Vector2(0.5f, 0f), new Vector2(0f, ornament), new Vector2(300f, 300f / JAsp("jump_cream_ornament", 6.7f)));
+                JImg(box.transform, "Ornament", "jump_cream_ornament", new Vector2(0.5f, 0f), new Vector2(0f, ornament), new Vector2(ornamentWidth, ornamentWidth / JAsp("jump_cream_ornament", 6.7f)));
             return box.rectTransform;
         }
 
@@ -138,12 +139,15 @@ namespace BoomSmash
         /// A drawn scene in a rounded window of the card with a thin gold rim, as the designs frame their pictures. It covers
         /// the window, and where it must be cut, it is cut round <paramref name="focus"/> (0..1 across and down the picture), so
         /// a face or a chest is never cut off.
-        RectTransform JScene(Transform card, string art, Vector2 pos, Vector2 size, Vector2 focus)
+        RectTransform JScene(Transform card, string art, Vector2 pos, Vector2 size, Vector2 focus, bool goldRim = true)
         {
             if (_jumpRound == null) _jumpRound = CreateRoundedSprite(128, 128, 44, false);
-            var rim = MakePanel(card, "SceneRim", _jumpRound, new Color(1f, 0.80f, 0.22f));
-            rim.raycastTarget = false;
-            Center(rim.rectTransform, new Vector2(0.5f, 1f), pos, size + new Vector2(12f, 12f));
+            if (goldRim)
+            {
+                var rim = MakePanel(card, "SceneRim", _jumpRound, new Color(1f, 0.80f, 0.22f));
+                rim.raycastTarget = false;
+                Center(rim.rectTransform, new Vector2(0.5f, 1f), pos, size + new Vector2(12f, 12f));
+            }
 
             var window = MakePanel(card, "Scene", _jumpRound, Color.white);
             window.raycastTarget = false;
@@ -598,17 +602,32 @@ namespace BoomSmash
             _jumpLeave.transform.SetAsLastSibling();
         }
 
-        /// Design 19: the race of the day ended while the player was in it.
+        /// The race of the day ended while the player was in it, laid out as the reference the user drew for it: a wide card,
+        /// the sunset pier scene filling its top, the gold alarm clock on the scene's lower edge, the words between two laurels
+        /// over the star ornament, and a wide OK between the card's corner stars.
         void BuildJumpEnded(Transform root)
         {
-            _jumpEnded = JumpCard(root, "JumpEnded", "Event Ended", 840f, 1260f, () => CloseCard(_jumpEnded), out var card, out _);
-            JScene(card, "jump_ended_scene", JTop(-100f, 636f), new Vector2(732f, 636f), new Vector2(0.5f, 0.56f));
-            float aw = 270f;
-            var box = JBox(card, "Words", JTop(-800f, 230f), new Vector2(760f, 230f));
-            JImg(card, "Alarm", "jump_icon_alarm", new Vector2(0.5f, 1f), new Vector2(0f, -716f), new Vector2(aw, aw / JAsp("jump_icon_alarm", 1.56f)));
-            JText(box, "Txt", "Jump Race has ended!", 46, Navy, new Vector2(0f, -88f), new Vector2(700f, 60f));
-            JText(box, "Sub", "See you at the next race!", 36, Navy, new Vector2(0f, -148f), new Vector2(700f, 50f));
-            JBtn(card, "Ok", "btn_green_large", "OK", 64, JTop(-1080f, 150f), new Vector2(460f, 150f), () => CloseCard(_jumpEnded));
+            const float w = 945f, h = 1434f;
+            _jumpEnded = JumpCard(root, "JumpEnded", "Event Ended", w, h, () => CloseCard(_jumpEnded), out var card, out _, -100f, 560f, 128f, 690f, 12f);
+            var top = new Vector2(0.5f, 1f);
+            // The close button at the end of the title plate.
+            Center((RectTransform)card.Find("Close"), new Vector2(1f, 1f), new Vector2(-58f, 20f), new Vector2(108f, 108f));
+
+            JScene(card, "jump_ended_scene", JTop(-100f, 796f), new Vector2(849f, 796f), new Vector2(0.5f, 0.5f), false);
+            float aw = 300f;
+            JImg(card, "Alarm", "jump_icon_alarm", top, new Vector2(0f, -848f), new Vector2(aw, aw / JAsp("jump_icon_alarm", 1.56f)));
+
+            var box = JBox(card, "Words", JTop(-953f, 257f), new Vector2(858f, 257f), null, 46f, 380f);
+            float lh = 180f, lw = lh * JAsp("jump_laurel", 0.62f);
+            var laurelL = JImg(box, "LaurelL", "jump_laurel", new Vector2(0f, 1f), new Vector2(86f, -142f), new Vector2(lw, lh));
+            laurelL.rectTransform.localEulerAngles = new Vector3(0f, 0f, 14f);
+            var laurelR = JImg(box, "LaurelR", "jump_laurel", new Vector2(1f, 1f), new Vector2(-86f, -142f), new Vector2(lw, lh));
+            laurelR.rectTransform.localScale = new Vector3(-1f, 1f, 1f);
+            laurelR.rectTransform.localEulerAngles = new Vector3(0f, 0f, -14f);
+            JText(box, "Txt", "Jump Race has ended!", 76, Navy, new Vector2(0f, -76f), new Vector2(660f, 90f));
+            JText(box, "Sub", "See you at the next race!", 52, Navy, new Vector2(0f, -152f), new Vector2(620f, 64f));
+
+            JBtn(card, "Ok", "btn_green_large", "OK", 90, JTop(-1238f, 138f), new Vector2(553f, 138f), () => CloseCard(_jumpEnded));
         }
 
         void OpenJumpEnded()

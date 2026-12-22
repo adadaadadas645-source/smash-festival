@@ -389,3 +389,31 @@ Eklenince kod kendisi bunu kullanır; eklenmezse şu anki `jump_float_pier` ekra
 **Prompt:**
 
 A wooden festival pier for a bright, glossy casual mobile game, seen from slightly above and in front, isolated on a fully transparent background. The pier comes in from the LEFT edge of the picture and ends about 85% of the way to the right, as if it starts on the beach off-screen and reaches out into the sea. Its top is a wide, flat, warm honey-coloured plank deck, perfectly level and uncluttered, filling the band from about 28% to 62% of the picture's height, so a row of square character tiles can stand on it. The front edge of the deck has a gold trim with small glowing light bulbs, and under it hangs a scalloped blue-and-cream striped fabric skirt with small gold stars, like the festival stage in the same game. At the right end: a thick polished gold post with a red pennant flag and a white rope swag curving back along the far edge of the deck. Two sturdy wooden legs with gold caps at the right end go down into the water, with a little white foam and splash where they meet the sea; no water anywhere else. Soft warm sunlight from the upper right, crisp clean outlines, rich saturated colours, smooth glossy highlights, matching a premium cartoon puzzle game UI. No characters, no text, no letters, no logos, no sky, no sea background, nothing cut off at the right or top edge; only the left edge of the pier runs out of the picture.
+
+---
+
+## 305. jump_corner_flower (isteğe bağlı: Jump Race kartının alt köşelerindeki çiçek)
+
+**Dosya:** `jump_corner_flower.png`
+**Klasör:** `Assets/BoomSmash/JumpRace/Resources/UI/Festival/`
+**Boyut:** 1024 x 860 piksel, şeffaf arka plan (PNG)
+
+Eklenince Jump Race başlangıç kartının sol alt köşesine ve aynalanmış haliyle sağ alt köşesine kendiliğinden konur.
+
+**Prompt:**
+
+A single bright red hibiscus flower with two or three glossy deep-green tropical leaves fanning out behind it toward the upper left, for a premium cartoon casual mobile game UI, isolated on a fully transparent background. The flower faces the viewer, five rounded petals with soft pink-to-red shading, a yellow-orange stamen with little dots, crisp clean outlines, rich saturated colours and smooth glossy highlights, soft warm light from the upper right. The group sits in the lower right of the picture, leaves reaching up and to the left, as a corner decoration. No text, no frame, no shadow on the background, nothing cut off at the edges.
+
+---
+
+## 306. jump_ended_scene (isteğe bağlı: Event Ended kartının sahnesi, keskin sürüm)
+
+**Dosya:** `jump_ended_scene.png` (şu anki dosyanın yerine)
+**Klasör:** `Assets/BoomSmash/JumpRace/Resources/UI/Festival/`
+**Boyut:** 1536 x 1440 piksel, kare'ye yakın yatay
+
+Şu an bu sahne, gönderdiğin Event Ended görselinden kesilip büyütüldü; telefonda biraz yumuşak görünebilir. Aynı sahnenin keskin hali için:
+
+**Prompt:**
+
+A bright, glossy cartoon scene for a casual mobile game card, almost square (1536 x 1440). Sunset over a calm turquoise festival sea: a warm golden sun low on the horizon in the upper right, soft pink and orange clouds, a small island with a white-and-red lighthouse on the right, a colourful Ferris wheel and festival tents on a sandy shore on the left, strings of little colourful pennant flags. On the water, a winding line of round blue-and-cream striped floats with a red star on top leads from the middle distance toward the right foreground, getting bigger as they come closer. In the left foreground, a happy white cartoon seagull in a navy captain's hat with a gold anchor badge and a red neckerchief stands on a wooden pier, eyes closed with a big smile, waving one wing up high; behind it thick polished gold posts joined by a twisted golden rope. Bright red hibiscus flowers with green leaves in both bottom corners. Leave the bottom centre of the picture clear (wooden planks only), as a gold alarm-clock badge is placed there by the game. Crisp clean outlines, rich saturated colours, smooth glossy highlights, premium casual-game look. No text, no letters, no logos, no frame or border.

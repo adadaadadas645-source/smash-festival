@@ -99,58 +99,70 @@ namespace BoomSmash
         /// Design 08: the scene on top, the rules, players and levels, the grand prize ribbon, Join Race and the day's timer.
         void BuildJumpIntro(Transform root)
         {
-            _jumpIntro = JumpCard(root, "JumpIntro", JumpTitle, 900f, 1580f, () => CloseCard(_jumpIntro), out var card, out _, -60f);
-
+            // Laid out as the reference the user drew for this card: a wide card, a smaller title plate set higher under a big
+            // crown, the scene filling the card's top, the stage ribbon on its lower edge, and the cream half under it.
+            const float w = 945f, h = 1595f;
+            _jumpIntro = JumpCard(root, "JumpIntro", JumpTitle, w, h, () => CloseCard(_jumpIntro), out var card, out _, -100f, 640f, 202f, 645f, 52f);
+            var top = new Vector2(0.5f, 1f);
+            Center((RectTransform)card.Find("Close"), new Vector2(1f, 1f), new Vector2(-58f, 35f), new Vector2(108f, 108f));
             var info = MakeArtBtn(card, "Info", "btn_info", () => OpenJumpHowTo(false));
-            Center(info.GetComponent<RectTransform>(), new Vector2(0f, 1f), new Vector2(14f, -6f), new Vector2(100f, 100f));
+            Center(info.GetComponent<RectTransform>(), new Vector2(0f, 1f), new Vector2(50f, 35f), new Vector2(104f, 104f));
 
-            // The scene: the race from the pier to the prize island, the seagull pointing the way.
-            // Cut from the bottom only, so the prize island and its gold at the top show whole.
-            var view = JScene(card, "jump_intro_scene", JTop(-100f, 618f), new Vector2(790f, 618f), new Vector2(0.5f, 0f));
-            // The seagull stands on the pier at the scene's left, its feet on the boards (the pier's deck is drawn 70%
-            // down the picture, a fifth of the way in; the bird's feet are at the bottom of its picture, 38% across).
-            float gh = 330f, sw = gh * JAsp("jump_seagull_point", 0.79f);
-            JImg(view, "Seagull", "jump_seagull_point", Vector2.zero, new Vector2(142f - sw * 0.38f + sw * 0.5f, 52f + gh * 0.5f), new Vector2(sw, gh));
-            _jumpIntroStageTxt = JRibbon(card, "Stage 1", new Vector2(0f, -700f), 400f, 44);
+            // The scene: the race from the pier to the prize island, cut from the bottom only so the island's gold shows whole.
+            const float sw = 865f, sh = 662f;
+            var view = JScene(card, "jump_intro_scene", JTop(-35f, sh), new Vector2(sw, sh), new Vector2(0.5f, 0f), false);
+            // The seagull stands on the pier at the scene's left, its feet on the boards (its feet are at the bottom of its
+            // picture, 38% across).
+            float gh = 374f, gw = gh * JAsp("jump_seagull_point", 0.79f);
+            JImg(view, "Seagull", "jump_seagull_point", Vector2.zero, new Vector2(190f - gw * 0.38f + gw * 0.5f, 52f + gh * 0.5f), new Vector2(gw, gh));
+            _jumpIntroStageTxt = JRibbon(card, "Stage 1", new Vector2(0f, -697f), 518f, 52);
 
             // The cream half under the scene.
-            var box = JBox(card, "Rules", JTop(-736f, 760f), new Vector2(830f, 760f));
-            _jumpIntroDescTxt = JText(box, "Desc", "Win levels in a row!", 50, Navy, new Vector2(0f, -78f), new Vector2(760f, 64f));
-            _jumpIntroSubTxt = JText(box, "Sub", "Keep jumping and reach the grand prize!", 34, Navy, new Vector2(0f, -132f), new Vector2(760f, 48f));
+            var box = JBox(card, "Rules", JTop(-737f, 824f), new Vector2(866f, 824f), null, 824f - 170f, 426f);
+            _jumpIntroDescTxt = JText(box, "Desc", "Win levels in a row!", 74, Navy, new Vector2(0f, -63f), new Vector2(810f, 86f));
+            _jumpIntroSubTxt = JText(box, "Sub", "Keep jumping and reach the grand prize!", 44, Navy, new Vector2(0f, -121f), new Vector2(810f, 56f));
 
-            _jumpIntroPlayersTxt = JPill(box, "Players", "jump_icon_players", "100 Players", new Vector2(-198f, -232f), new Vector2(372f, 96f));
-            _jumpIntroLevelsTxt = JPill(box, "Levels", "jump_icon_levels", "7 Levels", new Vector2(198f, -232f), new Vector2(372f, 96f));
+            _jumpIntroPlayersTxt = JPill(box, "Players", "jump_icon_players", "100 Players", new Vector2(-207f, -248f), new Vector2(386f, 92f), 46);
+            _jumpIntroLevelsTxt = JPill(box, "Levels", "jump_icon_levels", "7 Levels", new Vector2(207f, -248f), new Vector2(386f, 92f), 46);
 
-            // The grand prize: the coin is drawn at the ribbon's left, the words go on its red part.
-            float gw = 640f;
-            var prize = JImg(box, "GrandRibbon", "jump_grand_ribbon", new Vector2(0.5f, 1f), new Vector2(0f, -388f), new Vector2(gw, gw / JAsp("jump_grand_ribbon", 3.18f)));
-            _jumpIntroPrizeTxt = MakeTxt(prize.transform, "Val", "2500", 62, Color.white);
-            Center(_jumpIntroPrizeTxt.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(gw * 0.115f, 36f), new Vector2(gw * 0.46f, 70f));
-            JFit(_jumpIntroPrizeTxt, 40);
-            var prizeLbl = MakeTxt(prize.transform, "Lbl", "Grand Prize", 36, JumpCream);
-            Center(prizeLbl.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(gw * 0.115f, -16f), new Vector2(gw * 0.46f, 46f));
-            JFit(prizeLbl, 24);
+            // The grand prize: laurels, the coin at the ribbon's left, the words on its red part.
+            float gw2 = 824f;
+            var prize = JImg(box, "GrandRibbon", "jump_grand_ribbon", top, new Vector2(0f, -426f), new Vector2(gw2, gw2 / JAsp("jump_grand_ribbon", 3.18f)));
+            _jumpIntroPrizeTxt = MakeTxt(prize.transform, "Val", "2500", 100, Color.white);
+            Center(_jumpIntroPrizeTxt.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(gw2 * 0.1f, 40f), new Vector2(gw2 * 0.42f, 108f));
+            JFit(_jumpIntroPrizeTxt, 50);
+            var prizeLbl = MakeTxt(prize.transform, "Lbl", "Grand Prize", 56, JumpCream);
+            Center(prizeLbl.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(gw2 * 0.11f, -29f), new Vector2(gw2 * 0.44f, 62f));
+            JFit(prizeLbl, 30);
 
-            _jumpIntroStartBtn = JBtn(box, "StartBtn", "btn_green_large", "Join Race", 64, new Vector2(0f, -560f), new Vector2(580f, 156f), OnJumpStartClicked).gameObject;
+            _jumpIntroStartBtn = JBtn(box, "StartBtn", "btn_green_large", "Join Race", 88, new Vector2(0f, -628f), new Vector2(703f, 150f), OnJumpStartClicked).gameObject;
 
-            // In the cooldown: the time to the next race, where Join Race was.
-            var coolPill = MakeBar(box, "CoolTimer", "ui_timer");
-            Center(coolPill.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -560f), new Vector2(440f, 104f));
+            // In the cooldown: the time to the next race, where Join Race was, in a cream pill like the day's timer.
+            var coolPill = MakeBar(box, "CoolTimer", "jump_stat_pill");
+            Center(coolPill.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -628f), new Vector2(560f, 116f));
             var cClk = MakeClock(coolPill.transform);
-            Center(cClk.rectTransform, new Vector2(0f, 0.5f), new Vector2(52f, 0f), new Vector2(68f, 68f));
-            _jumpIntroCoolTxt = MakeTxt(coolPill.transform, "Txt", "29m 59s", 44, Color.white);
-            Stretch(_jumpIntroCoolTxt.rectTransform, 94, 0, 20, 0);
-            JFit(_jumpIntroCoolTxt, 26);
+            Center(cClk.rectTransform, new Vector2(0f, 0.5f), new Vector2(66f, 0f), new Vector2(80f, 80f));
+            _jumpIntroCoolTxt = MakeTxt(coolPill.transform, "Txt", "29m 59s", 56, Navy, TextAnchor.MiddleCenter, false);
+            Stretch(_jumpIntroCoolTxt.rectTransform, 116, 0, 30, 0);
+            JFit(_jumpIntroCoolTxt, 30);
             _jumpIntroCoolPill = coolPill.gameObject;
 
             // The day's race: how long it lasts.
-            var timerPill = MakeBar(box, "EventTimer", "ui_timer");
+            var timerPill = MakeBar(box, "EventTimer", "jump_stat_pill");
             _jumpIntroTimerPill = timerPill.gameObject;
-            Center(timerPill.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -690f), new Vector2(300f, 70f));
-            JImg(timerPill.transform, "Clock", "jump_icon_stopwatch", new Vector2(0f, 0.5f), new Vector2(38f, 2f), new Vector2(56f, 56f));
-            _jumpIntroTimerTxt = MakeTxt(timerPill.transform, "Txt", "23h 59m", 36, Color.white);
-            Stretch(_jumpIntroTimerTxt.rectTransform, 70, 0, 14, 0);
-            JFit(_jumpIntroTimerTxt, 22);
+            Center(timerPill.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -768f), new Vector2(357f, 75f));
+            JImg(timerPill.transform, "Clock", "jump_icon_stopwatch", new Vector2(0f, 0.5f), new Vector2(64f, 2f), new Vector2(62f, 62f));
+            _jumpIntroTimerTxt = MakeTxt(timerPill.transform, "Txt", "23h 59m", 46, Navy, TextAnchor.MiddleCenter, false);
+            Stretch(_jumpIntroTimerTxt.rectTransform, 100, 0, 24, 0);
+            JFit(_jumpIntroTimerTxt, 24);
+
+            // Hibiscus at the card's lower corners, once its picture is added (prompt 305).
+            if (Fest("jump_corner_flower") != null)
+            {
+                float fw = 190f, fh = fw / JAsp("jump_corner_flower", 1.2f);
+                JImg(card, "FlowerL", "jump_corner_flower", new Vector2(0f, 0f), new Vector2(70f, 70f), new Vector2(fw, fh));
+                JImg(card, "FlowerR", "jump_corner_flower", new Vector2(1f, 0f), new Vector2(-70f, 70f), new Vector2(fw, fh)).rectTransform.localScale = new Vector3(-1f, 1f, 1f);
+            }
         }
 
         /// Design 10: the logo, "Finding Players...", the platform filling with players, the bar and "Get ready to jump!".
