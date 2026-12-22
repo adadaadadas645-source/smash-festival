@@ -146,9 +146,14 @@ namespace BoomSmash
             if (amount > 0) StartCoroutine(FlyCoinsRoutine(amount, total, _menuCoinsTxt, _menuRoot.transform, null));
         }
 
+        int _coinsFlying;   // coins still on their way into a counter
+        float _coinsSince;
+
         /// `out_`: where they come out of, in the world; without it they come out of the middle of the page, under a "+N".
         IEnumerator FlyCoinsRoutine(int amount, int total, Text counter, Transform over, Vector3? out_, System.Action done = null)
         {
+            _coinsFlying++;
+            _coinsSince = Time.unscaledTime;
             const float burst = 0.30f, hang = 0.25f, fly = 0.55f, step = 0.06f;
             int start = total - amount;
             counter.text = start.ToString();
@@ -230,6 +235,7 @@ namespace BoomSmash
             counter.text = total.ToString();
             Destroy(root.gameObject);
             _nav.blocksRaycasts = true;
+            _coinsFlying = Mathf.Max(0, _coinsFlying - 1);
             done?.Invoke();
         }
     }

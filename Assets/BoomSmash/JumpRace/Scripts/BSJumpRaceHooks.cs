@@ -21,6 +21,18 @@ namespace BoomSmash
                 if (Arriving(p)) { showing = true; return; }
         }
 
+        /// Something of the race still to come on the home page by itself: a won float for its badge, the jumps or the fall,
+        /// a stage's prize, the race's end, or its card (the stage unlocked at its level, or the one at the app's start).
+        partial void FeatureWaits(ref bool waiting)
+        {
+            if (_jumpIntro == null) return;
+            if (_jumpBusy || _jumpPrizing || _jumpBadgeRun || _jumpBadgeWait > 0f || _jumpAutoWait > 0f || _jumpPushWait > 0f) { waiting = true; return; }
+            if (!BSJumpRace.Open) return;
+            if (JumpBadgeDue() || BSJumpRace.JumpWaits || BSJumpRace.PendingFall || BSJumpRace.PrizeWaits || BSJumpRace.EndedWaits) { waiting = true; return; }
+            if (PlayerPrefs.GetInt(JumpUnlockSeenKey, 0) == 0) { waiting = true; return; }
+            if (_jumpPushLaunch && BSJumpRace.State != BSJumpRace.RunState.Cooldown) waiting = true;
+        }
+
         partial void AddFeatureBadges(Vector2 left)
         {
             MakeEventMedallion(_menuRoot.transform, "EventJump", "badge_jump", "", left, new Vector2(22f, -770f), OpenJump);

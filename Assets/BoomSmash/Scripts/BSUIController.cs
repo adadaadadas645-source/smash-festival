@@ -574,6 +574,7 @@ namespace BoomSmash
         partial void AddFeatureBadges(Vector2 left);
         partial void AddFeatureOverlays(System.Collections.Generic.List<GameObject> list);
         partial void FeatureShowing(ref bool showing);
+        partial void FeatureWaits(ref bool waiting); // a feature has something of its own still to show on the home page
 
         GameObject _showWall;
 

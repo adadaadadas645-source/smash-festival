@@ -37,3 +37,9 @@ No document: the optional card (with an X, once a day) still comes when the stor
 
 BoomSmash > Update Card > Show Offered (with X) / Show Required (no X) / Stop Test. The server is never asked in the
 editor.
+
+## Ne zaman açılır
+- Sadece ana sayfada (Home sekmesi), seviye oynanırken hiç açılmaz.
+- Ana sayfadaki her şeyden sonra gelir: coin uçuşu, ördek/balon/Jump "+1" rozet animasyonları, tırmanışlar, yarış sonucu, ödül, kayıp, balon sayfası, Jump Race kartları (78. seviyedeki aşama kartı dahil), isim sorma, reklam. Bunların hiçbiri sırada değilken sayfa 2 saniye boş kalırsa açılır (`HomeQuiet`).
+- Bir şey takılı kalırsa sayfa 8 saniye boş kaldığında yine de açılır.
+- İsteğe bağlı kart: açılış başına en fazla bir kez, aynı sürüm için günde bir kez. Zorunlu kart: her açılışta, X yok, sonradan açılan her şeyin üstünde kalır.

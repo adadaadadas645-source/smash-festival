@@ -16,13 +16,14 @@ namespace BoomSmash
         const float UpdFramePx = 960f, UpdWinL = 100f, UpdWinR = 855f, UpdWinT = 144f, UpdWinB = 660f;
         const float UpdW = 900f, UpdH = 1230f;               // the panel on the card
         const float UpdBannerW = 1060f, UpdBannerAsp = 1500f / 486f, UpdPill = 0.685f; // the plaque, and its blue's middle down it
-        const float UpdQuiet = 0.5f;                         // the home page free this long first
+        const float UpdQuiet = 2f;                           // the home page quiet this long first: after every other card
+        const float UpdLongest = 8f;                         // the home page free this long and it comes all the same
 
         GameObject _update;
         RectTransform _updCard;
         Text _updTitle, _updBody;
         GameObject _updClose;
-        float _updWait;
+        float _updWait, _updFreeFor;
         Coroutine _updPop;
 
         static float UpdBannerH => UpdBannerW / UpdBannerAsp;
@@ -135,11 +136,30 @@ namespace BoomSmash
                 }
                 return;
             }
+            float dt = Mathf.Min(Time.unscaledDeltaTime, 0.05f);
             bool free = BSAppUpdate.Due && HomeIsFree() && (_showWall == null || !_showWall.activeSelf);
-            _updWait = free ? _updWait + Mathf.Min(Time.unscaledDeltaTime, 0.05f) : 0f;
-            if (_updWait < UpdQuiet) return;
-            _updWait = 0f;
+            _updFreeFor = free ? _updFreeFor + dt : 0f;
+            _updWait = free && HomeQuiet() ? _updWait + dt : 0f;
+            // Last in the home page's line: only once nothing else is on its way. Should something never let go, a page
+            // left free this long has had every other card already (they open within a second or two).
+            if (_updWait < UpdQuiet && _updFreeFor < UpdLongest) return;
+            _updWait = _updFreeFor = 0f;
             OpenUpdate();
+        }
+
+        /// Nothing on the home page is moving or about to open by itself: no coins flying into the counter, no ducks, climbs or
+        /// "+1" going into a badge, no race result, prize, loss, balloon, Jump Race card (its stage unlock included) or ad
+        /// waiting its turn. The update card never cuts into any of them; it comes after all of them.
+        bool HomeQuiet()
+        {
+            if (_holdOn || _cupRising || _balComing || _balBadgeWaits || _balPrizing || _raceNext || _prizeDemo || DemoPrizesAsked) return false;
+            if (_balRun != null || BalloonShowing() || _claimFor > 0f || (_claimWall != null && _claimWall.activeSelf)) return false;
+            if (BSBackend.RaceEnded != null || BSBackend.NextPrize != null || BSDuckRace.LostFrom > 0 || BSBalloon.FallWaits) return false;
+            if (_coinsFlying > 0 && Time.unscaledTime - _coinsSince < 6f) return false;
+            if (BSAdNetwork.Busy) return false;
+            bool waits = false;
+            FeatureWaits(ref waits);
+            return !waits;
         }
 
         void OpenUpdate()
