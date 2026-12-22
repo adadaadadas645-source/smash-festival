@@ -80,9 +80,9 @@ namespace BoomSmash
         }
 
         // The pier is on the shore and the prize island stands on the sea bed: only the floats ride the waves.
-        float FloatAmp(int on) => on <= 0 || on > _jumpSteps ? 0f : 12f * PadScale(on);
+        float FloatAmp(int on) => on <= 0 || on > JumpPadCount ? 0f : 12f * PadScale(on);
 
-        Vector2 FloatRest(int on) => on <= 0 ? JumpPierPos : on > _jumpSteps ? JumpStagePos : _padPos[on - 1];
+        Vector2 FloatRest(int on) => on <= 0 ? JumpPierPos : on > JumpPadCount ? JumpStagePos : _padPos[on - 1];
 
         /// Each stage its own sea: day, sunset, night (designs 04, 17), the day's if the others were not added.
         void SetJumpSea(int stage)
@@ -173,7 +173,7 @@ namespace BoomSmash
             float t = Time.unscaledTime;
             float tilt;
             FitJumpBoard();
-            for (int i = 0; i < _jumpSteps; i++)
+            for (int i = 0; i < JumpPadCount; i++)
             {
                 var pos = FloatNow(i + 1, t, out tilt);
                 SinkJumpPads(i, ref pos, ref tilt);
@@ -184,7 +184,7 @@ namespace BoomSmash
             _jumpStageNode.anchoredPosition = JumpStagePos;
             if (_jumpPadGlow != null && _jumpPadGlow.gameObject.activeSelf)
             {
-                int next = Mathf.Clamp(_jumpMyToken != null && _tokOn.TryGetValue(_jumpMyToken, out int on) ? on : 0, 0, _jumpSteps - 1);
+                int next = Mathf.Clamp(_jumpMyToken != null && _tokOn.TryGetValue(_jumpMyToken, out int on) ? on : 0, 0, Mathf.Max(0, JumpPadCount - 1));
                 _jumpPadGlow.rectTransform.anchoredPosition = _jumpPads[next].anchoredPosition + new Vector2(0f, -10f);
                 _jumpPadGlow.color = new Color(1f, 0.86f, 0.36f, 0.55f + 0.3f * Mathf.Sin(t * 3.2f));
             }
@@ -219,7 +219,7 @@ namespace BoomSmash
             if (r.height < 1f) return;
             int n = 0;
             float bs = _jumpTrackBoard.localScale.x;
-            for (int i = 0; i < _jumpSteps && n < SeaFloats; i++)
+            for (int i = 0; i < JumpPadCount && n < SeaFloats; i++)
             {
                 float gone = Mathf.Clamp01(_jumpPadSink[i]);
                 if (gone >= 0.999f) continue;

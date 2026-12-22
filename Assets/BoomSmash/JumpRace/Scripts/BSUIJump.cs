@@ -49,7 +49,9 @@ namespace BoomSmash
         GameObject _jumpTrackCloseBtn, _jumpTrackFooter, _jumpTrackPlayBtn;
         Text _jumpTrackFooterMsg, _jumpTrackTapTxt, _jumpTrackPlayTxt;
         bool _jumpTrackTapToClose, _jumpTrackTapToClaim;
-        int _jumpSteps = 7;           // the floats of the stage on show
+        int _jumpSteps = 7;           // the levels of the stage on show
+        // The floats: one fewer than the levels, since the last level's jump lands on the prize island itself.
+        int JumpPadCount => Mathf.Max(0, _jumpSteps - 1);
         Vector2[] _padPos = new Vector2[0];
 
         bool _jumpBusy;
@@ -400,8 +402,10 @@ namespace BoomSmash
             tapLayer.transform.SetSiblingIndex(infoBtn.transform.GetSiblingIndex());
 
             // Footer after a jump ("Tap to Continue", design 04)
-            var footer = new GameObject("Footer", typeof(RectTransform));
+            // A clear picture under it, so that a tap anywhere on the screen lands, not only on the words.
+            var footer = new GameObject("Footer", typeof(RectTransform), typeof(Image));
             footer.transform.SetParent(page.transform, false);
+            footer.GetComponent<Image>().color = new Color(0f, 0f, 0f, 0f);
             Stretch(footer.GetComponent<RectTransform>());
             var footTap = footer.AddComponent<Button>();
             footTap.transition = Selectable.Transition.None;
@@ -715,7 +719,8 @@ namespace BoomSmash
         void LayoutJumpPads(int steps)
         {
             _jumpSteps = Mathf.Clamp(steps, 1, BSJumpRace.MaxSteps);
-            _padPos = new Vector2[_jumpSteps];
+            int pads = JumpPadCount;
+            _padPos = new Vector2[Mathf.Max(1, pads)];
             // Even spacing along the curve: its length measured in small pieces.
             const int N = 200;
             var len = new float[N + 1];
@@ -724,13 +729,13 @@ namespace BoomSmash
                 Vector3 a = JumpPathAt((k - 1) / (float)N), b = JumpPathAt(k / (float)N);
                 len[k] = len[k - 1] + Vector2.Distance(a, b);
             }
-            float shrink = Mathf.Min(1f, Mathf.Pow((JumpPath.Length - 1) / (float)Mathf.Max(1, _jumpSteps - 1), 0.65f));
+            float shrink = Mathf.Min(1f, Mathf.Pow((JumpPath.Length - 1) / (float)Mathf.Max(1, pads - 1), 0.65f));
             for (int i = 0; i < _jumpPads.Length; i++)
             {
-                bool on = i < _jumpSteps;
+                bool on = i < pads;
                 _jumpPads[i].gameObject.SetActive(on);
                 if (!on) continue;
-                float want = _jumpSteps == 1 ? 0f : len[N] * i / (_jumpSteps - 1);
+                float want = pads == 1 ? 0f : len[N] * i / (pads - 1);
                 int k = 0;
                 while (k < N && len[k + 1] < want) k++;
                 float seg = len[Mathf.Min(k + 1, N)] - len[k];
@@ -806,7 +811,7 @@ namespace BoomSmash
         /// The glow under the float the player jumps to next.
         void ShowNextGlow(int step)
         {
-            bool on = step < _jumpSteps;
+            bool on = step < JumpPadCount;
             _jumpPadGlow.gameObject.SetActive(on);
             if (on) _jumpPadGlow.rectTransform.sizeDelta = _jumpPads[step].sizeDelta * 1.22f;
         }
@@ -814,11 +819,11 @@ namespace BoomSmash
         Vector2 StepAnchor(int step)
         {
             if (step <= 0) return JumpPierPos + new Vector2(0f, 40f);
-            if (step <= _jumpSteps) return _padPos[step - 1] + new Vector2(0f, 26f * PadScale(step));
+            if (step <= JumpPadCount) return _padPos[step - 1] + new Vector2(0f, 26f * PadScale(step));
             return JumpStagePos + new Vector2(0f, 40f);
         }
 
-        float PadScale(int step) => step >= 1 && step <= _jumpSteps ? _jumpPads[step - 1].sizeDelta.x / 276f : 1f;
+        float PadScale(int step) => step >= 1 && step <= JumpPadCount ? _jumpPads[step - 1].sizeDelta.x / 276f : 1f;
 
         void PlaceTokensAtStep(int step, int survivors)
         {
@@ -918,7 +923,7 @@ namespace BoomSmash
             int fromPl = BSJumpRace.ShownPlayers;
             int toPl = BSJumpRace.Players;
             bool finish = toStep >= _jumpSteps;
-            int toOn = finish ? _jumpSteps + 1 : toStep;
+            int toOn = finish ? JumpPadCount + 1 : toStep;
             var center = finish ? JumpStagePos + new Vector2(0f, 45f) : StepAnchor(toStep);
             var start = StepAnchor(fromStep);
             float s = finish ? 1f : PadScale(toStep);
