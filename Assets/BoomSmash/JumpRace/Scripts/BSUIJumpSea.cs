@@ -105,13 +105,79 @@ namespace BoomSmash
             return rest + FloatBob(rest, FloatAmp(on), t, on, out tilt);
         }
 
+        /// A shorter screen (a tablet, a 16:9 phone) sees the whole board a little smaller, so that the prize island stays clear
+        /// of the header and the pier's legs stay on screen. The pier keeps to the screen's left edge: its picture reaches 170
+        /// units past it, as on the 1080 wide screen it was laid out for, and it rises if the bottom would cut its legs.
+        void FitJumpBoard()
+        {
+            var page = (RectTransform)_jumpTrack.transform;
+            var r = page.rect;
+            if (r.width < 1f || r.height < 1f) return;
+            float sc = Mathf.Min(1f, r.height / 2040f);
+            if (!Mathf.Approximately(_jumpTrackBoard.localScale.x, sc)) _jumpTrackBoard.localScale = new Vector3(sc, sc, 1f);
+            // The prize island's top (501 over the middle) stays under the header, which ends about 450 below the top of the screen, with a little room.
+            _jumpBoardBase = new Vector2(0f, Mathf.Min(0f, r.height * 0.5f - 480f - 501f * sc));
+            float left = -r.width * 0.5f / sc, bottom = (-r.height * 0.5f - _jumpBoardBase.y) / sc;
+            float artX = left + JumpPierWidth * 0.5f - 170f;
+            float artY = Mathf.Max(JumpPierArtBase.y, bottom + 176f);
+            _jumpPierShift = new Vector2(artX, artY) - JumpPierArtBase;
+        }
+
+        Vector2 _jumpBoardBase;
+        const float PadSinkTime = 1.6f;
+
+        /// Each float the player has jumped off goes down: a moment after the landing it settles, tips a little and slips under
+        /// the sea, cut at the waterline, with a ring on the water as it goes; under the surface it shows faintly, then is gone.
+        void SinkJumpPads(int i, ref Vector2 pos, ref float tilt)
+        {
+            var img = _jumpPadImgs[i];
+            var ghost = _jumpPadGhosts[i];
+            int myOn = _jumpMyToken != null && _tokOn.TryGetValue(_jumpMyToken, out int on) ? on : 0;
+            if (i + 1 < myOn && _jumpPadSink[i] == 0f) _jumpPadSink[i] = -0.3f;
+            float raw = _jumpPadSink[i];
+            if (raw != 0f && raw < 1f)
+            {
+                float before = raw;
+                _jumpPadSink[i] = Mathf.Min(1f, raw + Time.unscaledDeltaTime / PadSinkTime);
+                if (before < 0f && _jumpPadSink[i] >= 0f) SeaRing(_padPos[i], 0.045f * PadScale(i + 1));
+            }
+            float k = Mathf.Clamp01(_jumpPadSink[i]);
+            float e = k * k * (3f - 2f * k);
+            float h = _jumpPads[i].sizeDelta.y, w = _jumpPads[i].sizeDelta.x;
+            var waterline = pos + new Vector2(0f, -h * 0.44f);
+            pos += new Vector2(0f, -e * h * 0.95f);
+            tilt += Mathf.Sin(k * Mathf.PI) * 7f;
+            img.enabled = k < 0.999f;
+            img.fillAmount = 1f - e * 0.95f;
+            bool under = k > 0f && k < 0.999f;
+            if (ghost.gameObject.activeSelf != under) ghost.gameObject.SetActive(under);
+            var foam = _jumpPadFoams[i];
+            if (foam.gameObject.activeSelf != under) foam.gameObject.SetActive(under);
+            if (!under) return;
+            // White water where the float meets the sea, narrowing as less of it is left above.
+            var f = foam.rectTransform;
+            f.anchoredPosition = waterline;
+            f.sizeDelta = new Vector2(w * (1.02f - 0.45f * e), h * (0.42f - 0.2f * e));
+            foam.color = new Color(1f, 1f, 1f, 0.8f * Mathf.Sin(Mathf.Clamp01(k * 1.25f) * Mathf.PI));
+            var g = ghost.rectTransform;
+            g.sizeDelta = _jumpPads[i].sizeDelta;
+            g.anchoredPosition = pos;
+            g.localRotation = Quaternion.Euler(0f, 0f, tilt);
+            var c = ghost.color;
+            c.a = 0.5f * Mathf.Sin(Mathf.Clamp01(k * 1.15f) * Mathf.PI * 0.5f + Mathf.PI * 0.5f) * (1f - k * 0.4f);
+            ghost.color = c;
+        }
+
         void MoveJumpTrackSea()
         {
             float t = Time.unscaledTime;
             float tilt;
+            FitJumpBoard();
             for (int i = 0; i < _jumpSteps; i++)
             {
-                _jumpPads[i].anchoredPosition = FloatNow(i + 1, t, out tilt);
+                var pos = FloatNow(i + 1, t, out tilt);
+                SinkJumpPads(i, ref pos, ref tilt);
+                _jumpPads[i].anchoredPosition = pos;
                 _jumpPads[i].localRotation = Quaternion.Euler(0f, 0f, tilt);
             }
             _jumpStartPier.anchoredPosition = JumpPierArtPos; // on the shore: it does not ride the swell
@@ -144,21 +210,25 @@ namespace BoomSmash
             {
                 _jumpShake = Mathf.Max(0f, _jumpShake - Time.unscaledDeltaTime * 3.2f);
                 float s = _jumpShake * _jumpShake * 16f;
-                _jumpTrackBoard.anchoredPosition = new Vector2(Mathf.Sin(t * 61f) * s, Mathf.Sin(t * 47f + 1f) * s * 0.7f);
+                _jumpTrackBoard.anchoredPosition = _jumpBoardBase + new Vector2(Mathf.Sin(t * 61f) * s, Mathf.Sin(t * 47f + 1f) * s * 0.7f);
             }
-            else if (_jumpTrackBoard.anchoredPosition != Vector2.zero) _jumpTrackBoard.anchoredPosition = Vector2.zero;
+            else if (_jumpTrackBoard.anchoredPosition != _jumpBoardBase) _jumpTrackBoard.anchoredPosition = _jumpBoardBase;
 
             if (_jumpTrackSea == null) return;
             var r = _jumpSeaBg.rectTransform.rect;
             if (r.height < 1f) return;
             int n = 0;
+            float bs = _jumpTrackBoard.localScale.x;
             for (int i = 0; i < _jumpSteps && n < SeaFloats; i++)
             {
+                float gone = Mathf.Clamp01(_jumpPadSink[i]);
+                if (gone >= 0.999f) continue;
                 float sc = _jumpPads[i].rect.width / 276f;
-                _seaFloats[n++] = SeaFloat(_jumpPads[i].anchoredPosition + new Vector2(0f, -34f * sc), 118f * sc, r, 1f);
+                _seaFloats[n++] = SeaFloat(FloatNow(i + 1, t, out _) + new Vector2(0f, -34f * sc), 118f * sc * bs * (1f - 0.5f * gone), r, 1f - gone);
             }
-            if (n < SeaFloats) _seaFloats[n++] = SeaFloat(JumpPierArtPos + new Vector2(60f, -150f), 320f, r, 0.8f);
-            if (n < SeaFloats) _seaFloats[n++] = SeaFloat(_jumpStageNode.anchoredPosition + new Vector2(0f, -120f), 250f, r, 0.9f);
+            // The water round the pier's two legs, where they go into the sea.
+            if (n < SeaFloats) _seaFloats[n++] = SeaFloat(JumpPierArtPos + new Vector2(217f, -135f), 80f * bs, r, 0.9f);
+            if (n < SeaFloats) _seaFloats[n++] = SeaFloat(_jumpStageNode.anchoredPosition + new Vector2(0f, -120f), 250f * bs, r, 0.9f);
             for (; n < SeaFloats; n++) _seaFloats[n] = Vector4.zero;
 
             _jumpTrackSea.SetFloat("_T", t);

@@ -36,6 +36,8 @@ namespace BoomSmash
         Image _jumpTrackOpenChest, _jumpPadGlow;
         RectTransform _jumpTrackBoard;
         RectTransform[] _jumpPads;
+        Image[] _jumpPadImgs, _jumpPadGhosts, _jumpPadFoams;
+        float[] _jumpPadSink;     // 0 afloat, 1 gone under; below 0 waits to start
         RectTransform _jumpStartPier, _jumpStageNode;
         RectTransform _jumpMyToken;
         Image _jumpMyAvatar;
@@ -56,8 +58,13 @@ namespace BoomSmash
 
         // The pier is the shore's, at the left edge and near the eye: it runs off the screen and does not float. The
         // players stand on its visible boards (JumpPierPos); the picture itself sits a little further out (JumpPierArtPos).
-        static readonly Vector2 JumpPierPos = new Vector2(-300f, -760f);
-        static readonly Vector2 JumpPierArtPos = new Vector2(-400f, -830f);
+        // Both as set for a 1080 wide screen; FitJumpBoard moves them with the screen's left edge, so that on every phone
+        // and tablet the pier comes in from the left edge the same way.
+        static readonly Vector2 JumpPierBase = new Vector2(-300f, -760f);
+        static readonly Vector2 JumpPierArtBase = new Vector2(-400f, -830f);
+        Vector2 _jumpPierShift;
+        Vector2 JumpPierPos => JumpPierBase + _jumpPierShift;
+        Vector2 JumpPierArtPos => JumpPierArtBase + _jumpPierShift;
         const float JumpPierWidth = 620f;
         static readonly Vector2 JumpStagePos = new Vector2(0f, 315f);
         const string HowToSeenKey = "bs_jump_howto";
@@ -290,13 +297,33 @@ namespace BoomSmash
             Center(_jumpPadGlow.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(330f, 220f));
 
             // Up to 15 floats; a stage shows as many as it has levels (LayoutJumpPads). Far ones first, so near ones overlap them.
+            // A float left behind goes down under the sea (SinkJumpPads): the part above the water is cut at the waterline
+            // as it goes down, and a faint, sea-blue copy behind it shows it a while under the water.
             _jumpPads = new RectTransform[BSJumpRace.MaxSteps];
+            _jumpPadImgs = new Image[BSJumpRace.MaxSteps];
+            _jumpPadGhosts = new Image[BSJumpRace.MaxSteps];
+            _jumpPadSink = new float[BSJumpRace.MaxSteps];
+            _jumpPadFoams = new Image[BSJumpRace.MaxSteps];
             for (int i = BSJumpRace.MaxSteps - 1; i >= 0; i--)
             {
+                var ghost = MakeArt(_jumpTrackBoard, "PadUnder" + (i + 1), "Festival/jump_float_pad", new Color(0.32f, 0.72f, 0.92f, 0f));
+                ghost.raycastTarget = false;
+                ghost.gameObject.SetActive(false);
+                _jumpPadGhosts[i] = ghost;
                 var pad = MakeArt(_jumpTrackBoard, "Pad" + (i + 1), "Festival/jump_float_pad", Color.white);
                 pad.raycastTarget = false;
+                pad.type = Image.Type.Filled;
+                pad.fillMethod = Image.FillMethod.Vertical;
+                pad.fillOrigin = (int)Image.OriginVertical.Top;
+                pad.fillAmount = 1f;
                 Center(pad.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(276f, 184f));
                 _jumpPads[i] = pad.rectTransform;
+                _jumpPadImgs[i] = pad;
+                var foam = MakeArt(_jumpTrackBoard, "PadFoam" + (i + 1), "Festival/jump_sink_foam", new Color(1f, 1f, 1f, 0f));
+                foam.raycastTarget = false;
+                foam.preserveAspect = false;
+                foam.gameObject.SetActive(false);
+                _jumpPadFoams[i] = foam;
             }
 
             // Bottom start pier
@@ -726,6 +753,9 @@ namespace BoomSmash
             int showStep = fromShown ? BSJumpRace.ShownStep : BSJumpRace.Step;
             int showPl = fromShown ? BSJumpRace.ShownPlayers : BSJumpRace.Players;
             SetJumpStats(showStep, showPl);
+            FitJumpBoard();
+            // The floats already passed are under the sea when the race opens; the others float.
+            for (int i = 0; i < _jumpPadSink.Length; i++) _jumpPadSink[i] = i + 1 < showStep ? 1f : 0f;
 
             _jumpTrackFooter.SetActive(false);
             _jumpTrackTapToClose = false;
