@@ -4,20 +4,22 @@ using UnityEngine;
 
 namespace BoomSmash
 {
-    /// Is this copy of the game out of date? The server says which version each store has (GET /config/version/ios|android,
-    /// from Firestore smash_festival_config/version_ios and /version_android: { latest, min, url, enabled }):
+    /// Is this copy of the game out of date? The server says which version each store has (GET /config/version/ios|android):
+    /// it finds `latest` and the store link in the App Store and on Google Play by itself; `min` (and overrides) come from
+    /// Firestore smash_festival_config/version_ios and /version_android. On Android, Google Play's versionCode is compared
+    /// (`latestCode`), so a renamed release still counts.
     ///   below `min`    the Update card comes with no close: the game cannot be played until it is updated;
     ///   below `latest` the Update card comes once a day and may be closed.
     /// The last answer is kept on the phone, so a required update still holds with no connection; once the phone has the new
     /// version the same answer no longer applies to it.
     public static class BSAppUpdate
     {
-        /// Blocks Boom's App Store number (the digits in its apps.apple.com/app/id… link). Empty: the server's `url`, or the
-        /// App Store's search for the game, is used instead. App Store Connect > the app > App Information > Apple ID.
+        /// Blocks Boom's App Store number, only for when the server gives no link (it finds the app's own by itself).
+        /// Empty: the App Store's search for the game. App Store Connect > the app > App Information > Apple ID.
         public const string AppStoreId = "";
         const string StoreName = "Blocks Boom";
 
-        [Serializable] public class Answer { public bool enabled; public string latest = "", min = "", url = ""; }
+        [Serializable] public class Answer { public bool enabled; public string latest = "", min = "", url = ""; public int latestCode; }
 
         public enum Need { None, Optional, Forced }
 
@@ -50,7 +52,7 @@ namespace BoomSmash
             _answer = a;
             PlayerPrefs.SetString(AnswerKey, JsonUtility.ToJson(a));
             PlayerPrefs.Save();
-            BSPerf.Log($"UPDATE told: on {a.enabled}, latest {a.latest}, min {a.min}; this copy {Application.version} -> {Current}");
+            BSPerf.Log($"UPDATE told: on {a.enabled}, latest {a.latest} ({a.latestCode}), min {a.min}; this copy {Application.version} ({MyCode}) -> {Current}");
         }
 
         /// What this copy needs now, whether or not the card is due.
@@ -68,6 +70,7 @@ namespace BoomSmash
                 if (!a.enabled) return Need.None;
                 string mine = Application.version;
                 if (a.min.Length > 0 && Compare(mine, a.min) < 0) return Need.Forced;
+                if (a.latestCode > 0 && MyCode > 0) return MyCode < a.latestCode ? Need.Optional : Need.None;
                 if (a.latest.Length > 0 && Compare(mine, a.latest) < 0) return Need.Optional;
                 return Need.None;
             }
@@ -122,6 +125,30 @@ namespace BoomSmash
             string url = StoreUrl;
             BSPerf.Log("UPDATE store opened: " + url);
             Application.OpenURL(url);
+        }
+
+        static int _myCode = -1;
+
+        /// This copy's versionCode on Android (Player Settings > Bundle Version Code); 0 elsewhere or when it cannot be read.
+        static int MyCode
+        {
+            get
+            {
+                if (_myCode >= 0) return _myCode;
+                _myCode = 0;
+#if UNITY_ANDROID && !UNITY_EDITOR
+                try
+                {
+                    using var player = new AndroidJavaClass("com.unity3d.player.UnityPlayer");
+                    using var activity = player.GetStatic<AndroidJavaObject>("currentActivity");
+                    using var pm = activity.Call<AndroidJavaObject>("getPackageManager");
+                    using var info = pm.Call<AndroidJavaObject>("getPackageInfo", Application.identifier, 0);
+                    _myCode = info.Get<int>("versionCode");
+                }
+                catch (Exception e) { BSPerf.Log("UPDATE versionCode not read: " + e.Message); }
+#endif
+                return _myCode;
+            }
         }
 
         /// "1.0.9" before "1.0.10"; missing parts count as 0, anything but digits in a part is left out.
