@@ -111,6 +111,13 @@ namespace BoomSmash.EditorTools
         static void BuildAndroid(bool store, string exportTo = null)
         {
             EditorUserBuildSettings.exportAsGoogleAndroidProject = exportTo != null;
+            // Each Google Play bundle goes up one: version code 54 -> 55, and its name with it (1.0.55). Kept only if it builds.
+            int lastCode = PlayerSettings.Android.bundleVersionCode;
+            if (store) PlayerSettings.Android.bundleVersionCode = lastCode + 1;
+            // The native symbols for Play Console's crash and ANR reports: in the bundle and as a zip beside it
+            // (SmashFestival-<version>-v<code>.symbols.zip), to upload under App bundle explorer > Downloads if Play asks.
+            UnityEditor.Android.UserBuildSettings.DebugSymbols.level = store ? Unity.Android.Types.DebugSymbolLevel.SymbolTable : Unity.Android.Types.DebugSymbolLevel.None;
+            UnityEditor.Android.UserBuildSettings.DebugSymbols.format = Unity.Android.Types.DebugSymbolFormat.Zip | Unity.Android.Types.DebugSymbolFormat.IncludeInBundle;
             string file = store ? $"Builds/Android/SmashFestival-{PlayerSettings.Android.bundleVersionCode}.aab" : "Builds/Android/SmashFestival.apk";
             if (exportTo != null) file = exportTo;
             // Code nobody calls stays out.
@@ -142,6 +149,7 @@ namespace BoomSmash.EditorTools
                 extraScriptingDefines = store ? new[] { "SF_STORE" } : null
             }).summary;
             PlayerSettings.bundleVersion = version;
+            if (store && s.result != BuildResult.Succeeded) PlayerSettings.Android.bundleVersionCode = lastCode;
             EditorUserBuildSettings.exportAsGoogleAndroidProject = false;
             AssetDatabase.SaveAssets();
             Debug.Log($"[BoomSmash] Android: {s.result} • {s.totalErrors} error(s) • {s.totalTime.TotalSeconds:0}s • {s.totalSize >> 20} MB");
