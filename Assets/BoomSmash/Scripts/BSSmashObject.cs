@@ -27,14 +27,17 @@ namespace BoomSmash
         /// Sturdiness. Powers keep their full strength.
         public const float NotchStep = 0.10f;
 
-        /// The steps a kind of piece has (Dec 22 2026): ice +3 (a long or big piece of ice +4), tin cans +2, every other piece
-        /// longer than one cell +1, the rest 0.
+        /// The steps a kind of piece has (Dec 22 2026): ice +3 (a long or big piece of ice +4), the cone +3, tin cans +2, TNT and
+        /// the wormhole 0, every other piece (wood, log, yellow box, stone, column, jar) +1, one cell or longer.
         public static int NotchesOf(int type, Vector3Int size)
         {
             int cells = Mathf.Max(1, size.x) * Mathf.Max(1, size.y) * Mathf.Max(1, size.z);
-            if (CategoryOf(type) == BSObjectCategory.Ice) return cells > 1 ? 4 : 3;
+            var kind = CategoryOf(type);
+            if (kind == BSObjectCategory.Ice) return cells > 1 ? 4 : 3;
+            if (type == 2) return 3;
             if (type == 1) return 2;
-            return cells > 1 ? 1 : 0;
+            if (kind == BSObjectCategory.Tnt || kind == BSObjectCategory.Wormhole) return 0;
+            return 1;
         }
 
         /// How much heavier this piece is against the ball, and how much weaker the ball's push on it is.
