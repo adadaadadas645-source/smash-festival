@@ -100,7 +100,7 @@ namespace BoomSmash
             _jumpCongrats.SetActive(false);
         }
 
-        /// Stages 1 and 2 (the last stage keeps its champion page).
+        /// Every stage; after the last one no next stage's card follows.
         IEnumerator JumpCongratsShow(int round, int coins, int winners)
         {
             int others = Mathf.Max(0, winners - 1);

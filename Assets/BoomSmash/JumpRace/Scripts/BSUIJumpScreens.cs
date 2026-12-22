@@ -648,44 +648,16 @@ namespace BoomSmash
             if (BSJumpRace.EndedWaits) OpenJumpEnded();
         }
 
-        /// Stage Complete after stages 1 and 2 (then Stage Unlocked), You Won after the last one.
+        /// The stage's prize: the Congratulations flow, then (after stages 1 and 2) the next stage's card.
         void ShowJumpPrizeCards()
         {
             if (!BSJumpRace.PrizeWaits) return;
             _jumpPrizing = true;
             _jumpPrizeTaken = false;
             int round = BSJumpRace.PrizeRound, coins = BSJumpRace.PrizeCoins, winners = BSJumpRace.PrizeWinners;
-            int grand = BSJumpRace.PrizeOf(round - 1);
             _jumpClaimCoins = coins;
-            BSAudioManager.Instance?.PlayUi("unlock");
-            if (round >= BSJumpRace.StageCount)
-            {
-                _jumpWonGrand.text = $"Grand Prize: {grand}";
-                _jumpWonWinners.text = $"Winners: {winners}";
-                _jumpWonReward.text = coins.ToString();
-                var rng = new System.Random(BSJumpRace.Seed + 5);
-                for (int i = 0; i < _jumpWonAvatars.Length; i++)
-                {
-                    _jumpWonAvatars[i].sprite = Fest("avatar_" + (i == 2 ? MyAvatar : PickRandomAvatar(rng)));
-                    _jumpWonAvatars[i].transform.parent.gameObject.SetActive(i == 2 || Mathf.Abs(i - 2) <= (winners - 1 + 1) / 2);
-                }
-                FadeIn(_jumpWon, PageFade);
-                _jumpWon.transform.SetAsLastSibling();
-                if (_canvasRt != null) BSConfettiRain.Make(_canvasRt);
-                return;
-            }
-            // Stages 1 and 2: the Congratulations flow of the user's video (BSUIJumpCongrats.cs).
+            // Every stage, the last one too, ends with the Congratulations flow of the user's video (BSUIJumpCongrats.cs).
             StartCoroutine(JumpCongratsShow(round, coins, winners));
-            return;
-#pragma warning disable CS0162
-            _jumpDoneTitle.text = "Stage Complete!";
-            _jumpDoneChest.sprite = Fest($"jump_chest_{round}_open");
-            _jumpDoneGrand.text = $"Grand Prize: {grand}";
-            _jumpDoneWinners.text = $"Winners: {winners}";
-            _jumpDoneReward.text = coins.ToString();
-            OpenCard(_jumpDone);
-            _jumpDone.transform.SetAsLastSibling();
-#pragma warning restore CS0162
         }
 
         IEnumerator ClaimJumpPrize(GameObject from)
