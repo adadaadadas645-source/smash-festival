@@ -1092,8 +1092,8 @@ namespace BoomSmash
                 FadeOut(_jumpTrack, PageFade);
                 return;
             }
-            // In a race: Leave Race? (design 16). Keep Playing keeps the race, Leave Race ends it.
-            if (BSJumpRace.State == BSJumpRace.RunState.Active && BSJumpRace.Step < BSJumpRace.TotalSteps) { OpenJumpLeave(); return; }
+            // In a race or not, the close goes straight back to the home page, and the race stays as it is (the user wants no
+            // Leave Race? card here; the card is still built, unused, should it be wanted again).
             FadeOut(_jumpTrack, PageFade);
         }
 
