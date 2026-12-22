@@ -14,7 +14,7 @@ namespace BoomSmash
         const double Hours = 48;
         /// The same steps as the server's (rules.ts).
         public static readonly int[] Multipliers = { 1, 10, 50, 100 };
-        const string IdKey = "bs_duck_race", HeldKey = "bs_duck_held", DucksKey = "bs_duck_mine", StepKey = "bs_duck_step", UnseenKey = "bs_duck_unseen", LostKey = "bs_duck_lost";
+        const string IdKey = "bs_duck_race", DucksKey = "bs_duck_mine", StepKey = "bs_duck_step", UnseenKey = "bs_duck_unseen", LostKey = "bs_duck_lost";
         static readonly DateTime First = new DateTime(2026, 1, 1, 0, 0, 0, DateTimeKind.Utc);
 
         static int Now => (int)Math.Floor((DateTime.UtcNow - First).TotalHours / Hours);
@@ -27,14 +27,14 @@ namespace BoomSmash
 
         public static int DucksOf(int difficulty) => 1 + Mathf.Clamp(difficulty, 0, 2);
 
-        /// Coins and nothing else. The same table as the server's (rules.ts), by the coins held when this race was joined
-        /// (BSPrizeScale; not joined yet: those of now): the list shows it.
+        /// Coins and nothing else, the same for everyone. The same table as the server's (rules.ts): the list shows it. The
+        /// coins a player holds only change where the server lets a winning leader finish (rules.ts, TOP_BELOW).
         public static BSBackend.Prize PrizeOf(int place) =>
             place < 1 || place > 10 ? null
-            : new BSBackend.Prize { coins = BSPrizeScale.Scale(place == 1 ? 2000 : place == 2 ? 1000 : place == 3 ? 500 : 100, Held) };
-
-        /// The coins held when this race was joined (its first level won), or those of now.
-        static int Held => Joined ? PlayerPrefs.GetInt(HeldKey, BSPrizeScale.CoinsNow) : BSPrizeScale.CoinsNow;
+            : place == 1 ? new BSBackend.Prize { coins = 2000 }
+            : place == 2 ? new BSBackend.Prize { coins = 1000 }
+            : place == 3 ? new BSBackend.Prize { coins = 500 }
+            : new BSBackend.Prize { coins = 100 };
 
         /// Something was won in the race of now: what is kept of an earlier one does not count any more.
         static bool Joined => PlayerPrefs.GetInt(IdKey, -1) == Now;
@@ -70,7 +70,6 @@ namespace BoomSmash
             int ducks = DucksOf(difficulty) * Multiplier;
             PlayerPrefs.SetInt(LostKey, 0);
             PlayerPrefs.SetInt(StepKey, Mathf.Min(Step + 1, Multipliers.Length - 1));
-            if (!Joined) PlayerPrefs.SetInt(HeldKey, BSPrizeScale.CoinsNow);
             PlayerPrefs.SetInt(DucksKey, Mine + ducks);
             PlayerPrefs.SetInt(IdKey, Now);
             PlayerPrefs.SetInt(UnseenKey, PlayerPrefs.GetInt(UnseenKey, 0) + ducks);
