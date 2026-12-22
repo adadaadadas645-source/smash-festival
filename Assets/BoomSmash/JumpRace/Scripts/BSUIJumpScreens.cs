@@ -313,7 +313,8 @@ namespace BoomSmash
             Center(b[2], top, new Vector2(0.27f * W, Y(0.11f)), new Vector2(150f, 131f));
             Center(b[3], top, new Vector2(0.2f * W, Y(0.30f)), Vector2.one * s);
             Center(b[4], top, new Vector2(0.2f * W, Y(0.415f)), new Vector2(0.52f * W, 80f));
-            Center(b[5], top, new Vector2(0.27f * W, Y(0.47f)), new Vector2(150f, 131f));
+            // In the gap between the cans and the island, pointing down to the island (the user asked it moved there).
+            Center(b[5], top, new Vector2(0.03f * W, Y(0.455f)), new Vector2(150f, 131f));
             b[2].localScale = Vector3.one;
             b[5].localScale = new Vector3(-1f, 1f, 1f); // back down to the left, to the island
             Center(b[6], top, new Vector2(-0.2f * W, Y(0.55f)), new Vector2(s * 1.25f, s * 1.25f * 243f / 360f));
