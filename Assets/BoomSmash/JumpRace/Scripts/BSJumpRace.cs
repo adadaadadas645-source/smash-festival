@@ -118,8 +118,9 @@ namespace BoomSmash
         public static bool PendingFall { get { Roll(); return PlayerPrefs.GetInt(FallKey, 0) == 1; } }
         public static int AttemptsUsed { get { Roll(); return PlayerPrefs.GetInt(TryKey, 0); } }
         public static int Seed => PlayerPrefs.GetInt(SeedKey, 1337);
-        public static int GrandPrize => StagePrizes[Stage];
-        public static int PrizeOf(int stage) => StagePrizes[Mathf.Clamp(stage, 0, StagePrizes.Length - 1)];
+        /// A stage's grand prize by the coins the player holds now (BSPrizeScale, to 50 coins): the share won comes out of it.
+        public static int GrandPrize => PrizeOf(Stage);
+        public static int PrizeOf(int stage) => BSPrizeScale.Scale(StagePrizes[Mathf.Clamp(stage, 0, StagePrizes.Length - 1)], BSPrizeScale.CoinsNow, 50);
 
         /// True when the player won a level and the jump animation on the track has not been shown yet.
         public static bool JumpWaits => State == RunState.Active && Step > ShownStep && !PendingFall;
