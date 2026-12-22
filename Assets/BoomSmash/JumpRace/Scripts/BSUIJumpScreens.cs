@@ -472,7 +472,7 @@ namespace BoomSmash
             _jumpOverFill.offsetMax = new Vector2(60f, -6f);
 
             // "Try again in" on a purple plate while the race cools down; Try Again in green in its place once it may.
-            var timer = MakeBar(card, "TryAgainIn", "btn_purple_large");
+            var timer = MakeBar(card, "TryAgainIn", "jump_btn_purple");   // the purple button with no dark band low down
             timer.raycastTarget = false;
             _jumpOverTimer = timer.rectTransform;
             var btnAt = JTop(-1132f, 150f);

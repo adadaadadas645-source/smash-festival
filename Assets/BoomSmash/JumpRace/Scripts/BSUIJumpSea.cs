@@ -120,6 +120,7 @@ namespace BoomSmash
             _jumpBoardBase = new Vector2(0f, Mathf.Min(0f, r.height * 0.5f - 480f - 501f * sc));
             float left = -r.width * 0.5f / sc, bottom = (-r.height * 0.5f - _jumpBoardBase.y) / sc;
             _jumpHalfW = r.width * 0.5f / sc;
+            _jumpBottomY = bottom;
             float artX = left + JumpPierWidth * 0.5f - 170f;
             float artY = Mathf.Max(JumpPierArtBase.y, bottom + 176f);
             _jumpPierShift = new Vector2(artX, artY) - JumpPierArtBase;

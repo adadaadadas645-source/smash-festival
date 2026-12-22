@@ -715,7 +715,7 @@ namespace BoomSmash
         // then rows right and left across the sea (the wider the screen, the wider they run) up to the prize island. The floats are spread evenly along it, each smaller with the distance, never so big
         // that two touch, and on a tablet's wider sea they are spread further apart and drawn bigger.
         Vector3[] _jumpPath = { new Vector3(0f, -600f, 330f), new Vector3(0f, 60f, 215f) };
-        float _jumpHalfW = 540f;
+        float _jumpHalfW = 540f, _jumpBottomY = -960f;
 
         Vector3 JumpPathAt(float u)
         {
@@ -956,11 +956,48 @@ namespace BoomSmash
         }
 
         /// Open water at the side of the race, between where a player stands and where they jump to.
-        static Vector2 SideWater(Vector2 from, Vector2 to, int i)
+        readonly List<Vector2> _jumpSplashTaken = new List<Vector2>();
+
+        /// Open water for one who falls: on the screen, clear of every float (sunk ones too), the prize island and the pier,
+        /// and of the others falling at the same moment; on the wished side when it can be, as near as it can be.
+        Vector2 OpenWater(Vector2 near, float side)
         {
-            float sign = (from.x > 1f ? 1f : from.x < -1f ? -1f : (i % 2 == 0 ? 1f : -1f)) * (i % 3 == 2 ? -1f : 1f);
-            float y = Mathf.Lerp(from.y, to.y, 0.5f) + UnityEngine.Random.Range(-30f, 25f);
-            return new Vector2(sign * UnityEngine.Random.Range(318f, 382f), y);
+            float hw = _jumpHalfW - 90f, low = _jumpBottomY + 150f, high = JumpStagePos.y - 186f - 40f;
+            bool Clear(Vector2 p)
+            {
+                if (p.x < -hw || p.x > hw || p.y < low || p.y > high) return false;
+                for (int i = 0; i < JumpPadCount; i++)
+                {
+                    var size = _jumpPads[i].sizeDelta;
+                    if (Mathf.Abs(p.x - _padPos[i].x) < size.x * 0.5f + 45f && Mathf.Abs(p.y - _padPos[i].y) < size.y * 0.5f + 45f) return false;
+                }
+                var pier = JumpPierArtPos;
+                if (Mathf.Abs(p.x - pier.x) < JumpPierWidth * 0.5f + 60f && Mathf.Abs(p.y - pier.y) < JumpPierWidth / 1.77f * 0.5f + 70f) return false;
+                if (Mathf.Abs(p.x - JumpStagePos.x) < 340f && p.y > JumpStagePos.y - 260f) return false;
+                foreach (var t in _jumpSplashTaken) if ((t - p).sqrMagnitude < 120f * 120f) return false;
+                return true;
+            }
+            Vector2 best = near;
+            float bestScore = float.MaxValue;
+            for (float r = 140f; r <= 900f; r += 40f)
+                for (int a = 0; a < 24; a++)
+                {
+                    float ang = a / 24f * Mathf.PI * 2f;
+                    var p = near + new Vector2(Mathf.Cos(ang) * r, Mathf.Sin(ang) * r * 0.6f);
+                    if (!Clear(p)) continue;
+                    float score = r + (Mathf.Sign(p.x - near.x) == side ? 0f : 160f) + (p.y > near.y + 40f ? 60f : 0f);
+                    if (score < bestScore) { bestScore = score; best = p; }
+                }
+            if (bestScore == float.MaxValue) best = new Vector2(Mathf.Clamp(near.x + side * 260f, -hw, hw), Mathf.Clamp(near.y, low, high));
+            _jumpSplashTaken.Add(best);
+            return best;
+        }
+
+        Vector2 SideWater(Vector2 from, Vector2 to, int i)
+        {
+            float side = from.x > 1f ? 1f : from.x < -1f ? -1f : (i % 2 == 0 ? 1f : -1f);
+            if (i % 3 == 2) side = -side;
+            return OpenWater(Vector2.Lerp(from, to, 0.5f), side);
         }
 
         /// Where the player lands when they miss: open water beside the way to the next float.
@@ -969,7 +1006,7 @@ namespace BoomSmash
             var from = StepAnchor(fromStep);
             var to = StepAnchor(fromStep + 1);
             float side = from.x > 1f ? 1f : from.x < -1f ? -1f : (to.x >= 0f ? -1f : 1f);
-            return new Vector2(Mathf.Clamp(from.x + side * 230f, -390f, 390f), Mathf.Lerp(from.y, to.y, 0.55f));
+            return OpenWater(Vector2.Lerp(from, to, 0.5f), side);
         }
 
         IEnumerator CountPlayers(int from, int to, float dur, int step)
@@ -986,6 +1023,7 @@ namespace BoomSmash
         {
             int fromStep = BSJumpRace.ShownStep;
             int toStep = BSJumpRace.Step;
+            _jumpSplashTaken.Clear();
             int fromPl = BSJumpRace.ShownPlayers;
             int toPl = BSJumpRace.Players;
             bool finish = toStep >= _jumpSteps;
@@ -1066,6 +1104,7 @@ namespace BoomSmash
         {
             int fromStep = Mathf.Min(BSJumpRace.Step, _jumpSteps - 1);
             int nextStep = fromStep + 1;
+            _jumpSplashTaken.Clear();
             var nextCenter = StepAnchor(nextStep);
             var start = StepAnchor(fromStep);
             int fromPl = BSJumpRace.Players;
