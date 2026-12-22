@@ -127,3 +127,15 @@ A single fluffy cartoon cumulus cloud for a premium casual mobile game, in exact
 `balloon_cloud_4` için son cümle: `Cloud 4: long and thin, a wisp of four small bumps.`
 
 Kod hazır: bu dosyalar eklenince bulutlar balon sayfasının gökyüzüne kendiliğinden diziliyor, her biri yavaşça sağa ya da sola süzülüyor, hafifçe inip kalkıyor ve ekrandan çıkınca öbür yandan geri giriyor. Eksik olan bulut atlanıyor; hiçbiri yoksa gökyüzü düz kalıyor.
+
+## Kazanınca rozete giren ikon (22 Aralık)
+
+Her level kazanılıp ana sayfaya dönülünce, Duck Race'in ördekleri gibi, balonun rozetinin yanında bu ikon "+1" ile çıkıyor, rozete uçuyor ve rozet sert bir şekilde büyüyüp yerine iniyor (hafif titreşimle). Eskiden burada yıldız vardı; ikon eklenene kadar yıldız görünmeye devam ediyor. Dosya `Assets/BoomSmash/Resources/UI/Festival/` klasörüne gider.
+
+### 309. Balonun alevi: `balloon_icon_flame.png` (512 x 512, şeffaf arka plan PNG)
+
+Ekle: `badge_balloon.png` (stil ve renkler için referans)
+
+```text
+A single game icon for a premium casual mobile game, in exactly the glossy, soft 3D cartoon style and colours of the reference hot-air balloon badge: a hot-air balloon burner flame, a big rounded teardrop flame in bright yellow at its heart, warm orange around it and a thin red-orange outer edge, with a soft white highlight on its upper left side, rising out of a small round golden burner ring with two tiny blue rivets. Cheerful and bold, readable at a small size, clean smooth shapes with a thin dark warm outline like the reference. Isolated on a fully transparent background, centered, filling about 80% of the picture with transparent space on every side, nothing cut off. No text, no numbers, no sparkles, no smoke, no balloon, no background, no shadow on the background.
+```

@@ -65,6 +65,32 @@ namespace BoomSmash
             OpenJump();
         }
 
+        const string JumpBadgeKey = "bs_jump_badge_step";
+        bool _jumpBadgeRun;
+        float _jumpBadgeWait;
+
+        /// A level won in the race whose float has not gone into the home badge yet.
+        bool JumpBadgeDue()
+        {
+            if (!BSJumpRace.JumpWaits) return false;
+            int seen = PlayerPrefs.GetInt(JumpBadgeKey, 0), step = BSJumpRace.Step;
+            if (seen > step) { PlayerPrefs.SetInt(JumpBadgeKey, 0); seen = 0; }   // a new race
+            return seen < step;
+        }
+
+        /// The race's float pops out beside its badge with "+1", goes in, and the badge punches out hard (BSUIBadgeWon.cs);
+        /// then the race's page opens by itself as before to show the jump.
+        System.Collections.IEnumerator JumpBadgeWon()
+        {
+            _jumpBadgeRun = true;
+            PlayerPrefs.SetInt(JumpBadgeKey, BSJumpRace.Step);
+            PlayerPrefs.Save();
+            var badge = _menuRoot != null ? _menuRoot.transform.Find("EventJump") as RectTransform : null;
+            yield return BadgeWon(badge, "jump_icon_hop", "jump_float_pad", "+1");
+            yield return new WaitForSecondsRealtime(0.25f);
+            _jumpBadgeRun = false;
+        }
+
         void OnApplicationPause(bool away)
         {
             if (away) { _jumpAwaySince = DateTime.UtcNow; return; }

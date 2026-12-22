@@ -488,6 +488,15 @@ namespace BoomSmash
             // Auto-open track on returning to Home if a win-jump or fall-into-sea animation is waiting
             if (JumpComingSoon) return;
             if (!BSJumpRace.Open) return;
+            // A level won in the race: first its float goes into the badge on the home page (as the Duck Race's ducks).
+            if (_jumpBadgeRun) return;
+            if (JumpBadgeDue())
+            {
+                bool calm = !_jumpBusy && !_cupRising && !_balComing && BSBackend.RaceEnded == null && HomeIsFree();
+                _jumpBadgeWait = calm ? _jumpBadgeWait + Mathf.Min(Time.unscaledDeltaTime, 0.05f) : 0f;
+                if (_jumpBadgeWait >= 0.3f) { _jumpBadgeWait = 0f; StartCoroutine(JumpBadgeWon()); }
+                return;
+            }
             bool wants = (BSJumpRace.JumpWaits || BSJumpRace.PendingFall)
                          && !_jumpBusy && !_cupRising && !_balComing
                          && BSBackend.RaceEnded == null && HomeIsFree();

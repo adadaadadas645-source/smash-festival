@@ -417,3 +417,15 @@ A single bright red hibiscus flower with two or three glossy deep-green tropical
 **Prompt:**
 
 A bright, glossy cartoon scene for a casual mobile game card, almost square (1536 x 1440). Sunset over a calm turquoise festival sea: a warm golden sun low on the horizon in the upper right, soft pink and orange clouds, a small island with a white-and-red lighthouse on the right, a colourful Ferris wheel and festival tents on a sandy shore on the left, strings of little colourful pennant flags. On the water, a winding line of round blue-and-cream striped floats with a red star on top leads from the middle distance toward the right foreground, getting bigger as they come closer. In the left foreground, a happy white cartoon seagull in a navy captain's hat with a gold anchor badge and a red neckerchief stands on a wooden pier, eyes closed with a big smile, waving one wing up high; behind it thick polished gold posts joined by a twisted golden rope. Bright red hibiscus flowers with green leaves in both bottom corners. Leave the bottom centre of the picture clear (wooden planks only), as a gold alarm-clock badge is placed there by the game. Crisp clean outlines, rich saturated colours, smooth glossy highlights, premium casual-game look. No text, no letters, no logos, no frame or border.
+
+## Kazanınca rozete giren ikon (22 Aralık)
+
+Yarıştayken her level kazanılıp ana sayfaya dönülünce, Duck Race'in ördekleri gibi, Jump Race rozetinin yanında bu ikon "+1" ile çıkıyor, rozete uçuyor ve rozet sert bir şekilde büyüyüp yerine iniyor (hafif titreşimle); ardından yarış sayfası eskisi gibi açılıp zıplamayı gösteriyor. İkon eklenene kadar yerinde küçük bir trambolin (jump_float_pad) görünüyor. Dosya `Assets/BoomSmash/JumpRace/Resources/UI/Festival/` klasörüne gider.
+
+### 310. Zıplama ikonu: `jump_icon_hop.png` (512 x 512, şeffaf arka plan PNG)
+
+Ekle: `badge_jump.png` ve `jump_float_pad.png` (stil ve renkler için referans)
+
+```text
+A single game icon for a premium casual mobile game, in exactly the glossy, soft 3D cartoon style and colours of the reference Jump Race badge and float: a round blue-and-white striped inflatable float with a teal top and a red star in its middle, seen from slightly above, with three short curved white motion lines above it and a small bright yellow up-arrow springing out of its middle, as if something just bounced off it. Cheerful and bold, readable at a small size, clean smooth shapes with a thin dark navy outline like the reference. Isolated on a fully transparent background, centered, filling about 80% of the picture with transparent space on every side, nothing cut off. No text, no numbers, no water, no splash, no characters, no background, no shadow on the background.
+```

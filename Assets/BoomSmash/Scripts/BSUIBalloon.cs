@@ -890,7 +890,7 @@ namespace BoomSmash
             StartCoroutine(BalloonWon());
         }
 
-        /// Once the coins are in and the Duck Race has shown its climb, a star drops into the balloon's badge and its ring fills. Now and
+        /// Once the coins are in and the Duck Race has shown its climb, the balloon's flame goes into its badge and its ring fills. Now and
         /// then (DucksThenRise) its page opens to show the climb; a full ring opens it every time.
         IEnumerator BalloonWon()
         {
@@ -898,27 +898,15 @@ namespace BoomSmash
             while (_cupRising) yield return null;
             if (!HomeIsFree()) { _balBadgeWaits = _balComing = false; yield break; }
             var badge = (RectTransform)_menuRoot.transform.Find("EventBalloon");
-            var star = MakeArt(badge, "Won", "Festival/icon_score_star", Color.white);
-            star.raycastTarget = false;
-            Center(star.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(230f, -30f), new Vector2(120f, 120f));
-            for (float t = 0f; t < 0.8f; t += Mathf.Min(Time.unscaledDeltaTime, 0.05f))
-            {
-                float pop = Mathf.Clamp01(t / 0.25f), go = Mathf.Clamp01((t - 0.4f) / 0.4f);
-                go *= go;
-                star.rectTransform.anchoredPosition = Vector2.Lerp(new Vector2(230f, -30f), Vector2.zero, go);
-                star.rectTransform.localScale = Vector3.one * (pop * (1f + 0.3f * Mathf.Sin(pop * Mathf.PI)) * Mathf.Lerp(1f, 0.5f, go));
-                yield return null;
-            }
-            Destroy(star.gameObject);
+            // As the Duck Race's ducks: the balloon's flame pops out with "+1", goes into the badge, the badge punches in hard.
+            yield return BadgeWon(badge, "balloon_icon_flame", "icon_score_star", "+1");
             _balBadgeWaits = false;
-            yield return Jump(badge, 0.14f, 0.25f);
             bool full = BSBalloon.Due >= 0;
             if (_balShows && !full) yield return new WaitForSecondsRealtime(0.9f);
             _balComing = false;
             if (!full && _balShows && HomeIsFree()) OpenBalloon(); // a full ring: StartByItself
         }
 
-        /// Nothing else was opened on the home page meanwhile.
         /// The balloon is showing itself: the star dropping into its badge, the page opening by itself, the climb and a chest
         /// opening, up to its Claim (the How to Play card on top of the page keeps its taps).
         bool BalloonShowing()
@@ -928,6 +916,7 @@ namespace BoomSmash
             return _balRun != null && _balPage.activeSelf && !_balInfo.activeSelf && (_chestClaim == null || !_chestClaim.blocksRaycasts);
         }
 
+        /// Nothing else was opened on the home page meanwhile.
         bool HomeIsFree()
         {
             if (_splash != null || _consent.activeSelf || _notice.activeSelf || !_menuRoot.activeInHierarchy || !_nav.blocksRaycasts || _tab != 1 || _loadingScreen.activeSelf) return false;

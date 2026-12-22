@@ -15,7 +15,7 @@ namespace BoomSmash
         partial void FeatureShowing(ref bool showing)
         {
             if (_jumpIntro == null) return;
-            if (_jumpBusy || _jumpAutoWait > 0.05f || _jumpPushWait > 0.4f) showing = true;
+            if (_jumpBusy || _jumpBadgeRun || _jumpBadgeWait > 0.05f || _jumpAutoWait > 0.05f || _jumpPushWait > 0.4f) showing = true;
             // A race page still coming in.
             foreach (var p in new[] { _jumpIntro, _jumpMatch, _jumpTrack, _jumpOver, _jumpUnlock, _jumpEnded, _jumpCongrats })
                 if (Arriving(p)) { showing = true; return; }
