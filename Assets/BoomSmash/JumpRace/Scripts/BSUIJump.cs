@@ -385,12 +385,13 @@ namespace BoomSmash
             Stretch(_jumpTrackTimerTxt.rectTransform, 62, 0, 14, 0);
             JFit(_jumpTrackTimerTxt, 22);
 
-            // No Play button: a tap anywhere on the race goes on to the next level, and the words at the bottom say so.
+            // No Play button: a tap anywhere on the race goes back to the home page (the user's wish), where the level button
+            // plays the next level; the words at the bottom say so.
             var tapLayer = MakePanel(page.transform, "TapToPlay", null, new Color(0f, 0f, 0f, 0f), false);
             Stretch(tapLayer.rectTransform);
             var tapBtn = tapLayer.gameObject.AddComponent<Button>();
             tapBtn.transition = Selectable.Transition.None;
-            tapBtn.onClick.AddListener(() => { BSAudioManager.Instance?.PlayUi("tap"); OnJumpPlayClicked(); });
+            tapBtn.onClick.AddListener(OnJumpTapToHome);
             _jumpTrackPlayTxt = MakeTxt(tapLayer.transform, "Txt", "Tap to Continue", 54, Color.white);
             Center(_jumpTrackPlayTxt.rectTransform, new Vector2(0.5f, 0f), new Vector2(0f, 90f), new Vector2(760f, 80f));
             JFit(_jumpTrackPlayTxt, 36);
@@ -765,7 +766,7 @@ namespace BoomSmash
             _jumpTrackTapToClose = false;
             _jumpTrackTapToClaim = false;
             _jumpTrackCloseBtn.SetActive(!autoPlay);
-            _jumpTrackPlayBtn.SetActive(!autoPlay && BSJumpRace.State == BSJumpRace.RunState.Active);
+            _jumpTrackPlayBtn.SetActive(!autoPlay);
 
             ClearJumpFx();
             foreach (var t in _jumpTemps) if (t != null) Destroy(t.gameObject);
@@ -1079,6 +1080,14 @@ namespace BoomSmash
             if (img != null) Destroy(img.gameObject);
         }
 
+        void OnJumpTapToHome()
+        {
+            if (_jumpBusy || !_jumpTrack.activeSelf) return;
+            BSAudioManager.Instance?.PlayUi("tap");
+            _jumpTrackPlayBtn.SetActive(false);
+            FadeOut(_jumpTrack, PageFade);
+        }
+
         void OnJumpPlayClicked()
         {
             HideNow(_jumpTrack);
@@ -1095,7 +1104,8 @@ namespace BoomSmash
                 ShowJumpPrizeCards();
                 return;
             }
-            if (!_jumpTrackTapToClose) return;
+            // Any tap once the jump is shown goes home, even if the flag was missed.
+            if (!_jumpTrackTapToClose && _jumpBusy) return;
             _jumpTrackTapToClose = false;
             BSAudioManager.Instance?.PlayUi("tap");
             FadeOut(_jumpTrack, PageFade);
