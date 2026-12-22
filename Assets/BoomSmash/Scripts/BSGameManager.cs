@@ -681,8 +681,10 @@ namespace BoomSmash
         int _lastStock;
         float _lastCut;
 
-        /// The balls of levels 1 to 10 (their files hold 13 to 45; 60% of that was dealt before, 20 at the tenth).
-        static readonly int[] FirstBalls = { 8, 9, 10, 10, 10, 12, 9, 17, 13, 15 };
+        /// The balls of levels 1 to 10: tall towers in layers (Dec 22 2026), dealt so that a new hand clearing about 4.5 pieces a
+        /// ball keeps about a quarter of its balls (the pieces / 4.5 / 0.75, 8 at the least). Their files hold three more, room for
+        /// the three balls a level lost twice gives.
+        public static readonly int[] FirstBalls = { 8, 8, 8, 11, 12, 15, 11, 16, 16, 22 };
         /// Up to this level the level's own balls count as at most EarlyBalls before the player's measure.
         const int EarlyLevels = 15, EarlyBalls = 16;
 
@@ -693,9 +695,8 @@ namespace BoomSmash
             _lastStock = 0; _lastCut = 0f;
             if (Reviewing) return balls;
             int lost = PlayerPrefs.GetInt(TryLevelKey, 0) == CurrentLevel ? PlayerPrefs.GetInt(TriesKey, 0) : 0;
-            // The first ten levels: a set number of balls each, from what a player who wins them easily really used ("Yol",
-            // Firebase, Dec 20-21 2026: 3 to 14 balls a level, 4 to 21 left over of the 60% dealt before), with a few to spare
-            // for a newer hand. Lost twice: three more. What is learnt from the level is still measured against its own balls.
+            // The first ten levels: a set number of balls each, generous on purpose (about a quarter left over); lost twice: three
+            // more. What the player does here does not move the ball factor (BSBackend.Learn): it is learnt from level 11 on.
             if (CurrentLevel <= FirstBalls.Length)
             {
                 int few = Mathf.Min(balls, FirstBalls[CurrentLevel - 1] + (lost >= 2 ? 3 : 0));

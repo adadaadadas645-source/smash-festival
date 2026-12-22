@@ -196,6 +196,8 @@ namespace BoomSmash
             aim = Mathf.Clamp(aim, MinFactor, 1.15f);
             float was = BallFactor, now = was + (aim - was) * (e.won ? 0.6f : 0.5f);
             now = Mathf.Round(Mathf.Clamp(now, MinFactor, 1.15f) * 100f) / 100f;
+            // The first ten levels leave a quarter of their balls over on purpose: what is left there says nothing of later levels.
+            if (e.level <= BSGameManager.FirstBalls.Length) now = was;
             PlayerPrefs.SetFloat(FactorKey, now);
             if (e.shots > 0)
             {
