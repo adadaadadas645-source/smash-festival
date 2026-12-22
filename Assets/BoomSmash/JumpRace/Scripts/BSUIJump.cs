@@ -165,7 +165,7 @@ namespace BoomSmash
             }
         }
 
-        /// Design 10: the logo, "Finding Players...", the platform filling with players, the bar and "Get ready to jump!".
+        /// Design 10: the logo, "Finding Players...", the players lining up row behind row, the bar and "Get ready to jump!".
         void BuildJumpMatch(Transform root)
         {
             var page = new GameObject("JumpMatch", typeof(RectTransform), typeof(Image));
@@ -190,28 +190,45 @@ namespace BoomSmash
             Stretch(finding.rectTransform, pw * 0.17f, 28f, pw * 0.17f, 24f);
             JFit(finding, 30);
 
-            // The players gather as a heap over the dark sea: the player first, at the bottom, the others in rows above,
-            // two, then three, then four, in the order they are found.
+            // The players line up over the dark sea one row behind another, the player alone in front: the nearest row is the
+            // narrowest and biggest, each row further back a little higher, wider and smaller, half hidden behind the one before it.
             var grid = new GameObject("Players", typeof(RectTransform)).GetComponent<RectTransform>();
             grid.SetParent(page.transform, false);
-            Center(grid, new Vector2(0.5f, 0.5f), new Vector2(0f, 20f), new Vector2(800f, 700f));
-            Vector2[] at =
+            Center(grid, new Vector2(0.5f, 0.5f), new Vector2(0f, -10f), new Vector2(800f, 700f));
+            int[] rowCount = { 3, 4, 5, 6, 7 };                    // front to back
+            float[] rowY = { -130f, -38f, 54f, 146f, 238f };
+            float[] rowSize = { 136f, 130f, 124f, 118f, 112f };
+            int others = 0;
+            foreach (int c in rowCount) others += c;
+            _jumpMatchTiles = new RectTransform[others + 1];
+            _jumpMatchAvatars = new Image[others + 1];
+            int[] rowStart = new int[rowCount.Length];
+            for (int r = 1; r < rowCount.Length; r++) rowStart[r] = rowStart[r - 1] + rowCount[r - 1];
+            // The back rows are made first, so that each nearer row is drawn over them. They are placed in the other order:
+            // the front row first, each row from its middle outwards.
+            for (int r = rowCount.Length - 1; r >= 0; r--)
             {
-                new Vector2(-82.5f, -80f), new Vector2(82.5f, -80f),
-                new Vector2(-165f, 70f), new Vector2(0f, 70f), new Vector2(165f, 70f),
-                new Vector2(-247.5f, 220f), new Vector2(-82.5f, 220f), new Vector2(82.5f, 220f), new Vector2(247.5f, 220f),
-                new Vector2(0f, -245f), // the player
-            };
-            _jumpMatchTiles = new RectTransform[at.Length];
-            _jumpMatchAvatars = new Image[at.Length];
-            for (int k = 0; k < at.Length; k++)
-            {
-                bool isMe = k == at.Length - 1;
-                var tile = MakeJumpAvatarTile(grid, "Tile" + k, isMe, out var avImg);
-                Center(tile, new Vector2(0.5f, 0.5f), at[k], Vector2.one * (isMe ? 190f : 140f));
-                _jumpMatchTiles[k] = tile;
-                _jumpMatchAvatars[k] = avImg;
+                int n = rowCount[r];
+                float size = rowSize[r], step = size * 0.92f, mid = (n - 1) * 0.5f;
+                for (int j = 0; j < n; j++)
+                {
+                    int rank = 0;
+                    for (int q = 0; q < n; q++)
+                    {
+                        float dq = Mathf.Abs(q - mid), dj = Mathf.Abs(j - mid);
+                        if (dq < dj || (dq == dj && q < j)) rank++;
+                    }
+                    int k = rowStart[r] + rank;
+                    var tile = MakeJumpAvatarTile(grid, "Tile" + k, false, out var avImg);
+                    Center(tile, new Vector2(0.5f, 0.5f), new Vector2((j - mid) * step, rowY[r]), Vector2.one * size);
+                    _jumpMatchTiles[k] = tile;
+                    _jumpMatchAvatars[k] = avImg;
+                }
             }
+            var mine = MakeJumpAvatarTile(grid, "TileMe", true, out var myImg);
+            Center(mine, new Vector2(0.5f, 0.5f), new Vector2(0f, -252f), Vector2.one * 184f);
+            _jumpMatchTiles[others] = mine;
+            _jumpMatchAvatars[others] = myImg;
 
             // The bar fills as they come.
             var track = MakeBar(page.transform, "Bar", "jump_progress_track");
@@ -599,33 +616,31 @@ namespace BoomSmash
         IEnumerator MatchmakingRoutine()
         {
             int me = _jumpMatchTiles.Length - 1;
+            int total = BSJumpRace.TotalPlayers;
             StartCoroutine(PopInTile(_jumpMatchTiles[me]));
-            yield return new WaitForSecondsRealtime(0.3f);
+            BSAudioManager.Instance?.Knock(0.6f);
+            BSAudioManager.Instance?.PlayUi("tap");
+            yield return new WaitForSecondsRealtime(0.35f);
+
+            // One by one, each with a knock in the hand as it lands, the count and the bar climbing between them.
             int others = me;
-            float dur = 2.2f;
-            int nextTile = 0;
-            for (float t = 0f; t < dur; t += Mathf.Min(Time.unscaledDeltaTime, 0.05f))
+            const float gap = 0.1f;
+            for (int i = 0; i < others; i++)
             {
-                float k = Mathf.Clamp01(t / dur);
-                int count = Mathf.Clamp(Mathf.RoundToInt(k * BSJumpRace.TotalPlayers), 1, BSJumpRace.TotalPlayers);
-                _jumpMatchCountTxt.text = $"{count}/{BSJumpRace.TotalPlayers} Players";
-                SetMatchFill(k);
-                int targetTile = Mathf.Min(others, Mathf.FloorToInt(k * others) + 1);
-                while (nextTile < targetTile)
+                StartCoroutine(PopInTile(_jumpMatchTiles[i]));
+                BSAudioManager.Instance?.Knock(0.32f);
+                if (i % 2 == 0) BSAudioManager.Instance?.PlayUi("tap");
+                float from = (float)i / others, to = (float)(i + 1) / others;
+                for (float t = 0f; t < gap; t += Mathf.Min(Time.unscaledDeltaTime, 0.05f))
                 {
-                    StartCoroutine(PopInTile(_jumpMatchTiles[nextTile]));
-                    BSAudioManager.Instance?.Tick();
-                    if (nextTile % 2 == 0) BSAudioManager.Instance?.PlayUi("tap");
-                    nextTile++;
+                    float k = Mathf.Lerp(from, to, t / gap);
+                    int count = Mathf.Clamp(Mathf.RoundToInt(k * total), 1, total);
+                    _jumpMatchCountTxt.text = $"{count}/{total} Players";
+                    SetMatchFill(k);
+                    yield return null;
                 }
-                yield return null;
             }
-            while (nextTile < others)
-            {
-                StartCoroutine(PopInTile(_jumpMatchTiles[nextTile]));
-                nextTile++;
-            }
-            _jumpMatchCountTxt.text = $"{BSJumpRace.TotalPlayers}/{BSJumpRace.TotalPlayers} Players";
+            _jumpMatchCountTxt.text = $"{total}/{total} Players";
             SetMatchFill(1f);
             BSAudioManager.Instance?.PlayUi("win");
             _jumpMatchTapTxt.gameObject.SetActive(true);
