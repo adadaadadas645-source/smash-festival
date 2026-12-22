@@ -5,7 +5,7 @@ namespace BoomSmash
 {
     /// Jump Race: a 100-player seaside festival survival challenge across 3 stages (Design/ZiplamaYarisi).
     /// Beat the stage's levels in a row on the first try (7, 10, 15) to reach the Golden Festival Stage and win a share of
-    /// its grand prize (1500, 3500, 5000). Players drop out step by step until 3-5 are left on the last float.
+    /// its grand prize (1500, 3500, 5000). Players drop out step by step until 3-6 are left on the last float.
     /// Failing drops the player into the sea and starts a 30-minute cooldown before they can join a new race with the bots.
     /// A round won leaves its prize waiting for the home page, where it is shown like the month's prizes.
     public static class BSJumpRace
@@ -118,9 +118,13 @@ namespace BoomSmash
         public static bool PendingFall { get { Roll(); return PlayerPrefs.GetInt(FallKey, 0) == 1; } }
         public static int AttemptsUsed { get { Roll(); return PlayerPrefs.GetInt(TryKey, 0); } }
         public static int Seed => PlayerPrefs.GetInt(SeedKey, 1337);
-        /// A stage's grand prize by the coins the player holds now (BSPrizeScale, to 50 coins): the share won comes out of it.
-        public static int GrandPrize => PrizeOf(Stage);
-        public static int PrizeOf(int stage) => BSPrizeScale.Scale(StagePrizes[Mathf.Clamp(stage, 0, StagePrizes.Length - 1)], BSPrizeScale.CoinsNow, 50);
+        /// A stage's grand prize: fixed, the same for everyone. What the player's coins change is how many share it (LastFloat).
+        public static int GrandPrize => StagePrizes[Stage];
+        public static int PrizeOf(int stage) => StagePrizes[Mathf.Clamp(stage, 0, StagePrizes.Length - 1)];
+
+        /// How many are left on the last float, decided at the last jump by the coins the player holds then: short of coins,
+        /// fewer share the grand prize (a bigger share); with plenty, more. The same steps as the races' prizes (BSPrizeScale).
+        public static int LastFloat(int coins) => coins < 1000 ? 3 : coins < 3000 ? 4 : coins < 8000 ? 5 : 6;
 
         /// True when the player won a level and the jump animation on the track has not been shown yet.
         public static bool JumpWaits => State == RunState.Active && Step > ShownStep && !PendingFall;
@@ -162,11 +166,11 @@ namespace BoomSmash
             PlayerPrefs.Save();
         }
 
-        /// From 100 down step by step, whatever the stage's length, until only 3-5 are left on the last float.
+        /// From 100 down step by step, whatever the stage's length, until only 3-6 are left on the last float (LastFloat).
         static int NextSurvivors(int current, int nextStep, int steps)
         {
             int top = Mathf.Max(1, current - 1);
-            if (nextStep >= steps) return Mathf.Clamp(UnityEngine.Random.Range(3, 6), 1, top);
+            if (nextStep >= steps) return Mathf.Clamp(LastFloat(BSPrizeScale.CoinsNow), 1, top);
             float left = 1f - nextStep / (float)steps;
             int lo = Mathf.Clamp(Mathf.RoundToInt(4f + 88f * Mathf.Pow(left, 1.7f)), 1, top);
             int hi = Mathf.Clamp(Mathf.RoundToInt(6f + 92f * Mathf.Pow(left, 1.5f)), lo, top);
