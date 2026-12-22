@@ -10,19 +10,13 @@ namespace BoomSmash
     /// (JTop), pictures keep their own shape, and a scene is cut round the part that matters (JScene's focus).
     public partial class BSUIController
     {
-        GameObject _jumpOver, _jumpDone, _jumpUnlock, _jumpWon, _jumpLeave, _jumpEnded;
+        GameObject _jumpOver, _jumpUnlock, _jumpEnded;
         GameObject _jumpOverRetry;
         Text _jumpOverLevels, _jumpOverRetryTxt;
         Image _jumpOverRetryImg;
-        Text _jumpDoneTitle, _jumpDoneGrand, _jumpDoneWinners, _jumpDoneReward;
-        Image _jumpDoneChest;
         Text _jumpUnlockStage, _jumpUnlockLevels, _jumpUnlockPrize;
         readonly Image[] _jumpUnlockNodes = new Image[3];
         readonly Image[] _jumpUnlockMarks = new Image[3];
-        Text _jumpWonGrand, _jumpWonWinners, _jumpWonReward;
-        readonly Image[] _jumpWonAvatars = new Image[5];
-        int _jumpClaimCoins;
-        bool _jumpPrizeTaken;
         Font _jumpFont;
 
         static readonly Color JumpRed = new Color(0.67f, 0.09f, 0.09f);
@@ -199,10 +193,7 @@ namespace BoomSmash
         {
             BuildJumpHowTo(root);
             BuildJumpOver(root);
-            BuildJumpDone(root);
             BuildJumpUnlock(root);
-            BuildJumpWon(root);
-            BuildJumpLeave(root);
             BuildJumpEnded(root);
             BuildJumpCongrats(root); // BSUIJumpCongrats.cs
         }
@@ -454,39 +445,6 @@ namespace BoomSmash
             if (_jumpTrack.activeSelf) FadeOut(_jumpTrack, PageFade);
         }
 
-        /// Design 14: the cheering seagull and the stage's chest on the podium, the grand prize and winners, the player's share.
-        void BuildJumpDone(Transform root)
-        {
-            _jumpDone = JumpCard(root, "JumpDone", "Stage Complete!", 880f, 1360f, null, out var card, out _jumpDoneTitle);
-            var scene = new GameObject("Scene", typeof(RectTransform)).GetComponent<RectTransform>();
-            scene.SetParent(card, false);
-            Center(scene, new Vector2(0.5f, 1f), JTop(-90f, 540f), new Vector2(800f, 540f));
-            JImg(scene, "Glow", "jump_reward_glow", new Vector2(0.5f, 0.5f), new Vector2(60f, 60f), new Vector2(640f, 640f));
-            JImg(scene, "Podium", "jump_reward_podium", new Vector2(0.5f, 0f), new Vector2(0f, 20f), new Vector2(760f, 760f / JAsp("jump_reward_podium", 1.95f)));
-            _jumpDoneChest = JImg(scene, "Chest", "jump_chest_1_open", new Vector2(0.5f, 0f), new Vector2(120f, 180f), new Vector2(400f, 400f / JAsp("jump_chest_1_open", 1.33f)));
-            JImg(scene, "Seagull", "jump_seagull_cheer", new Vector2(0.5f, 0f), new Vector2(-190f, 170f), new Vector2(330f, 330f / JAsp("jump_seagull_cheer", 0.95f)));
-
-            // The grand prize and the winners, an icon before each line.
-            var info = JBox(card, "Info", JTop(-650f, 190f), new Vector2(780f, 190f));
-            _jumpDoneGrand = JInfoLine(info, "Grand", "icon_coin", "Grand Prize: 2500", -60f);
-            _jumpDoneWinners = JInfoLine(info, "Winners", "jump_icon_players", "Winners: 5", -132f);
-
-            var reward = JBox(card, "Reward", JTop(-860f, 270f), new Vector2(780f, 270f));
-            JImg(reward, "Coin", "icon_coin", new Vector2(0f, 0.5f), new Vector2(150f, 0f), new Vector2(170f, 170f));
-            JText(reward, "Hdr", "Your Reward", 44, Navy, new Vector2(80f, -78f), new Vector2(440f, 58f));
-            _jumpDoneReward = JText(reward, "Val", "250", 104, JumpRed, new Vector2(80f, -172f), new Vector2(440f, 120f));
-            JBtn(card, "Claim", "btn_green_large", "Claim Reward", 58, JTop(-1160f, 156f), new Vector2(600f, 156f), () => StartCoroutine(ClaimJumpPrize(_jumpDone)));
-        }
-
-        Text JInfoLine(Transform box, string name, string icon, string text, float y)
-        {
-            JImg(box, name + "Icon", icon, new Vector2(0.5f, 1f), new Vector2(-200f, y), new Vector2(62f, 62f));
-            var t = MakeTxt(box, name, text, 42, Navy, TextAnchor.MiddleLeft, false);
-            Center(t.rectTransform, new Vector2(0.5f, 1f), new Vector2(80f, y), new Vector2(480f, 62f));
-            JFit(t, 26);
-            return t;
-        }
-
         RectTransform _jumpUnlockCard;
         Image _jumpUnlockGlow;
 
@@ -583,79 +541,6 @@ namespace BoomSmash
             return t;
         }
 
-        /// Designs 18, 07: the festival at night, "You Won!", the champion's stage with the winners, the shared prize and Claim.
-        void BuildJumpWon(Transform root)
-        {
-            var page = new GameObject("JumpWon", typeof(RectTransform), typeof(Image));
-            page.transform.SetParent(root, false);
-            Stretch(page.GetComponent<RectTransform>());
-            page.GetComponent<Image>().color = new Color(0.03f, 0.04f, 0.16f, 1f);
-            _jumpWon = page;
-            MakeCoverBg(page.transform, "jump_won_bg", JAsp("jump_won_bg", 941f / 1672f)).raycastTarget = false;
-
-            JLogo(page.transform, "jump_logo_won", new Vector2(0f, -250f), 900f);
-            float pw = 700f;
-            var plate = JImg(page.transform, "Champion", "jump_title_plate", new Vector2(0.5f, 1f), new Vector2(0f, -452f), new Vector2(pw, pw / JAsp("jump_title_plate", 4.14f)));
-            var champ = MakeTxt(plate.transform, "Txt", "Jump Race Champion", 50, Color.white);
-            Stretch(champ.rectTransform, pw * 0.17f, 30f, pw * 0.17f, 26f);
-            JFit(champ, 30);
-
-            // The stage sits in the middle of the screen; the logo above and the prize below are pinned to the edges.
-            var stage = new GameObject("Stage", typeof(RectTransform)).GetComponent<RectTransform>();
-            stage.SetParent(page.transform, false);
-            Center(stage, new Vector2(0.5f, 0.5f), new Vector2(0f, 60f), new Vector2(960f, 700f));
-            JImg(stage, "Art", "jump_won_stage", new Vector2(0.5f, 0.5f), new Vector2(16f, 30f), new Vector2(820f, 820f / JAsp("jump_won_stage", 1.28f)));
-            JImg(stage, "Seagull", "jump_seagull_champion", new Vector2(0.5f, 0.5f), new Vector2(-290f, 110f), new Vector2(320f, 320f / JAsp("jump_seagull_champion", 0.87f)));
-            for (int i = 0; i < _jumpWonAvatars.Length; i++)
-            {
-                var tile = MakeJumpAvatarTile(stage, "Winner" + i, i == 2, out var av);
-                Center(tile, new Vector2(0.5f, 0.5f), new Vector2((i - 2) * 140f, -150f), Vector2.one * (i == 2 ? 140f : 116f));
-                _jumpWonAvatars[i] = av;
-            }
-
-            var panel = MakePanel(page.transform, "Info", Fest("jump_card_frame"), Color.white);
-            panel.raycastTarget = false;
-            Center(panel.rectTransform, new Vector2(0.5f, 0f), new Vector2(0f, 480f), new Vector2(860f, 460f));
-            _jumpWonGrand = JPill(panel.transform, "Grand", "icon_coin", "Grand Prize: 10000", new Vector2(0f, -66f), new Vector2(660f, 76f));
-            _jumpWonWinners = JPill(panel.transform, "Winners", "jump_icon_players", "Winners: 5", new Vector2(0f, -148f), new Vector2(660f, 76f));
-            var reward = JBox(panel.transform, "Reward", JTop(-196f, 230f), new Vector2(700f, 230f));
-            JImg(reward, "Coin", "icon_coin", new Vector2(0f, 0.5f), new Vector2(130f, 0f), new Vector2(160f, 160f));
-            JText(reward, "Hdr", "Your Reward", 42, Navy, new Vector2(80f, -66f), new Vector2(420f, 56f));
-            _jumpWonReward = JText(reward, "Val", "1000", 100, JumpRed, new Vector2(80f, -150f), new Vector2(420f, 116f));
-
-            JBtn(page.transform, "Claim", "btn_green_large", "Claim Reward", 62, new Vector2(0f, 150f), new Vector2(620f, 160f), () => StartCoroutine(ClaimJumpPrize(_jumpWon)), new Vector2(0.5f, 0f));
-            _jumpWon.SetActive(false);
-        }
-
-        /// Design 16: Keep Playing keeps the race, Leave Race ends it.
-        void BuildJumpLeave(Transform root)
-        {
-            _jumpLeave = JumpCard(root, "JumpLeave", "Leave Race?", 840f, 1150f, () => CloseCard(_jumpLeave), out var card, out _);
-            JScene(card, "jump_leave_scene", JTop(-100f, 466f), new Vector2(732f, 466f), new Vector2(0.5f, 0.5f));
-            var box = JBox(card, "Words", JTop(-590f, 220f), new Vector2(760f, 220f));
-            JText(box, "Txt", "Your race progress will be lost!", 40, Navy, new Vector2(0f, -78f), new Vector2(700f, 56f));
-            JText(box, "Sub", "Are you sure you want to leave?", 34, Navy, new Vector2(0f, -138f), new Vector2(700f, 50f));
-            JBtn(card, "Keep", "btn_green_large", "Keep Playing", 56, JTop(-842f, 146f), new Vector2(560f, 146f), () =>
-            {
-                // The race stays; back to the home page.
-                CloseCard(_jumpLeave);
-                FadeOut(_jumpTrack, PageFade);
-            });
-            JBtn(card, "Leave", "btn_red_large", "Leave Race", 44, JTop(-1004f, 110f), new Vector2(440f, 110f), () =>
-            {
-                BSJumpRace.Abandon();
-                RefreshJumpTimers();
-                CloseCard(_jumpLeave);
-                FadeOut(_jumpTrack, PageFade);
-            });
-        }
-
-        void OpenJumpLeave()
-        {
-            OpenCard(_jumpLeave);
-            _jumpLeave.transform.SetAsLastSibling();
-        }
-
         /// The race of the day ended while the player was in it, laid out as the reference the user drew for it: a wide card,
         /// the sunset pier scene filling its top, the gold alarm clock on the scene's lower edge, the words between two laurels
         /// over the star ornament, and a wide OK between the card's corner stars.
@@ -706,34 +591,9 @@ namespace BoomSmash
         {
             if (!BSJumpRace.PrizeWaits) return;
             _jumpPrizing = true;
-            _jumpPrizeTaken = false;
             int round = BSJumpRace.PrizeRound, coins = BSJumpRace.PrizeCoins, winners = BSJumpRace.PrizeWinners;
-            _jumpClaimCoins = coins;
             // Every stage, the last one too, ends with the Congratulations flow of the user's video (BSUIJumpCongrats.cs).
             StartCoroutine(JumpCongratsShow(round, coins, winners));
-        }
-
-        IEnumerator ClaimJumpPrize(GameObject from)
-        {
-            if (_jumpPrizeTaken) yield break;
-            _jumpPrizeTaken = true;
-            int round = BSJumpRace.PrizeRound, coins = _jumpClaimCoins;
-            BSJumpRace.TakePrize();
-            BSGameManager.Instance?.ClaimPrize(new BSBackend.Prize { coins = coins });
-            if (from == _jumpWon) FadeOut(_jumpWon, PageFade); else CloseCard(from);
-            yield return new WaitForSecondsRealtime(0.25f);
-            if (round < BSJumpRace.StageCount)
-            {
-                // The next stage opens; the coins fly once the cards are gone.
-                OpenJumpUnlock(round);
-                _pendingJumpCoins = coins;
-            }
-            else
-            {
-                CloseJumpCards();
-                FlyCoins(coins, BSGameManager.Instance != null ? BSGameManager.Instance.Coins : coins);
-            }
-            _jumpPrizing = false;
         }
 
         int _pendingJumpCoins;

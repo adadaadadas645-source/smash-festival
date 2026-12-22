@@ -103,7 +103,7 @@ namespace BoomSmash
             BuildJumpMatch(root);
             BuildJumpTrack(root);
             BuildJumpScreens(root); // How to Play and the cards after a race (BSUIJumpScreens.cs)
-            foreach (var page in new[] { _jumpIntro, _jumpMatch, _jumpTrack, _jumpInfo, _jumpOver, _jumpDone, _jumpUnlock, _jumpWon, _jumpLeave, _jumpEnded })
+            foreach (var page in new[] { _jumpIntro, _jumpMatch, _jumpTrack, _jumpInfo, _jumpOver, _jumpUnlock, _jumpEnded })
                 ApplyJumpFont(page);
         }
 
@@ -332,8 +332,8 @@ namespace BoomSmash
             }
 
             // Bottom start pier
-            // A shore pier drawn for the left edge if one was added (jump_shore_pier), else the float pier.
-            string pierArt = JumpArt("jump_shore_pier", "jump_float_pier");
+            // The shore pier drawn for the left edge.
+            const string pierArt = "jump_shore_pier";
             var pier = MakeArt(_jumpTrackBoard, "StartPier", "Festival/" + pierArt, Color.white);
             Center(pier.rectTransform, new Vector2(0.5f, 0.5f), JumpPierArtPos, new Vector2(JumpPierWidth, JumpPierWidth / JAsp(pierArt, 1.77f)));
             _jumpStartPier = pier.rectTransform;

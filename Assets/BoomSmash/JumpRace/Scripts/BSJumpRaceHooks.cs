@@ -21,8 +21,7 @@ namespace BoomSmash
         partial void AddFeatureOverlays(List<GameObject> list)
         {
             list.Add(_jumpIntro); list.Add(_jumpMatch); list.Add(_jumpTrack); list.Add(_jumpInfo);
-            list.Add(_jumpOver); list.Add(_jumpDone); list.Add(_jumpUnlock); list.Add(_jumpWon);
-            list.Add(_jumpLeave); list.Add(_jumpEnded); list.Add(_jumpCongrats);
+            list.Add(_jumpOver); list.Add(_jumpUnlock); list.Add(_jumpEnded); list.Add(_jumpCongrats);
         }
     }
 
