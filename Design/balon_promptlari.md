@@ -100,3 +100,30 @@ Square 1:1 animation, 3 to 4 seconds, completely fixed camera, flat pure green #
 
 Only light comes on, nothing else. The chest is completely EMPTY: no coins, no hearts, no gems, no stars, no gifts, no confetti, nothing flies or falls out, no smoke, no explosion, no flying particles. The light stays inside the open chest and never spills over the green background: no light rays, no halo and no sparkles outside the chest. The chest keeps the same place, the same size and the same design in every frame, its body never moves off its spot, fully in frame with empty green space on every side. No camera movement, no zoom, no text, no new objects, nothing green on the chest.
 ```
+
+## Düz gökyüzü ve dönen bulutlar (22 Aralık)
+
+Balon sayfasının arka planında bulut, martı ve kuş yok; bulutlar ayrı görseller olarak gökyüzünde süzülüp ekranın bir yanından çıkıp öbür yanından geri giriyor.
+`balloon_sky.png` düz gökyüzüne çevrildi (Design/tools/balloon_sky_plain.py), prompt gerekmedi. Aşağıdakiler `Assets/BoomSmash/Resources/UI/Festival/` klasörüne gider.
+
+### 307. Zemin, gökyüzü düz: `balloon_ground.png` (1024 x 1536, şu anki dosyanın yerine, şeffaf değil)
+
+Ekle: şu anki `balloon_ground.png` (referans)
+
+```text
+Edit the reference image. Keep everything exactly the same: the lighthouse tower on the left, the tropical plants and red hibiscus flowers, the wooden deck with the round blue-and-gold star launch pad, the rope railing with the blue posts, the bunting flags, the sea on the horizon and the sand at the bottom, the same colours, the same light, the same size and the same framing. Only change the sky: remove every cloud, every seagull and every bird. The sky becomes one smooth, clean bright blue gradient, slightly deeper blue at the top and a little lighter towards the horizon, matching the original sky colour exactly, with nothing in it at all. No clouds, no birds, no sun, no haze, no text.
+```
+
+### 308. Bulutlar (tek tek, şeffaf): `balloon_cloud_1.png`, `balloon_cloud_2.png`, `balloon_cloud_3.png`, `balloon_cloud_4.png` (her biri 1024 x 576, şeffaf arka plan PNG)
+
+Aynı prompt dört kez, her seferinde biraz farklı bulut çıksın diye son cümle değişir. Ekle: şu anki `balloon_ground.png` (bulutların stili için referans)
+
+```text
+A single fluffy cartoon cumulus cloud for a premium casual mobile game, in exactly the soft, rounded style of the clouds in the reference image: puffy white round bumps on top, a flatter base, gentle warm cream-peach shading on the lower side and soft light-blue shadows between the bumps, clean smooth edges, no outline. Isolated on a fully transparent background, nothing else in the picture: no sky colour, no birds, no sun, no ground, no other clouds, no shadow on the background. The cloud fills about 85% of the width with transparent space on every side and nothing cut off at the edges. Cloud 1: wide and long with five big bumps.
+```
+
+`balloon_cloud_2` için son cümle: `Cloud 2: medium, round and tall with three big bumps.`
+`balloon_cloud_3` için son cümle: `Cloud 3: small and flat with two soft bumps.`
+`balloon_cloud_4` için son cümle: `Cloud 4: long and thin, a wisp of four small bumps.`
+
+Kod hazır: bu dosyalar eklenince bulutlar balon sayfasının gökyüzüne kendiliğinden diziliyor, her biri yavaşça sağa ya da sola süzülüyor, hafifçe inip kalkıyor ve ekrandan çıkınca öbür yandan geri giriyor. Eksik olan bulut atlanıyor; hiçbiri yoksa gökyüzü düz kalıyor.

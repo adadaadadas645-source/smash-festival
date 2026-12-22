@@ -180,6 +180,7 @@ namespace BoomSmash
             var sky = Strip(_balWorld, "balloon_sky", TextureWrapMode.Mirror, new Rect(0f, 1f, 1f, (_balTop - groundH) / groundH));
             AtFoot(sky, w / 2f, groundH - 1f, w, _balTop - groundH + 1f);
             AtFoot(BalArt("Ground", "balloon_ground"), w / 2f, 0f, w, groundH);
+            BuildBalloonClouds(w, groundH);
 
             // Decks stand behind the tower's edge.
             var decks = new Image[BSBalloon.Stops.Length];
@@ -226,6 +227,29 @@ namespace BoomSmash
             if (_balFilm != null) Stretch(_balFilm.Screen.rectTransform);
 
             BuildPeek();
+        }
+
+        /// The sky is plain; the clouds are pictures of their own (balloon_cloud_1 to _4, prompt 308 in Design/balon_promptlari.md) that drift across it and come
+        /// back in from the other side, behind the tower and its decks. Without the pictures the sky stays plain.
+        void BuildBalloonClouds(float w, float groundH)
+        {
+            var arts = new System.Collections.Generic.List<string>();
+            for (int i = 1; i <= 4; i++) if (Fest("balloon_cloud_" + i) != null) arts.Add("balloon_cloud_" + i);
+            if (arts.Count == 0) return;
+            var rng = new System.Random(7);
+            int n = 0;
+            for (float y = groundH * 0.62f; y < _balTop - 120f; y += 430f + (float)rng.NextDouble() * 260f, n++)
+            {
+                string art = arts[n % arts.Count];
+                var sp = Fest(art);
+                float cw = 300f + (float)rng.NextDouble() * 280f, ch = cw * sp.rect.height / sp.rect.width;
+                var cloud = BalArt("Cloud" + n, art);
+                cloud.color = new Color(1f, 1f, 1f, 0.85f + (float)rng.NextDouble() * 0.15f);
+                AtFoot(cloud, (float)rng.NextDouble() * w, y, cw, ch);
+                var drift = cloud.gameObject.AddComponent<BSCloudDrift>();
+                drift.Width = w;
+                drift.Speed = (n % 2 == 0 ? 1f : -1f) * (10f + (float)rng.NextDouble() * 16f);
+            }
         }
 
         void BuildBalloonBar()
