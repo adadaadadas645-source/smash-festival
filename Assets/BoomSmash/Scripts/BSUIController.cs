@@ -321,6 +321,18 @@ namespace BoomSmash
 
         const int LowBalls = 3;
 
+        /// How far down the screen the top of the game screen's HUD reaches (the shot counter's lower edge), as a share of its
+        /// height: the level's stack is framed to stand under it. 0 when it is not built yet.
+        public float HudFloor()
+        {
+            if (_ballSignBg == null || Screen.height <= 0) return 0f;
+            Canvas.ForceUpdateCanvases();
+            var corners = new Vector3[4];
+            _ballSignBg.rectTransform.GetWorldCorners(corners);
+            float low = Mathf.Min(corners[0].y, corners[3].y);
+            return Mathf.Clamp(1f - low / Screen.height, 0f, 0.4f);
+        }
+
         void BuildHud(Transform root)
         {
             _hudRoot = new GameObject("GameplayHUD", typeof(RectTransform));

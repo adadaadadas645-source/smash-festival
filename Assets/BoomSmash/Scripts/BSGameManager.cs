@@ -537,13 +537,16 @@ namespace BoomSmash
         public static float ViewRise = 13f;
         const float EdgeFromTop = 0.60f;
         const float ViewReach = 43.5f;
-        /// Where the view starts, as a share of ViewReach: it steps back from there (2% a step) till everything fits.
-        const float NearStart = 0.9f;
-        // Its measures too: a little further off still: the stack takes up to 74% of the width, the table 82%, with air above up to the shot counter.
-        const float StackTop = 0.25f;
-        const float StackSide = 0.37f;
-        const float TableSide = 0.41f;
-        const float FarSide = 0.45f; // a moving table at the end of its way
+        /// Where the view starts, as a share of ViewReach: it steps back from there (2% a step) till everything fits. It starts
+        /// near, so that every level comes as close as its stack allows: a low stack is seen big, not small and far off.
+        const float NearStart = 0.5f;
+        // How much of the screen the level may take: the stack up to 84% of the width, the table 94%, and up to just under the
+        // shot counter (StackTop at the least: the counter's own lower edge is used when the HUD is known, BSUIController.HudFloor).
+        const float StackTop = 0.16f;
+        const float StackSide = 0.42f;
+        const float TableSide = 0.47f;
+        const float FarSide = 0.48f; // a moving table at the end of its way
+        const int FrameSteps = 80;
 
         /// Places the camera for this level; it only steps back when a tall or wide stack would not fit.
         void FrameStage()
@@ -603,7 +606,8 @@ namespace BoomSmash
             // only as far as this screen needs for the stack and the tables to fit. A wide tablet sees it near, a narrow phone a
             // little farther, as before.
             float reach = (ViewReach + Mathf.Min(0f, edge.z)) * NearStart;
-            for (int i = 0; i < 48; i++, reach *= 1.02f)
+            float stackTop = Mathf.Max(StackTop, UI != null ? UI.HudFloor() + 0.01f : StackTop);
+            for (int i = 0; i < FrameSteps; i++, reach *= 1.02f)
             {
                 cam.position = edge + new Vector3(0f, Mathf.Sin(rise), -Mathf.Cos(rise)) * reach;
                 bool fits = true;
@@ -612,7 +616,7 @@ namespace BoomSmash
                     Vector3 v = cam.InverseTransformPoint(p);
                     float x = v.x / (2f * v.z * tan * MainCamera.aspect);
                     float fromTop = 0.5f - v.y / (2f * v.z * tan);
-                    if (Mathf.Abs(x) > StackSide || fromTop < StackTop) { fits = false; break; }
+                    if (Mathf.Abs(x) > StackSide || fromTop < stackTop) { fits = false; break; }
                 }
                 foreach (var p in rims)
                 {
@@ -627,7 +631,7 @@ namespace BoomSmash
                 foreach (var p in high)
                 {
                     Vector3 v = cam.InverseTransformPoint(p);
-                    if (0.5f - v.y / (2f * v.z * tan) < StackTop - 0.03f) { fits = false; break; }
+                    if (0.5f - v.y / (2f * v.z * tan) < stackTop - 0.03f) { fits = false; break; }
                 }
                 if (fits) break;
             }
