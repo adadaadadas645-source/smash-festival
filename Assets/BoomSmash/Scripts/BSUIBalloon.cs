@@ -78,6 +78,54 @@ namespace BoomSmash
             return img;
         }
 
+        Image _balLantern;
+
+        /// The lighthouse's top comes alive: its red flag (cut out of the picture, balloon_flag) waves in the wind from the
+        /// pole by the star, and the lantern's light inside glows warmly, breathing slowly, with now and then a short flicker.
+        /// Places are those in the 1020 x 1281 picture.
+        void DressTowerTop(RectTransform top, float w, float h)
+        {
+            const float PW = 1020f, PH = 1281f;
+            var lamp = MakeArt(top, "LanternGlow", "Festival/fx_coin_glow", new Color(1f, 0.82f, 0.35f, 0.6f), false);
+            lamp.raycastTarget = false;
+            var lr = lamp.rectTransform;
+            lr.anchorMin = lr.anchorMax = new Vector2(470f / PW, 1f - 805f / PH);
+            lr.pivot = new Vector2(0.5f, 0.5f);
+            lr.anchoredPosition = Vector2.zero;
+            lr.sizeDelta = new Vector2(w * 0.42f, w * 0.42f);
+            _balLantern = lamp;
+
+            if (Fest("balloon_flag") == null) return;
+            var flag = MakeArt(top, "Flag", "Festival/balloon_flag", Color.white, false);
+            flag.raycastTarget = false;
+            var fr = flag.rectTransform;
+            fr.anchorMin = fr.anchorMax = new Vector2(600f / PW, 1f - 63f / PH);
+            fr.pivot = new Vector2(0f, 1f);
+            fr.anchoredPosition = Vector2.zero;
+            fr.sizeDelta = new Vector2(w * 420f / PW, h * 251f / PH);
+            flag.gameObject.AddComponent<BSFlagWave>();
+        }
+
+        float _balFlicker, _balFlickerAt = 3f;
+
+        /// The lantern's light: a slow warm breath, and every few seconds a quick flicker.
+        void TickLantern()
+        {
+            if (_balLantern == null || !_balPage.activeInHierarchy) return;
+            float t = Time.unscaledTime;
+            float breath = 0.35f + 0.3f * (0.5f + 0.5f * Mathf.Sin(t * 2.1f));
+            if (t > _balFlickerAt) { _balFlicker = 0.35f; _balFlickerAt = t + 2.5f + Random.value * 3.5f; }
+            if (_balFlicker > 0f)
+            {
+                _balFlicker -= Mathf.Min(Time.unscaledDeltaTime, 0.05f);
+                breath *= 0.55f + 0.45f * Mathf.Abs(Mathf.Sin(t * 47f));
+            }
+            var c = _balLantern.color;
+            c.a = breath;
+            _balLantern.color = c;
+            _balLantern.rectTransform.localScale = Vector3.one * (0.92f + 0.12f * breath);
+        }
+
         Image BalArt(string name, string art)
         {
             var img = MakeArt(_balWorld, name, "Festival/" + art, Color.white, false);
@@ -193,7 +241,9 @@ namespace BoomSmash
             }
             float towerFoot = w * 0.30f, tile = TowerW * 1264f / 493f;
             // The lantern room stands in one of the tower's golden rings, which hides where they meet.
-            AtFoot(BalArt("TowerTop", "balloon_tower_top"), TowerX + TowerW * 0.487f + topW * (0.5f - 0.4476f), towerTop - 14f, topW, topH);
+            var towerTopArt = BalArt("TowerTop", "balloon_tower_top");
+            AtFoot(towerTopArt, TowerX + TowerW * 0.487f + topW * (0.5f - 0.4476f), towerTop - 14f, topW, topH);
+            DressTowerTop(towerTopArt.rectTransform, topW, topH);
             float tall = (towerTop - towerFoot) / tile;
             var tower = Strip(_balWorld, "balloon_tower", TextureWrapMode.Repeat, new Rect(0f, 1f - TowerRing / 1264f - tall, 1f, tall));
             AtFoot(tower, TowerX + TowerW / 2f, towerFoot, TowerW, towerTop - towerFoot);
@@ -568,6 +618,7 @@ namespace BoomSmash
         {
             if (_balPage == null) return;
             TickBadge();
+            TickLantern();
             if (_balPage.activeSelf)
             {
                 PlaceBalloon(_balAt);
