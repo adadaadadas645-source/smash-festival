@@ -183,7 +183,7 @@ namespace BoomSmash
         IEnumerator PopUpdate()
         {
             BSAudioManager.Instance?.PlayUi("popupOpen");
-            BSAudioManager.Knock(0.3f);
+            BSAudioManager.Instance?.Knock(0.3f);
             var g = Group(_updCard.gameObject);
             for (float t = 0f; t < 0.6f; t += Mathf.Min(Time.unscaledDeltaTime, 0.05f))
             {
