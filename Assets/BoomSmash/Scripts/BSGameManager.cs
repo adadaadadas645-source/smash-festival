@@ -708,7 +708,7 @@ namespace BoomSmash
             }
             float factor = BSBackend.BallFactor;
             // Much in hand: balls fewer, so that it gets used (a power fired, coins spent on "Continue?"). 3% a power past two
-            // (15% at most); once the coins pay for a "Continue?" (800), 3% and 2% more a thousand past it (12% at most);
+            // (15% at most); once the coins pay for a "Continue?" (900), 3% and 2% more a thousand past it (12% at most);
             // 18% in all, never below the lowest factor, and not on a level that is being lost again and again.
             if (lost < 2)
             {
@@ -898,15 +898,19 @@ namespace BoomSmash
             UI?.ShowFailOffer(Coins);
         }
 
-        public const int ContinueCost = 800;
+        /// "Continue?" in coins: the first five balls of a try 900, the next five (and any after) 1900.
+        public const int ContinueCost = 900, ContinueCostAgain = 1900;
+
+        public int NextContinueCost => _coinContinues == 0 ? ContinueCost : ContinueCostAgain;
 
         public void ContinueWithCoins()
         {
             if (State != BSGameState.FailOffer || _lost) return;
             if (!Reviewing)
             {
-                if (Coins < ContinueCost) return;
-                Coins -= ContinueCost;
+                int cost = NextContinueCost;
+                if (Coins < cost) return;
+                Coins -= cost;
                 SaveState();
             }
             _coinContinues++;

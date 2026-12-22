@@ -39,7 +39,7 @@ namespace BoomSmash
         }
 
         CanvasGroup _exitTouch;
-        RectTransform _exitFirst, _exitSure;
+        RectTransform _exitFirst, _exitSure, _exitFeature;
         Text _exitFirstTxt, _exitSureTxt, _exitStreakTxt, _exitBalloonTxt, _exitDucksTxt;
         GameObject _exitLife, _exitLifeBadge, _exitStreak, _exitBalloon, _exitDucks;
 
@@ -59,11 +59,15 @@ namespace BoomSmash
             _exitLife = LostHeart(info, 136f);
             Center((RectTransform)_exitLife.transform, new Vector2(0.5f, 0.60f), new Vector2(238f, 56f), Vector2.zero);
 
-            _exitSure = MakeExitCard("Sure", "Are You Sure?", () => BSGameManager.Instance.LeaveLevel(), out info, out _exitSureTxt);
+            _exitSure = MakeExitCard("Sure", "Are You Sure?", LeaveOrFeature, out info, out _exitSureTxt);
             _exitLifeBadge = LostHeart(info, 214f);
             _exitStreak = MakeLostBadge(info, "Streak", "badge_streak", out _exitStreakTxt);
             _exitDucks = MakeLostBadge(info, "Ducks", "badge_duck", out _exitDucksTxt);
             _exitBalloon = MakeLostBadge(info, "Balloon", "badge_balloon", out _exitBalloonTxt);
+            // An event's own step after them (the Jump Race's), filled by the event; with nothing to lose it is skipped.
+            _exitFeature = MakeExitCard("Feature", "Are You Sure?", () => BSGameManager.Instance.LeaveLevel(), out info, out _);
+            BuildFeatureLoss(info, true);
+            _exitFeature.gameObject.SetActive(false);
             _exitAsk.SetActive(false);
         }
 
@@ -118,6 +122,8 @@ namespace BoomSmash
             LayLost((_exitLifeBadge, 250f), (_exitDucks, 214f), (_exitStreak, 214f), (_exitBalloon, 214f));
             _exitFirst.gameObject.SetActive(true);
             _exitSure.gameObject.SetActive(false);
+            _exitFeature.gameObject.SetActive(false);
+            DressFeatureLoss();
             _exitFirst.anchoredPosition = Vector2.zero;
             _exitTouch.blocksRaycasts = true;
             OpenCard(_exitAsk);
@@ -126,7 +132,19 @@ namespace BoomSmash
         /// With nothing to lose but the level there is nothing more to ask.
         void AskToLeave()
         {
+            bool feature = false;
+            FeatureLoss(ref feature);
             if (_exitLifeBadge.activeSelf || _exitDucks.activeSelf || _exitStreak.activeSelf || _exitBalloon.activeSelf) StartCoroutine(SlideToAsk(_exitAsk, _exitTouch, _exitFirst, _exitSure));
+            else if (feature) StartCoroutine(SlideToAsk(_exitAsk, _exitTouch, _exitFirst, _exitFeature));
+            else BSGameManager.Instance.LeaveLevel();
+        }
+
+        /// After the life, ducks, streak and balloon: the event's own step, if it has something to lose.
+        void LeaveOrFeature()
+        {
+            bool feature = false;
+            FeatureLoss(ref feature);
+            if (feature) StartCoroutine(SlideToAsk(_exitAsk, _exitTouch, _exitSure, _exitFeature));
             else BSGameManager.Instance.LeaveLevel();
         }
 

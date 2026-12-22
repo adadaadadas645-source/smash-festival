@@ -19,7 +19,15 @@ namespace BoomSmash
         Text _failSay, _failCoinsTxt, _failBalloonTxt, _lostTitle, _lostTxt, _failPlusTxt, _failVideoTxt;
         CanvasGroup _failTouch;
         Coroutine _failMove;
-        bool _failWarned;
+        bool _failWarned, _failFeatureWarned;
+        RectTransform _failFeature;
+        Text _failTitle, _failCostTxt;
+
+        // An event's own "you will lose" step (the Jump Race's, in its own folder): asked after the ducks and the balloon,
+        // or alone when they have nothing to lose. Without the folder these do nothing and the step never comes.
+        partial void FeatureLoss(ref bool has);
+        partial void BuildFeatureLoss(Transform info, bool exit);
+        partial void DressFeatureLoss();
 
         void BuildFailPopup(Transform root)
         {
@@ -111,6 +119,11 @@ namespace BoomSmash
             var say = _failSay = MakeTxt(_failBubble, "Txt", "You will <color=#D9201A>lose</color>\nyour progress!", 38, Navy, TextAnchor.MiddleCenter, false);
             Center(say.rectTransform, new Vector2(0.5f, 0.19f), new Vector2(4f, 0f), new Vector2(420f, 100f));
 
+            // The event's step, filled by the event itself.
+            _failFeature = MakeFailSide(info, "Feature");
+            BuildFeatureLoss(_failFeature, false);
+            _failFeature.gameObject.SetActive(false);
+
             _failPopup.SetActive(false);
             BuildLostPopup(root);
         }
@@ -192,7 +205,8 @@ namespace BoomSmash
             Center(card, new Vector2(0.5f, 0.5f), new Vector2(0f, FailCardY), new Vector2(880f, 830f));
             var plate = MakeArt(card, "TitlePlate", "Festival/ui_popup_title", Color.white);
             Place(plate.rectTransform, TopMid, new Vector2(0f, 110f), new Vector2(800f, 232f));
-            Stretch(MakeTxt(plate.transform, "Title", "Continue?", 64, Color.white).rectTransform, 0, 16, 0, 0);
+            _failTitle = MakeTxt(plate.transform, "Title", "Continue?", 64, Color.white);
+            Stretch(_failTitle.rectTransform, 0, 16, 0, 0);
             var panel = MakePanel(card, "Info", Fest("ui_offer_panel"), Color.white);
             Place(panel.rectTransform, TopMid, new Vector2(0f, -140f), new Vector2(760f, 420f));
             info = panel.transform;
@@ -202,7 +216,8 @@ namespace BoomSmash
             _failGo = go.GetComponent<RectTransform>();
             Center(MakeTxt(go.transform, "Lbl", "Continue", 56, Color.white).rectTransform, mid, new Vector2(-120f, 4f), new Vector2(300f, 80f));
             Center(MakeArt(go.transform, "Coin", "Festival/icon_coin", Color.white).rectTransform, mid, new Vector2(86f, 4f), new Vector2(86f, 86f));
-            Center(MakeTxt(go.transform, "Cost", BSGameManager.ContinueCost.ToString(), 60, Color.white).rectTransform, mid, new Vector2(196f, 4f), new Vector2(150f, 80f));
+            _failCostTxt = MakeTxt(go.transform, "Cost", BSGameManager.ContinueCost.ToString(), 60, Color.white);
+            Center(_failCostTxt.rectTransform, mid, new Vector2(196f, 4f), new Vector2(150f, 80f));
             // Three balls for a video, once in a try.
             var ad = MakeBarBtn(card, "Video", "btn_purple_large", null, 0, ContinueForVideo);
             _failVideo = ad.GetComponent<RectTransform>();
@@ -246,9 +261,12 @@ namespace BoomSmash
             Center(_failSay.rectTransform, new Vector2(0.5f, both ? 0.14f : 0.21f), new Vector2(4f, 0f), new Vector2(400f, both ? 44f : 96f));
 
             FillOffers();
-            _failWarned = false;
+            _failWarned = _failFeatureWarned = false;
+            _failTitle.text = "Continue?";
+            _failCostTxt.text = BSGameManager.Instance.NextContinueCost.ToString();
             _failPlus.gameObject.SetActive(true);
             _failLose.gameObject.SetActive(false);
+            _failFeature.gameObject.SetActive(false);
             RunFail(FailComes());
         }
 
@@ -304,7 +322,8 @@ namespace BoomSmash
             // What is left on the table says what is offered: a video's three or five balls when that should do, else coins and the shop.
             var gm = BSGameManager.Instance;
             int left = Mathf.Max(0, gm.TotalObjects - gm.ClearedObjects), videoBalls = gm.VideoBalls;
-            bool video = BSAds.Offered && !gm.VideoBallsUsed && videoBalls > 0;
+            // No rewarded video on "Continue?": only coins (the user's wish). The video button and its code stay, unused.
+            bool video = false;
             BSPerf.Log($"FAIL offer level {gm.CurrentLevel}: {left} blocks left, about {gm.ShotsNeeded} shots ({gm.ShotRate:0.0} a shot), video +{videoBalls}{(video ? "" : " not offered")}, coins {gm.Coins}");
             _failVideo.gameObject.SetActive(video);
             _failVideoTxt.text = "+" + videoBalls;
@@ -383,7 +402,40 @@ namespace BoomSmash
                 RunFail(CaptainSpeaks());
                 return;
             }
+            bool feature = false;
+            FeatureLoss(ref feature);
+            if (feature && !_failFeatureWarned)
+            {
+                _failFeatureWarned = true;
+                RunFail(FeatureSpeaks());
+                return;
+            }
             RunFail(FailFalls(GiveUpLevel));
+        }
+
+        /// The event's step in the same card: "Are You Sure?", its badge with a red cross, what goes; Continue stays.
+        IEnumerator FeatureSpeaks()
+        {
+            var was = _failLose.gameObject.activeSelf ? _failLose : _failPlus;
+            for (float t = 0f; t < 0.08f; t += Step())
+            {
+                was.localScale = Vector3.one * (1f - t / 0.08f);
+                yield return null;
+            }
+            was.gameObject.SetActive(false);
+            was.localScale = Vector3.one;
+            DressFeatureLoss();
+            _failTitle.text = "Are You Sure?";
+            _failFeature.localScale = Vector3.zero;
+            _failFeature.gameObject.SetActive(true);
+            BSAudioManager.Instance?.PlayUi("whoosh");
+            for (float t = 0f; t < 0.3f; t += Step())
+            {
+                _failFeature.localScale = Vector3.one * Mathf.Max(0f, Land(t / 0.26f, 1.4f));
+                yield return null;
+            }
+            _failFeature.localScale = Vector3.one;
+            _failMove = null;
         }
 
         IEnumerator CaptainSpeaks()
@@ -415,7 +467,7 @@ namespace BoomSmash
         {
             if (_failMove != null) return;
             var gm = BSGameManager.Instance;
-            if (!gm.Reviewing && gm.Coins < BSGameManager.ContinueCost) { OpenShopOver(); return; }
+            if (!gm.Reviewing && gm.Coins < gm.NextContinueCost) { OpenShopOver(); return; }
             gm.ContinueWithCoins();
         }
 
