@@ -681,10 +681,10 @@ namespace BoomSmash
         int _lastStock;
         float _lastCut;
 
-        /// The balls of levels 1 to 10: tall towers in layers (Dec 22 2026), dealt so that a new hand clearing about 4.5 pieces a
-        /// ball keeps about a quarter of its balls (the pieces / 4.5 / 0.75, 8 at the least). Their files hold three more, room for
-        /// the three balls a level lost twice gives.
-        public static readonly int[] FirstBalls = { 8, 8, 8, 11, 12, 15, 11, 16, 16, 22 };
+        /// The balls of levels 1 to 10: tall towers in layers (Dec 22 2026). First dealt for about a quarter to spare, then a
+        /// quarter fewer on the owner's word after playing them (level 10: 22 -> 15). Their files hold three more, room for the
+        /// three balls a level lost twice gives.
+        public static readonly int[] FirstBalls = { 6, 6, 6, 8, 9, 11, 8, 12, 12, 15 };
         /// Up to this level the level's own balls count as at most EarlyBalls before the player's measure.
         const int EarlyLevels = 15, EarlyBalls = 16;
 
