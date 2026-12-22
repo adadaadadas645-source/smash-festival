@@ -36,6 +36,7 @@ namespace BoomSmash
 
             var title = MakeTxt(dim.transform, "Title", "Congratulations!", 104, new Color(1f, 0.80f, 0.16f));
             _jumpCgTitle = title.rectTransform;
+            title.gameObject.AddComponent<BSArcText>().bend = 0.4f;
             Center(_jumpCgTitle, new Vector2(0.5f, 1f), new Vector2(0f, -200f), new Vector2(1000f, 130f));
 
             // Everything that goes when the coins are left alone.

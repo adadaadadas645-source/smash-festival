@@ -4,7 +4,18 @@
 from PIL import Image, ImageDraw, ImageFilter
 D = 'Assets/BoomSmash/JumpRace/Resources/UI/Festival/'
 ref = Image.open('Design/ZiplamaYarisi/20_stage_unlocked_ref.png').convert('RGB')
-scene = ref.crop((42, 325, 808, 880)).resize((766 * 2, 555 * 2), Image.LANCZOS)
+# From the frame's gold rim on the left to the one on the right, from the rim's top (under the title plate) to the pool's
+# edge; under it the water fades into the card's deep blue behind the three stages, as on the reference.
+import numpy as np
+top = ref.crop((50, 291, 800, 880))
+a = np.asarray(top).astype(float)
+last = a[-6:].mean(axis=0)                       # the water's last rows, column by column
+deep = np.array([6, 48, 196], float)             # the card's blue down by the stages
+n = 151
+t = (np.arange(n) / (n - 1))[:, None, None] ** 0.8
+fade = last[None] * (1 - t) + deep[None, None] * t
+full = np.concatenate([a, fade], axis=0).clip(0, 255).astype('uint8')
+scene = Image.fromarray(full).resize((750 * 2, full.shape[0] * 2), Image.LANCZOS)
 scene = scene.filter(ImageFilter.UnsharpMask(radius=2, percent=90, threshold=2))
 scene.save(D + 'jump_unlock_scene.png')
 

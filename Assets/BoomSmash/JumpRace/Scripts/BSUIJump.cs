@@ -120,12 +120,13 @@ namespace BoomSmash
             Center(info.GetComponent<RectTransform>(), new Vector2(0f, 1f), new Vector2(50f, 35f), new Vector2(104f, 104f));
 
             // The scene: the race from the pier to the prize island, cut from the bottom only so the island's gold shows whole.
-            const float sw = 865f, sh = 662f;
-            var view = JScene(card, "jump_intro_scene", JTop(-35f, sh), new Vector2(sw, sh), new Vector2(0.5f, 0f), false);
-            // The seagull stands on the pier at the scene's left, its feet on the boards (its feet are at the bottom of its
-            // picture, 38% across).
-            float gh = 374f, gw = gh * JAsp("jump_seagull_point", 0.79f);
-            JImg(view, "Seagull", "jump_seagull_point", Vector2.zero, new Vector2(190f - gw * 0.38f + gw * 0.5f, 52f + gh * 0.5f), new Vector2(gw, gh));
+            // It fills the card's top inside the gold rim and goes on under the cream box.
+            var view = JScene(card, "jump_intro_scene", JTop(-47f, 713f), new Vector2(0f, 713f), new Vector2(0.5f, 0f));
+            // The seagull stands on the pier at the scene's left, its feet on the boards, 22.5% across the picture and 69% down
+            // (its feet are at the bottom of its own picture, 38% across); the picture is as wide as the scene here.
+            float sw = view.sizeDelta.x, sh = view.sizeDelta.y, ph = sw / JAsp("jump_intro_scene", 0.977f);
+            float gh = 374f * sw / 825f, gw = gh * JAsp("jump_seagull_point", 0.79f);
+            JImg(view, "Seagull", "jump_seagull_point", Vector2.zero, new Vector2(sw * 0.225f - gw * 0.38f + gw * 0.5f, sh - ph * 0.69f + gh * 0.5f), new Vector2(gw, gh));
             _jumpIntroStageTxt = JRibbon(card, "Stage 1", new Vector2(0f, -697f), 518f, 52);
 
             // The cream half under the scene.
@@ -199,6 +200,7 @@ namespace BoomSmash
             var plate = JImg(page.transform, "Finding", "jump_title_plate", new Vector2(0.5f, 1f), new Vector2(0f, -530f), new Vector2(pw, pw / JAsp("jump_title_plate", 4.14f)));
             var finding = MakeTxt(plate.transform, "Txt", "Finding Players...", 50, Color.white);
             _jumpMatchTitle = finding;
+            finding.gameObject.AddComponent<BSArcText>();
             Stretch(finding.rectTransform, pw * 0.17f, 28f, pw * 0.17f, 24f);
             JFit(finding, 30);
 

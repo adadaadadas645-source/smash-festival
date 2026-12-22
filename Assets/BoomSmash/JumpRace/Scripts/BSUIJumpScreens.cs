@@ -52,6 +52,7 @@ namespace BoomSmash
             titleTxt = MakeTxt(plate.transform, "Title", title, 92, JumpGold);
             Stretch(titleTxt.rectTransform, pw * 0.13f, 46f, pw * 0.13f, 20f); // the plate's blue middle sits above its ribbon tails
             JFit(titleTxt, 40);
+            titleTxt.gameObject.AddComponent<BSArcText>();
 
             if (onClose != null)
             {
@@ -128,33 +129,52 @@ namespace BoomSmash
             JImg(parent, "Logo", art, new Vector2(0.5f, 1f), pos, new Vector2(width, width / JAsp(art, 2f)));
         }
 
-        static Sprite _jumpRound;
+        static Sprite _jumpSceneMask;
 
-        /// A drawn scene in a rounded window of the card with a thin gold rim, as the designs frame their pictures. It covers
-        /// the window, and where it must be cut, it is cut round <paramref name="focus"/> (0..1 across and down the picture), so
+        /// White with its top corners rounded to <paramref name="radius"/> and its bottom ones square, sliced so the corners
+        /// keep their size whatever the scene's.
+        static Sprite CreateTopRoundedSprite(int w, int h, int radius)
+        {
+            var tex = new Texture2D(w, h, TextureFormat.RGBA32, false) { filterMode = FilterMode.Bilinear, wrapMode = TextureWrapMode.Clamp };
+            var px = new Color32[w * h];
+            float r = radius;
+            for (int y = 0; y < h; y++)
+                for (int x = 0; x < w; x++)
+                {
+                    float dx = x < r ? r - x - 0.5f : (x > w - 1 - r ? x + 0.5f - (w - r) : 0f);
+                    float dy = y > h - 1 - r ? y + 0.5f - (h - r) : 0f;
+                    float a = dx > 0f && dy > 0f ? Mathf.Clamp01(r - Mathf.Sqrt(dx * dx + dy * dy) + 0.5f) : 1f;
+                    px[y * w + x] = new Color32(255, 255, 255, (byte)Mathf.RoundToInt(a * 255f));
+                }
+            tex.SetPixels32(px);
+            tex.Apply();
+            return Sprite.Create(tex, new Rect(0, 0, w, h), new Vector2(0.5f, 0.5f), 100f, 0, SpriteMeshType.FullRect, new Vector4(radius + 2, 1, radius + 2, radius + 2));
+        }
+
+        /// A drawn scene filling the card's top inside its gold rim, as the designs frame their pictures. It covers the window, and where it must be cut, it is cut round <paramref name="focus"/> (0..1 across and down the picture), so
         /// a face or a chest is never cut off.
         RectTransform JScene(Transform card, string art, Vector2 pos, Vector2 size, Vector2 focus, bool goldRim = true)
         {
-            // The scene always sits inside the card frame's gold rim (52 wide on every side, its inner corners rounded), with a
-            // little blue showing between: never over the rim, as on the user's references.
-            if (_jumpRound == null) _jumpRound = CreateRoundedSprite(128, 128, 60, false);
-            const float inset = 60f;
+            // As on the user's references, the scene fills the card's top from the frame's gold rim on one side to the one on
+            // the other and up to the rim's top under the title plate, its top corners following the rim's own inner curve (the
+            // frame is drawn 1:1, its rim 48 wide at the sides, 47 at the top, its inner corners a 114 circle): no blue around it.
+            // Only its lower edge is where the card asks, and that is under the cream box or the next thing on the card.
+            if (_jumpSceneMask == null) _jumpSceneMask = CreateTopRoundedSprite(256, 256, 114);
+            const float side = 48.5f, head = 47f;
             float cardW = card is RectTransform crt ? crt.sizeDelta.x : 0f;
-            if (cardW > 0f && size.x > cardW - 2f * inset) size.x = cardW - 2f * inset;
-            float topEdge = pos.y + size.y * 0.5f;
-            if (topEdge > -inset) { size.y -= topEdge + inset; pos.y = -inset - size.y * 0.5f; }
-            if (goldRim)
-            {
-                var rim = MakePanel(card, "SceneRim", _jumpRound, new Color(1f, 0.80f, 0.22f));
-                rim.raycastTarget = false;
-                Center(rim.rectTransform, new Vector2(0.5f, 1f), pos, size + new Vector2(12f, 12f));
-            }
+            if (cardW > 0f) size.x = cardW - 2f * side;
+            float bottom = pos.y - size.y * 0.5f;
+            size.y = -head - bottom;
+            pos = new Vector2(0f, -head - size.y * 0.5f);
 
-            var window = MakePanel(card, "Scene", _jumpRound, Color.white);
+            var window = MakePanel(card, "Scene", _jumpSceneMask, Color.white);
             window.raycastTarget = false;
             Center(window.rectTransform, new Vector2(0.5f, 1f), pos, size);
             window.gameObject.AddComponent<Mask>().showMaskGraphic = false;
             var view = window.rectTransform;
+            // The title, its crown and the card's buttons stay over the scene.
+            foreach (var n in new[] { "Crown", "TitlePlate", "Close", "Info" })
+                card.Find(n)?.SetAsLastSibling();
 
             var img = MakeArt(view, "Art", "Festival/" + art, Color.white, false);
             img.raycastTarget = false;
@@ -421,7 +441,7 @@ namespace BoomSmash
             _jumpOver = JumpCard(root, "JumpOver", "Race Over", 961f, 1515f, CloseJumpOver, out var card, out _, -60f, 520f, 138f, 760f, -17f);
             var close = card.Find("Close") as RectTransform;
             if (close != null) Center(close, new Vector2(1f, 1f), new Vector2(-71f, -35f), new Vector2(112f, 112f));
-            JScene(card, "jump_raceover_scene", JTop(Y(455f), 657f), new Vector2(869f, 657f), new Vector2(0.5f, 0.5f), false);
+            JScene(card, "jump_raceover_scene", JTop(-47f, 708f), new Vector2(0f, 708f), new Vector2(0.5f, 0.5f));   // down under the cream box
             card.Find("TitlePlate")?.SetAsLastSibling();
             card.Find("Crown")?.SetSiblingIndex(card.Find("TitlePlate").GetSiblingIndex());
             if (close != null) close.SetAsLastSibling();
@@ -534,7 +554,7 @@ namespace BoomSmash
             _jumpUnlockCard = card;
             var close = card.Find("Close") as RectTransform;
             if (close != null) Center(close, new Vector2(1f, 1f), new Vector2(-66f, -23f), new Vector2(110f, 110f));
-            JScene(card, "jump_unlock_scene", JTop(Y(325f), 639f), new Vector2(882f, 639f), new Vector2(0.5f, 0.5f), false);
+            JScene(card, "jump_unlock_scene", JTop(-47f, 853f), new Vector2(0f, 853f), new Vector2(0.5f, 0.5f));   // its water fades into the card's blue behind the stages
             // The scene sits under the title plate's ribbon tails, as on the reference.
             card.Find("TitlePlate")?.SetAsLastSibling();
             card.Find("Crown")?.SetSiblingIndex(card.Find("TitlePlate").GetSiblingIndex());
@@ -625,7 +645,7 @@ namespace BoomSmash
             // The close button at the end of the title plate.
             Center((RectTransform)card.Find("Close"), new Vector2(1f, 1f), new Vector2(-58f, 20f), new Vector2(108f, 108f));
 
-            JScene(card, "jump_ended_scene", JTop(-100f, 796f), new Vector2(849f, 796f), new Vector2(0.5f, 0.5f), false);
+            JScene(card, "jump_ended_scene", JTop(-47f, 918f), new Vector2(0f, 918f), new Vector2(0.5f, 0.5f));   // down under the cream box
             float aw = 300f;
             JImg(card, "Alarm", "jump_icon_alarm", top, new Vector2(0f, -848f), new Vector2(aw, aw / JAsp("jump_icon_alarm", 1.56f)));
 
