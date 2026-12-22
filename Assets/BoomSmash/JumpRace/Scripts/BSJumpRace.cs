@@ -5,14 +5,14 @@ namespace BoomSmash
 {
     /// Jump Race: a 100-player seaside festival survival challenge across 3 stages (Design/ZiplamaYarisi).
     /// Beat the stage's levels in a row on the first try (7, 10, 15) to reach the Golden Festival Stage and win a share of
-    /// its grand prize (2500, 5000, 10000). Players drop out step by step until 3-5 are left on the last float.
+    /// its grand prize (1500, 3500, 5000). Players drop out step by step until 3-5 are left on the last float.
     /// Failing drops the player into the sea and starts a 30-minute cooldown before they can join a new race with the bots.
     /// A round won leaves its prize waiting for the home page, where it is shown like the month's prizes.
     public static class BSJumpRace
     {
         public const int TotalPlayers = 100;
         public const int CooldownMinutes = 30;
-        public static readonly int[] StagePrizes = { 2500, 5000, 10000 };
+        public static readonly int[] StagePrizes = { 1500, 3500, 5000 };
         public static readonly int[] StageSteps = { 7, 10, 15 };
         public const int MaxSteps = 15;
         public static int StageCount => StagePrizes.Length;

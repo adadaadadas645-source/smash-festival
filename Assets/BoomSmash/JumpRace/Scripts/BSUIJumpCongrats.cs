@@ -203,14 +203,21 @@ namespace BoomSmash
             _jumpUnlockStage.text = $"Stage {next + 1}";
             _jumpUnlockLevels.text = $"{BSJumpRace.StepsOf(next)} Levels";
             _jumpUnlockPrize.text = $"{BSJumpRace.PrizeOf(next)} Grand Prize";
+            // As on the reference: done stages ticked, the new one larger and glowing, the later ones locked; none greyed.
             for (int i = 0; i < 3; i++)
             {
                 bool done = i < next, open = i == next;
-                _jumpUnlockNodes[i].color = open ? Color.white : new Color(0.85f, 0.85f, 0.9f, 1f);
-                _jumpUnlockNodes[i].rectTransform.localScale = Vector3.one * (open ? 1.12f : 0.92f);
+                _jumpUnlockNodes[i].color = Color.white;
+                _jumpUnlockNodes[i].rectTransform.localScale = Vector3.one;
                 _jumpUnlockMarks[i].gameObject.SetActive(!open);
                 _jumpUnlockMarks[i].sprite = Fest(done ? JumpArt("jump_icon_check", "icon_check") : JumpArt("jump_icon_lock", "btn_booster_locked"));
+                _jumpUnlockMarks[i].rectTransform.sizeDelta = done ? new Vector2(88f, 88f) : new Vector2(76f, 98f);
             }
+            _jumpUnlockGlow.rectTransform.anchoredPosition = new Vector2(_jumpUnlockNodes[next].rectTransform.anchoredPosition.x, _jumpUnlockGlow.rectTransform.anchoredPosition.y);
+            // The whole card fits a shorter screen: its crown to its bottom is about 1912 units on a 1080 wide one.
+            float fit = _canvasRt != null ? Mathf.Min(1f, (_canvasRt.rect.height - 40f) / 1912f) : 1f;
+            _jumpUnlockCard.localScale = new Vector3(fit, fit, 1f);
+            _jumpUnlockCard.anchoredPosition = new Vector2(0f, -110f * fit);
             _pendingJumpCoins = 0;
             OpenCard(_jumpUnlock);
             _jumpUnlock.transform.SetAsLastSibling();

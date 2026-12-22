@@ -63,7 +63,8 @@ namespace BoomSmash
         // players stand on its visible boards (JumpPierPos); the picture itself sits a little further out (JumpPierArtPos).
         // Both as set for a 1080 wide screen; FitJumpBoard moves them with the screen's left edge, so that on every phone
         // and tablet the pier comes in from the left edge the same way.
-        static readonly Vector2 JumpPierBase = new Vector2(-300f, -760f);
+        // The player stands on the pier's planks near its flag post; the others line up along the planks to the left.
+        static readonly Vector2 JumpPierBase = new Vector2(-282f, -825f);
         static readonly Vector2 JumpPierArtBase = new Vector2(-400f, -830f);
         Vector2 _jumpPierShift;
         Vector2 JumpPierPos => JumpPierBase + _jumpPierShift;
@@ -846,9 +847,11 @@ namespace BoomSmash
                 Vector2 at;
                 if (step == 0)
                 {
-                    // On the pier, a pile behind the player's own tile, fanned up and to the left: the further back, the higher.
-                    int deep = i / 2 + 1, col = i % 2;
-                    at = center + new Vector2(-26f * deep + col * 60f, 18f * deep + col * 6f);
+                    // On the pier's planks, in two rows to the player's left: the front row level with the player, the back row
+                    // a little higher and half a tile across, so all stand on the boards. Back ones drawn first.
+                    bool back = i >= 4;
+                    int slot = back ? i - 4 : i;
+                    at = center + (back ? new Vector2(-38f - 72f * slot, 34f) : new Vector2(-74f - 72f * slot, -8f));
                     rt.SetAsFirstSibling();
                 }
                 else

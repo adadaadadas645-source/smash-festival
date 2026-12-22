@@ -486,48 +486,100 @@ namespace BoomSmash
             return t;
         }
 
-        /// Design 13: the next stage's chest with its lock open, the three stages, its levels and grand prize.
+        RectTransform _jumpUnlockCard;
+        Image _jumpUnlockGlow;
+
+        /// Laid out as the user's reference for this card (Design/ZiplamaYarisi/20_stage_unlocked_ref.png), measured from it at
+        /// 1.152 canvas units to its pixel: the title under its crown, the open lock over the stage's chest, the three stages
+        /// (done ticked, the new one glowing, the last locked), the cream box with "Stage N" between laurels, its levels and grand
+        /// prize, Start Next Stage, Later, and the flowers in the bottom corners.
         void BuildJumpUnlock(Transform root)
         {
-            _jumpUnlock = JumpCard(root, "JumpUnlock", "Stage Unlocked!", 860f, 1550f, () => CloseJumpCards(), out var card, out _);
-            JScene(card, "jump_unlock_scene", JTop(-100f, 596f), new Vector2(752f, 596f), new Vector2(0.5f, 0.4f));
+            const float k = 1.152f, w = 961f, h = 1659f;
+            float Y(float px) => -(px - 250f) * k;   // a height on the reference, from the card's top
+            float X(float px) => (px - 425f) * k;    // a place across the reference, from the card's middle
+            _jumpUnlock = JumpCard(root, "JumpUnlock", "Stage Unlocked!", w, h, () => CloseJumpCards(), out var card, out _, -110f, 634f, 155f, 703f, -14f);
+            _jumpUnlockCard = card;
+            var close = card.Find("Close") as RectTransform;
+            if (close != null) Center(close, new Vector2(1f, 1f), new Vector2(-66f, -23f), new Vector2(110f, 110f));
+            JScene(card, "jump_unlock_scene", JTop(Y(325f), 639f), new Vector2(882f, 639f), new Vector2(0.5f, 0.5f), false);
+            // The scene sits under the title plate's ribbon tails, as on the reference.
+            card.Find("TitlePlate")?.SetAsLastSibling();
+            card.Find("Crown")?.SetSiblingIndex(card.Find("TitlePlate").GetSiblingIndex());
+            if (close != null) close.SetAsLastSibling();
 
-            // The three stages in a row: done ones ticked, the new one bright, the later one locked.
-            var row = new GameObject("Stages", typeof(RectTransform)).GetComponent<RectTransform>();
-            row.SetParent(card, false);
-            Center(row, new Vector2(0.5f, 1f), new Vector2(0f, -814f), new Vector2(700f, 200f));
-            float link = 170f;
+            // The three stages, linked.
+            float ny = Y(980f);
             for (int i = 0; i < 2; i++)
-                JImg(row, "Link" + i, "jump_stage_link", new Vector2(0.5f, 0.5f), new Vector2((i - 0.5f) * 230f, 0f), new Vector2(link, link / JAsp("jump_stage_link", 5.9f)));
+                JImg(card, "Link" + i, "jump_stage_link", new Vector2(0.5f, 1f), new Vector2((i - 0.5f) * 283f, ny + 4f), new Vector2(130f, 130f / JAsp("jump_stage_link", 5.9f)));
+            _jumpUnlockGlow = JImg(card, "Glow", "jump_reward_glow", new Vector2(0.5f, 1f), new Vector2(0f, ny + 6f), new Vector2(360f, 360f));
+            _jumpUnlockGlow.color = new Color(1f, 0.92f, 0.55f, 0.6f);
+            float[] nx = { X(178f), 0f, X(668f) };
             for (int i = 0; i < 3; i++)
             {
-                var node = JImg(row, "Node" + i, "jump_stage_node", new Vector2(0.5f, 0.5f), new Vector2((i - 1) * 230f, 0f), new Vector2(184f, 184f));
+                float size = i == 1 ? 232f : 214f;
+                var node = JImg(card, "Node" + i, "jump_stage_node", new Vector2(0.5f, 1f), new Vector2(nx[i], ny), new Vector2(size, size * 1192f / 1096f));
                 _jumpUnlockNodes[i] = node;
-                JImg(node.transform, "Chest", "jump_chest_" + (i + 1), new Vector2(0.5f, 0.5f), new Vector2(0f, 4f), new Vector2(126f, 126f / JAsp("jump_chest_1", 1.33f)));
-                _jumpUnlockMarks[i] = JImg(node.transform, "Mark", "jump_icon_check", new Vector2(0.5f, 0f), new Vector2(50f, 22f), new Vector2(70f, 70f));
+                float cw = size * 0.8f;
+                JImg(node.transform, "Chest", "jump_chest_" + (i + 1), new Vector2(0.5f, 0.5f), new Vector2(0f, -size * 0.06f), new Vector2(cw, cw / JAsp("jump_chest_1", 1.33f)));
+                _jumpUnlockMarks[i] = JImg(node.transform, "Mark", "jump_icon_check", new Vector2(0.5f, 0.5f), new Vector2(size * 0.29f, -size * 0.36f), new Vector2(88f, 88f));
             }
 
-            var box = JBox(card, "Next", JTop(-924f, 300f), new Vector2(760f, 300f));
-            float lw = 64f, lh = lw / JAsp("jump_laurel", 0.62f);
-            JImg(box, "LaurelL", "jump_laurel", new Vector2(0.5f, 1f), new Vector2(-140f, -62f), new Vector2(lw, lh));
-            JImg(box, "LaurelR", "jump_laurel", new Vector2(0.5f, 1f), new Vector2(140f, -62f), new Vector2(lw, lh)).rectTransform.localScale = new Vector3(-1f, 1f, 1f);
-            _jumpUnlockStage = JText(box, "Stage", "Stage 2", 62, Navy, new Vector2(0f, -62f), new Vector2(240f, 76f));
-            _jumpUnlockLevels = JPill(box, "Levels", "jump_icon_levels", "10 Levels", new Vector2(0f, -150f), new Vector2(520f, 82f), 34);
-            _jumpUnlockPrize = JPill(box, "Prize", "icon_coin", "5000 Grand Prize", new Vector2(0f, -244f), new Vector2(520f, 82f), 34);
+            // The cream box: "Stage N" on its navy plate between laurels, the levels and the grand prize.
+            var box = JBox(card, "Next", JTop(Y(1120f), 369f), new Vector2(864f, 369f));
+            float lw = 104f, lh = lw / JAsp("jump_laurel", 0.62f);
+            JImg(box, "LaurelL", "jump_laurel", new Vector2(0.5f, 1f), new Vector2(X(205f), -37f), new Vector2(lw, lh)).rectTransform.localRotation = Quaternion.Euler(0f, 0f, 18f);
+            var lr = JImg(box, "LaurelR", "jump_laurel", new Vector2(0.5f, 1f), new Vector2(X(645f), -37f), new Vector2(lw, lh)).rectTransform;
+            lr.localScale = new Vector3(-1f, 1f, 1f);
+            lr.localRotation = Quaternion.Euler(0f, 0f, -18f);
+            var plate = JImg(box, "StagePlate", "jump_stage_plate", new Vector2(0.5f, 1f), new Vector2(0f, -37f), new Vector2(415f, 109f));
+            _jumpUnlockStage = MakeTxt(plate.transform, "Txt", "Stage 2", 62, Color.white);
+            Stretch(_jumpUnlockStage.rectTransform, 40f, 10f, 40f, 12f);
+            JFit(_jumpUnlockStage, 36);
+            _jumpUnlockLevels = UnlockPill(box, "Levels", "jump_icon_levels", "10 Levels", -161f);
+            _jumpUnlockPrize = UnlockPill(box, "Prize", "icon_coin", "3500 Grand Prize", -270f);
 
-            JBtn(card, "Start", "btn_green_large", "Start Next Stage", 54, JTop(-1250f, 150f), new Vector2(600f, 150f), () =>
+            JBtn(card, "Start", "btn_green_large", "Start Next Stage", 64, JTop(Y(1455f), 144f), new Vector2(714f, 144f), () =>
             {
                 HideNow(_jumpUnlock);
                 if (_jumpTrack.activeSelf) HideNow(_jumpTrack);
                 _pendingJumpCoins = 0; // already in the counter; the next stage's search covers the page
                 JoinJumpRace();
             });
-            var later = MakeTxt(card, "Later", "Later", 40, Color.white);
-            Center(later.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -1440f), new Vector2(260f, 64f));
+            float ly = Y(1622f);
+            for (int side = -1; side <= 1; side += 2)
+            {
+                var line = MakePanel(card, "LaterLine", null, new Color(1f, 0.82f, 0.25f, 1f), false);
+                line.raycastTarget = false;
+                Center(line.rectTransform, new Vector2(0.5f, 1f), new Vector2(side * 168f, ly), new Vector2(116f, 7f));
+            }
+            var later = MakeTxt(card, "Later", "Later", 44, Color.white);
+            Center(later.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, ly), new Vector2(200f, 70f));
             later.raycastTarget = true;
             var lb = later.gameObject.AddComponent<Button>();
             lb.transition = Selectable.Transition.None;
             lb.onClick.AddListener(() => { BSAudioManager.Instance?.PlayUi("tap"); CloseJumpCards(); });
+
+            // The flowers in the bottom corners, once their picture is added (prompt 305).
+            if (Fest("jump_corner_flower") != null)
+            {
+                float fw = 200f, fh = fw / JAsp("jump_corner_flower", 1.2f);
+                JImg(card, "FlowerL", "jump_corner_flower", new Vector2(0f, 0f), new Vector2(100f, 118f), new Vector2(fw, fh));
+                JImg(card, "FlowerR", "jump_corner_flower", new Vector2(1f, 0f), new Vector2(-100f, 118f), new Vector2(fw, fh)).rectTransform.localScale = new Vector3(-1f, 1f, 1f);
+            }
+        }
+
+        /// A cream pill on the unlock card: its icon large at the left, the words in the middle.
+        Text UnlockPill(Transform box, string name, string icon, string text, float y)
+        {
+            var pill = MakeBar(box, name, "jump_stat_pill");
+            pill.raycastTarget = false;
+            Center(pill.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, y), new Vector2(657f, 88f));
+            JImg(pill.transform, "Icon", icon, new Vector2(0f, 0.5f), new Vector2(86f, 2f), new Vector2(96f, 96f));
+            var t = MakeTxt(pill.transform, "Txt", text, 48, Navy, TextAnchor.MiddleCenter, false);
+            Stretch(t.rectTransform, 140f, 4f, 60f, 2f);
+            JFit(t, 28);
+            return t;
         }
 
         /// Designs 18, 07: the festival at night, "You Won!", the champion's stage with the winners, the shared prize and Claim.
@@ -671,21 +723,8 @@ namespace BoomSmash
             yield return new WaitForSecondsRealtime(0.25f);
             if (round < BSJumpRace.StageCount)
             {
-                // The next stage opens (design 13); the coins fly once the cards are gone.
-                int next = Mathf.Clamp(round, 0, BSJumpRace.StageCount - 1);
-                _jumpUnlockStage.text = $"Stage {next + 1}";
-                _jumpUnlockLevels.text = $"{BSJumpRace.StepsOf(next)} Levels";
-                _jumpUnlockPrize.text = $"{BSJumpRace.PrizeOf(next)} Grand Prize";
-                for (int i = 0; i < 3; i++)
-                {
-                    bool done = i < next, open = i == next;
-                    _jumpUnlockNodes[i].color = open ? Color.white : new Color(0.85f, 0.85f, 0.9f, 1f);
-                    _jumpUnlockNodes[i].rectTransform.localScale = Vector3.one * (open ? 1.12f : 0.92f);
-                    _jumpUnlockMarks[i].gameObject.SetActive(!open);
-                    _jumpUnlockMarks[i].sprite = Fest(done ? JumpArt("jump_icon_check", "icon_check") : JumpArt("jump_icon_lock", "btn_booster_locked"));
-                }
-                OpenCard(_jumpUnlock);
-                _jumpUnlock.transform.SetAsLastSibling();
+                // The next stage opens; the coins fly once the cards are gone.
+                OpenJumpUnlock(round);
                 _pendingJumpCoins = coins;
             }
             else
