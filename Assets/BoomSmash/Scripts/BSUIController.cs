@@ -578,12 +578,18 @@ namespace BoomSmash
 
         GameObject _showWall;
 
-        /// A page on its way in (still fading up).
+        readonly System.Collections.Generic.Dictionary<GameObject, float> _arrivingSince = new System.Collections.Generic.Dictionary<GameObject, float>();
+
+        /// A page on its way in (still fading up). Never longer than a second: a page left half faded by mistake must not
+        /// hold every tap.
         bool Arriving(GameObject page)
         {
-            if (page == null || !page.activeSelf) return false;
-            var g = page.GetComponent<CanvasGroup>();
-            return g != null && g.blocksRaycasts && g.alpha < 0.98f;
+            if (page == null) return false;
+            var g = page.activeSelf ? page.GetComponent<CanvasGroup>() : null;
+            bool fading = g != null && g.blocksRaycasts && g.alpha < 0.98f;
+            if (!fading) { _arrivingSince.Remove(page); return false; }
+            if (!_arrivingSince.TryGetValue(page, out float since)) _arrivingSince[page] = since = Time.unscaledTime;
+            return Time.unscaledTime - since < 1f;
         }
 
         /// While the game shows something by itself (the ducks and the climbs after a win, the Duck Race's page climbing, the

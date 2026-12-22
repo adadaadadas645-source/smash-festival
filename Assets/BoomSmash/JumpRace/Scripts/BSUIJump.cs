@@ -715,6 +715,33 @@ namespace BoomSmash
             BSAudioManager.Instance?.PlayUi("tap");
             FadeOut(_jumpMatch, ShadeOut);
             OpenJumpTrack(autoPlay: false);
+            // On the pier the players arrive one by one, a light tap in the hand for each.
+            if (BSJumpRace.Step == 0) StartCoroutine(PierArrive());
+        }
+
+        bool _jumpPierArriving;
+
+        IEnumerator PierArrive()
+        {
+            _jumpPierArriving = true;
+            var come = new List<RectTransform>();
+            for (int i = 0; i < _jumpBotTokens.Count; i++)
+                if (_jumpBotTokens[i].gameObject.activeSelf) come.Add(_jumpBotTokens[i]);
+            come.Reverse();                       // the far end of the pier first, the player last
+            come.Add(_jumpMyToken);
+            foreach (var t in come) t.localScale = Vector3.zero;
+            yield return new WaitForSecondsRealtime(0.3f);
+            for (int i = 0; i < come.Count && _jumpTrack.activeSelf; i++)
+            {
+                StartCoroutine(PopInTile(come[i]));
+                bool me = come[i] == _jumpMyToken;
+                if (me) BSAudioManager.Instance?.Knock(0.45f);
+                else BSAudioManager.Instance?.Knock(0.22f);
+                BSAudioManager.Instance?.PlayUi("tap");
+                yield return new WaitForSecondsRealtime(me ? 0.25f : 0.12f);
+            }
+            foreach (var t in come) if (t != null) t.localScale = Vector3.one;
+            _jumpPierArriving = false;
         }
 
         // ------------------------------------------------------------------ The race track
@@ -1201,7 +1228,7 @@ namespace BoomSmash
 
         void OnJumpTapToHome()
         {
-            if (_jumpBusy || !_jumpTrack.activeSelf) return;
+            if (_jumpBusy || _jumpPierArriving || !_jumpTrack.activeSelf) return;
             BSAudioManager.Instance?.PlayUi("tap");
             _jumpTrackPlayBtn.SetActive(false);
             FadeOut(_jumpTrack, PageFade);

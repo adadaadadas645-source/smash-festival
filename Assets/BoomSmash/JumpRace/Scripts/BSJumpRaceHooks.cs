@@ -15,7 +15,10 @@ namespace BoomSmash
         partial void FeatureShowing(ref bool showing)
         {
             if (_jumpIntro == null) return;
-            if (_jumpBusy || _jumpBadgeRun || _jumpBadgeWait > 0.05f || _jumpAutoWait > 0.05f || _jumpPushWait > 0.4f) showing = true;
+            // Busy, but not while a screen waits for its own tap (Finding Players' and the race's Tap to Continue, Tap to Claim):
+            // those taps must get through.
+            bool waitsForTap = _jumpMatchReady || _jumpTrackTapToClose || _jumpTrackTapToClaim;
+            if ((_jumpBusy && !waitsForTap) || _jumpPierArriving || _jumpBadgeRun || _jumpBadgeWait > 0.05f || _jumpAutoWait > 0.05f || _jumpPushWait > 0.4f) showing = true;
             // A race page still coming in.
             foreach (var p in new[] { _jumpIntro, _jumpMatch, _jumpTrack, _jumpOver, _jumpUnlock, _jumpEnded, _jumpCongrats })
                 if (Arriving(p)) { showing = true; return; }
