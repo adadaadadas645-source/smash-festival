@@ -98,6 +98,7 @@ namespace BoomSmash.EditorTools
         public static void BuildAndroidTest() => BuildAndroid(false);
 
         /// For Google Play: the bundle, without All Levels and the perf files (SF_STORE). It leaves here unsigned by the owner.
+        [MenuItem("BoomSmash/Build Android (Google Play aab)")]
         public static void BuildAndroidStore() => BuildAndroid(true);
 
         /// The same as a Gradle project, in the folder named after -exportTo.
