@@ -47,6 +47,8 @@ namespace BoomSmash.EditorTools
             { "jump_hud_bar",        new Vector4(130, 130, 130, 130) },
             { "jump_progress_track", new Vector4(60, 0, 60, 0) },
             { "jump_progress_fill",  new Vector4(60, 0, 60, 0) },
+            // The Update card (Design/guncelleme_ekrani.md): the top with the picture window keeps its shape, the blue under it stretches
+            { "update_panel_frame",  new Vector4(120, 130, 120, 720) },
         };
 
         const string GameplayDir = "Assets/BoomSmash/Resources/Gameplay/";

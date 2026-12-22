@@ -92,6 +92,7 @@ namespace BoomSmash
             _it = go.AddComponent<BSBackend>();
             _it.Sync();
             _it.StartCoroutine(_it.AskAds());
+            _it.StartCoroutine(_it.AskVersion());
         }
 
         /// The ads' ids and numbers, once a launch; until they come nothing is shown.
@@ -110,6 +111,7 @@ namespace BoomSmash
             else BSNotifications.OnReturn();
             // Was the account opened on another phone meanwhile?
             if (!away && Username.Length > 0) _meAt = -9999f;
+            if (!away) AskVersionAgain();
             Sync();
         }
 
