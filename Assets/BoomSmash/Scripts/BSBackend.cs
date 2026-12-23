@@ -105,6 +105,9 @@ namespace BoomSmash
 
         static int Passed => Mathf.Max(0, PlayerPrefs.GetInt("bs_level", 1) - 1);
 
+        /// Closed from the game itself: the reminders are set as when it goes to the background.
+        void OnApplicationQuit() => BSNotifications.OnLeave();
+
         void OnApplicationPause(bool away)
         {
             if (away) BSNotifications.OnLeave();

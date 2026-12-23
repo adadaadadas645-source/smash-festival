@@ -39,6 +39,8 @@ namespace BoomSmash
         /// Something was won in the race of now: what is kept of an earlier one does not count any more.
         static bool Joined => PlayerPrefs.GetInt(IdKey, -1) == Now;
         static int Mine => Joined ? PlayerPrefs.GetInt(DucksKey, 0) : 0;
+        /// The player has ducks in the race of now (the phone's "ends soon" reminder is only for them).
+        public static bool InRace => Mine > 0;
 
         /// The step of the multiplier the next level won is counted with.
         public static int Step => Joined ? Mathf.Clamp(PlayerPrefs.GetInt(StepKey, 0), 0, Multipliers.Length - 1) : 0;

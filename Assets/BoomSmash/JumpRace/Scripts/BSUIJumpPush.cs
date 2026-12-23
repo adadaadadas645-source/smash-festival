@@ -108,22 +108,22 @@ namespace BoomSmash
             BSNotifications.FeatureEvents += Add;
         }
 
-        static void Add(DateTime now, List<(DateTime when, string title, string body)> events)
+        static void Add(DateTime now, List<BSNotifications.Note> notes)
         {
             if (!BSJumpRace.Open) return;
-            var left = BSJumpRace.EventLeft;
-            // A new race each day: the next two.
-            for (int d = 0; d < 2; d++)
-                events.Add((BSNotifications.Daytime(now + left + TimeSpan.FromHours(24 * d)), "A new Jump Race has started! 🏝️",
-                    $"Jump from float to float and win up to {BSJumpRace.PrizeOf(BSJumpRace.StageCount - 1):N0} coins!"));
+            var next = now + BSJumpRace.EventLeft;
+            // A new race each day: each one in the week.
+            for (var at = next; at < now.AddDays(7); at = at.AddHours(24))
+                BSNotifications.NewEvent(notes, at, "A new Jump Race has started! 🏝️",
+                    $"Jump from float to float and win up to {BSJumpRace.PrizeOf(BSJumpRace.StageCount - 1):N0} coins!");
             var state = BSJumpRace.State;
-            // In the race: two hours before it ends.
+            // In the race: two hours before it ends (or the evening before, when that is in the night).
             if (state == BSJumpRace.RunState.Active && BSJumpRace.Step > 0)
-                BSNotifications.AddIfDay(events, now + left - TimeSpan.FromHours(2), "The Jump Race ends in 2 hours! ⏰",
+                BSNotifications.EndsSoon(notes, now, next, 2, "The Jump Race ends in {0}! ⏰",
                     $"You're on {BSJumpRace.Step}/{BSJumpRace.TotalSteps}. Jump to the prize before time runs out!");
             // Fallen in: when they may join again, if the race is still on then.
-            if (state == BSJumpRace.RunState.Cooldown && BSJumpRace.CooldownLeft < left)
-                BSNotifications.AddIfDay(events, now + BSJumpRace.CooldownLeft, "Ready to jump again! 🏝️", "The Jump Race is waiting. Join and reach the grand prize!");
+            if (state == BSJumpRace.RunState.Cooldown && BSJumpRace.CooldownLeft < BSJumpRace.EventLeft)
+                BSNotifications.Soon(notes, now + BSJumpRace.CooldownLeft, "Ready to jump again! 🏝️", "The Jump Race is waiting. Join and reach the grand prize!");
         }
     }
 }
