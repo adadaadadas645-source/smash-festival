@@ -5,7 +5,7 @@ namespace BoomSmash
 {
     /// Jump Race: a 100-player seaside festival survival challenge across 3 stages (Design/ZiplamaYarisi).
     /// Beat the stage's levels in a row on the first try (7, 10, 15) to reach the Golden Festival Stage and win a share of
-    /// its grand prize (1500, 3500, 5000). Players drop out step by step until 3-6 are left on the last float.
+    /// its grand prize (1500, 3500, 5000). Players drop out step by step until 3-12 are left on the last float.
     /// Failing drops the player into the sea and starts a 30-minute cooldown before they can join a new race with the bots.
     /// A round won leaves its prize waiting for the home page, where it is shown like the month's prizes.
     public static class BSJumpRace
@@ -123,8 +123,9 @@ namespace BoomSmash
         public static int PrizeOf(int stage) => StagePrizes[Mathf.Clamp(stage, 0, StagePrizes.Length - 1)];
 
         /// How many are left on the last float, decided at the last jump by the coins the player holds then: short of coins,
-        /// fewer share the grand prize (a bigger share); with plenty, more. The same steps as the races' prizes (BSPrizeScale).
-        public static int LastFloat(int coins) => coins < 1000 ? 3 : coins < 3000 ? 4 : coins < 8000 ? 5 : 6;
+        /// few share the grand prize (a big share); with plenty, many (Dec 23 2026, on the owner's word: a player with 2000
+        /// coins shares 5000 among 10, 500 each). Under 1000: 3, under 2000: 5, under 5000: 10, more: 12.
+        public static int LastFloat(int coins) => coins < 1000 ? 3 : coins < 2000 ? 5 : coins < 5000 ? 10 : 12;
 
         /// True when the player won a level and the jump animation on the track has not been shown yet.
         public static bool JumpWaits => State == RunState.Active && Step > ShownStep && !PendingFall;
@@ -166,14 +167,16 @@ namespace BoomSmash
             PlayerPrefs.Save();
         }
 
-        /// From 100 down step by step, whatever the stage's length, until only 3-6 are left on the last float (LastFloat).
+        /// From 100 down step by step, whatever the stage's length, until only 3-12 are left on the last float (LastFloat).
+        /// Before it, always a few more than the last float will hold (two more each step from the end), so it is reached.
         static int NextSurvivors(int current, int nextStep, int steps)
         {
-            int top = Mathf.Max(1, current - 1);
-            if (nextStep >= steps) return Mathf.Clamp(LastFloat(BSPrizeScale.CoinsNow), 1, top);
+            int top = Mathf.Max(1, current - 1), last = LastFloat(BSPrizeScale.CoinsNow);
+            if (nextStep >= steps) return Mathf.Clamp(last, 1, top);
             float left = 1f - nextStep / (float)steps;
-            int lo = Mathf.Clamp(Mathf.RoundToInt(4f + 88f * Mathf.Pow(left, 1.7f)), 1, top);
-            int hi = Mathf.Clamp(Mathf.RoundToInt(6f + 92f * Mathf.Pow(left, 1.5f)), lo, top);
+            int lo = Mathf.Max(Mathf.RoundToInt(4f + 88f * Mathf.Pow(left, 1.7f)), last + 2 * (steps - nextStep));
+            lo = Mathf.Clamp(lo, 1, top);
+            int hi = Mathf.Clamp(Mathf.Max(Mathf.RoundToInt(6f + 92f * Mathf.Pow(left, 1.5f)), lo + 2), lo, top);
             return UnityEngine.Random.Range(lo, hi + 1);
         }
 
