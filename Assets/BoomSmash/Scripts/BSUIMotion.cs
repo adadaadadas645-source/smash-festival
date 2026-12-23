@@ -117,10 +117,10 @@ namespace BoomSmash
         const float NavHigh = 214f, TabHigh = 286f; // on a phone with a plain lower edge
 
         RectTransform _menuPlay, _shopView;
-        /// The level button's height over the screen's lower edge, the bar and the home strip aside (Dec 23 2026: two steps
-        /// of 30 higher, 468 -> 528, on the owner's word). The canvas scales by width and height together, so it is the same
-        /// share of the screen on every phone and tablet, clear of the side badges at both edges.
-        const float PlayOverBar = 528f;
+        /// The level button's height over the screen's lower edge, the bar and the home strip aside (Dec 23 2026, on the
+        /// owner's word: two steps of 30 higher, then one back down: 468 -> 498). The canvas scales by width and height
+        /// together, so it is the same share of the screen on every phone and tablet, clear of the side badges at both edges.
+        const float PlayOverBar = 498f;
         float _navLift = -1f;
 
         /// Where the phone keeps a strip of its lower edge for itself (the home bar), all of it stands that much taller,
