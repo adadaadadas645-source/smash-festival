@@ -395,7 +395,7 @@ namespace BoomSmash
         /// The first cross: the card stays, the captain comes in and says what will be gone. With nothing to lose he has nothing to say.
         void TurnDownOffer()
         {
-            if (_failMove != null) return;
+            if (_failMove != null || _ballsComing > 0) return;
             if (!_failWarned && (_failDucks.activeSelf || _failBalloon.activeSelf))
             {
                 _failWarned = true;
@@ -465,7 +465,7 @@ namespace BoomSmash
 
         void ContinueLevel()
         {
-            if (_failMove != null) return;
+            if (_failMove != null || _ballsComing > 0) return;
             var gm = BSGameManager.Instance;
             if (!gm.Reviewing && gm.Coins < gm.NextContinueCost) { OpenShopOver(); return; }
             gm.ContinueWithCoins();
@@ -473,7 +473,7 @@ namespace BoomSmash
 
         void ContinueForVideo()
         {
-            if (_failMove != null) return;
+            if (_failMove != null || _ballsComing > 0) return;
             WatchAd(() => BSGameManager.Instance.ContinueForVideo());
         }
 

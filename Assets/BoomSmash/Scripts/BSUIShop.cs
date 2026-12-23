@@ -105,6 +105,7 @@ namespace BoomSmash
         // ---------------------------------------------------------------- shelves
 
         Text _shopDealLeft;
+        int _ballsComing; // offers bought under "Continue?" whose five balls are still on their way
 
         /// A bundle card's tag, over its top edge at the left.
         void ShelfTag(Transform card, string text, Color colour) => AddTag(card, text, colour, new Vector2(0f, 1f), new Vector2(200f, 4f), 300f, 34);
@@ -213,7 +214,17 @@ namespace BoomSmash
                 if (deal) { BSCampaign.Bought(pack.Id); CampaignBought(); }
                 BSAudioManager.Instance?.PlayUi("coinPile");
                 Action play = null;
-                if (pack.Balls > 0) play = () => BSGameManager.Instance.Continue();
+                if (pack.Balls > 0)
+                {
+                    // Paid for: until its coins are in the counter and the balls given, the card under it takes no tap
+                    // (a cross or coins then would lose the level, or spend coins, before the five balls come).
+                    _ballsComing++;
+                    play = () =>
+                    {
+                        _ballsComing = Mathf.Max(0, _ballsComing - 1);
+                        BSGameManager.Instance.Continue();
+                    };
+                }
                 ShowCoins(pack.Pile, pack.Id.StartsWith("coins") ? "+" + pack.Title : pack.Title + "!", pack.Coins, play);
                 RefreshPowers();
                 FillShop();
