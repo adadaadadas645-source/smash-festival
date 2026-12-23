@@ -172,16 +172,20 @@ namespace BoomSmash
             long.TryParse(PlayerPrefs.GetString("bs_life_timer", "0"), out _lifeTimerStart);
             WinStreak = Mathf.Max(0, PlayerPrefs.GetInt("bs_streak", 0));
             RocketCount = Mathf.Max(0, PlayerPrefs.GetInt("bs_rockets", 0)); // the first comes with its showing at level 5
-            // The app was closed in the middle of a try (out of balls with blocks still on the table, too): that one is lost,
-            // and the home page shows the Duck Race's multiplier and the balloon come down.
+            // The app was closed (or the phone let it go) in the middle of a level: before the first ball, while playing,
+            // out of balls on the "Continue?" card or while turning it down. That one is lost just as leaving it is:
+            // a life (not in unlimited lives) and the win streak go, and the home page shows the Duck Race's multiplier
+            // and the balloon come down. A level won or already counted lost has no open try left, so nothing goes twice.
             if (PlayerPrefs.GetInt(OpenTryKey, 0) == CurrentLevel)
             {
                 BSPerf.Log($"level {CurrentLevel} was left by closing the app: counted lost");
+                WinStreak = 0;
+                if (EndlessLivesSeconds == 0) Lives = Mathf.Max(0, Lives - 1);
                 BSDuckRace.Lost();
                 BSBalloon.Lost();
                 OnFeatureLevelLost();
                 PlayerPrefs.DeleteKey(OpenTryKey);
-                PlayerPrefs.Save();
+                SaveState();
             }
             else PlayerPrefs.DeleteKey(OpenTryKey);
         }
@@ -235,6 +239,15 @@ namespace BoomSmash
             PlayerPrefs.SetInt("bs_rockets", RocketCount);
             PlayerPrefs.Save();
         }
+
+        /// Sent to the background (home button, another app, the phone locked): what is open is written down now,
+        /// because the phone may close the app from there without another word.
+        void OnApplicationPause(bool away)
+        {
+            if (away) PlayerPrefs.Save();
+        }
+
+        void OnApplicationQuit() => PlayerPrefs.Save();
 
         void Update()
         {
@@ -352,6 +365,12 @@ namespace BoomSmash
             {
                 Debug.LogError("[BoomSmash] Failed to load level " + CurrentLevel);
                 return;
+            }
+            // From here the level is open: closing the app before it is won or lost costs a life too (see Awake).
+            if (!Reviewing)
+            {
+                PlayerPrefs.SetInt(OpenTryKey, CurrentLevel);
+                PlayerPrefs.Save();
             }
 
             Difficulty = data.difficulty;
@@ -805,7 +824,7 @@ namespace BoomSmash
         }
 
         const string TryLevelKey = "bs_try_level", TriesKey = "bs_tries";
-        /// The level of a try going on now (from its first ball until it is won or lost); still there when the app starts again,
+        /// The level open now (from its start until it is won or lost); still there when the app starts again,
         /// it was closed in the middle of one.
         const string OpenTryKey = "bs_try_open";
         bool _tryCounted;
