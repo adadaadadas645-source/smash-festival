@@ -524,6 +524,7 @@ namespace BoomSmash
         static void Fill(RankSlot slot, BSBackend.Row e)
         {
             slot.Avatar.sprite = Fest("avatar_" + e.avatar) ?? Fest("avatar_" + DefaultAvatar);
+            BSText.Keep(slot.Name);
             slot.Name.text = e.name;
             slot.Score.text = Coins(e.points);
         }

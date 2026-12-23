@@ -1,0 +1,293 @@
+# English<TAB>ja. Generated; one line a text, \n for a new line.
+Shop	ショップ
+Home	ホーム
+Leaderboard	ランキング
+Settings	設定
+Profile	プロフィール
+Music	音楽
+Sound	効果音
+Vibration	振動
+Exit	終了
+FULL	満タン
+Level {0}	レベル{0}
+Hard	ハード
+Super Hard	超ハード
+All Levels	全レベル
+Save Progress	進行を保存
+Restore Account	アカウント復元
+Restore Purchases	購入を復元
+Support	サポート
+Remove Account	アカウント削除
+Terms	規約
+Privacy	プライバシー
+Terms & Privacy	規約とプライバシー
+OK	OK
+Cancel	取消
+Remove	削除
+Save	保存
+Restore	復元
+Play	プレイ
+Account	アカウント
+Username	ユーザー名
+Password	パスワード
+Later	あとで
+Update	更新
+Use	使う
+Claim	受取
+Continue	続ける
+Leave	やめる
+Try Again	再挑戦
+Free	無料
+Refill	回復
+Life	ライフ
++1 Free	+1 無料
++1 {0}	+1 {0}
+Prize	賞品
+Rank	順位
+Top	上へ
+Bottom	下へ
+Week	週間
+Month	月間
+All Time	総合
+This Month	今月
+World	世界
+Country	国
+Finished	終了
+Bundles	パック
+Powers	パワー
+Coin Packs	コイン
+Free Gifts	無料ギフト
+Mystery Gift	ミステリー
+Player	プレイヤー
+Streak x{0}	連勝 x{0}
+Progress Saved	保存しました
+Welcome Back!	おかえり!
+Remove Account?	削除しますか?
+Account Removed	削除しました
+Could Not Remove	削除できません
+Account Moved	アカウント移動
+Purchase Failed	購入失敗
+Remove Ads	広告を削除
+Ads Removed!	広告削除完了!
+New Update!	アップデート!
+Update Required!	要アップデート!
+Your Name	名前
+More Lives!	ライフ追加!
+Welcome!	ようこそ!
+Accept & Play	同意してプレイ
+Continue?	続ける?
+Out of Balls!	ボール切れ!
+Level Failed!	失敗!
+Are You Sure?	本当に?
+Leave Level	レベル終了
+Congratulations!	おめでとう!
+Duck Race	アヒルレース
+Jump Race	ジャンプレース
+Captain's Balloon	キャプテンの気球
+Champion's Cup	王者カップ
+Weekly Champion	週間チャンピオン
+Race Over	レース終了
+Stage Unlocked!	ステージ解放!
+Event Ended	イベント終了
+Coming Soon	近日公開
+Coming soon!	近日公開!
+Join Race	参加する
+Grand Prize	大賞
+GRAND PRIZE	大賞
+Start Next Stage	次のステージ
+Back to Home	ホームへ
+Try again in	再挑戦まで
+Tap to Claim	タップで受取
+Tap to Continue	タップで続行
+Tap to continue	タップで続行
+You won!	勝利!
+Loading...	読み込み中...
+One moment...	少々お待ちを...
+Please wait...	お待ちください...
+Enter your name	名前を入力
+Rocket	ロケット
+Magic Wand	魔法の杖
+Giant Ball	巨大ボール
+Unlimited Balls	無限ボール
+Blast the stack with fireworks!	花火で山を吹き飛ばせ!
+Blast the stack with Rockets!	ロケットで山を吹き飛ばせ!
+Sprinkle magic and clear the topmost pieces!	魔法で一番上のピースを消そう!
+Fire a big, powerful ball!	大きく強力なボールを撃とう!
+Unlimited balls for 3 seconds!	3秒間ボール無限!
+Rocket x{0}	ロケット x{0}
+Magic Wand x{0}	魔法の杖 x{0}
+Giant Ball x{0}	巨大ボール x{0}
+Unlimited Balls x{0}	無限ボール x{0}
+{0} unlocks at Level {1}	{0}はレベル{1}で解放
+Tap the button to use:\n<color=#C9181F>{0}!</color>	ボタンをタップで使用:\n<color=#C9181F>{0}!</color>
+Starter Pack	スターター
+Power Pack	パワーパック
+Small Bundle	小パック
+Medium Bundle	中パック
+Large Bundle	大パック
+Comeback Offer	復帰セール
+Coin Offer	コインセール
+Magic Offer	魔法セール
+Giant Offer	巨大セール
+Unlimited Offer	無限セール
+Starter Pack!	スターター!
+Power Pack!	パワーパック!
+Small Bundle!	小パック!
+Medium Bundle!	中パック!
+Large Bundle!	大パック!
+Comeback Offer!	復帰セール!
+Coin Offer!	コインセール!
+Magic Offer!	魔法セール!
+Giant Offer!	巨大セール!
+Unlimited Offer!	無限セール!
+{0} Coins received!	{0}コイン獲得!
+{0} received!	{0}獲得!
+Your username is <color=#1C62D6>{0}</color>.\nOn a new phone, use Restore Account with your username and password.	ユーザー名は<color=#1C62D6>{0}</color>です。\n新しい端末では「アカウント復元」でユーザー名とパスワードを入力。
+Your username is <color=#1C62D6>{0}</color>.\nKeep your password safe: you need it on a new phone.	ユーザー名は<color=#1C62D6>{0}</color>です。\nパスワードは新しい端末で必要なので大切に。
+Choose a username and a password to play on a new phone. The username <color=#D9201A>can't be changed</color> later.	新しい端末で遊ぶためのユーザー名とパスワードを決めてね。ユーザー名は<color=#D9201A>後で変更できません</color>。
+Enter your username and password. This phone's progress <color=#D9201A>will be replaced</color> by your account's.	ユーザー名とパスワードを入力。この端末の進行はアカウントのもので<color=#D9201A>上書きされます</color>。
+Password: at least 4 characters.	パスワード:4文字以上。
+Your account is restored.\nThe game will now start again.	アカウントを復元しました。\nゲームを再起動します。
+This username is taken. Try another one.	このユーザー名は使用中。別の名前を試してね。
+You already have an account.	すでにアカウントがあります。
+Wrong username or password.	名前かパスワードが違います。
+Too many tries. Please wait 15 minutes.	試行回数が多すぎます。15分待ってね。
+No connection. Check your internet and try again.	接続なし。ネットを確認してね。
+This username is not allowed. Try another one.	このユーザー名は使えません。別の名前を試してね。
+Username: 3-12 letters or digits, no spaces (_ and . are fine).	ユーザー名:3〜12文字の英数字、空白なし(_ と . はOK)。
+Something went wrong. Please try again.	エラーが発生しました。もう一度試してね。
+This deletes your levels, coins, boosters, username and leaderboard places <color=#D9201A>for good</color>. It can't be undone.	レベル、コイン、パワー、ユーザー名、ランキングが<color=#D9201A>完全に</color>削除されます。元に戻せません。
+Everything is deleted.\nThe game starts again as a new player.	すべて削除しました。\n新しいプレイヤーとして始まります。
+Your account was opened on another phone. This phone starts a new game.\nTo play it here again, use Restore Account.	別の端末でアカウントが開かれました。この端末は新しいゲームになります。\nここで遊ぶには「アカウント復元」を使ってね。
+Choose a name to show\non the leaderboard!	ランキングに表示する\n名前を決めよう!
+Nice to meet you, {0}!	よろしくね、{0}!
+Before you play, please read and accept our Terms of Use and Privacy Policy.	プレイ前に利用規約とプライバシーポリシーを読んで同意してください。
+No ads between levels, forever!	レベル間の広告がずっとなし!
+Gift videos stay, only if you want them.	ギフト動画は見たい時だけ。
+Purchases restored!	購入を復元しました!
+Nothing to restore.	復元対象なし。
+Could not restore. Try again.	復元失敗。もう一度。
+{0} left today	今日あと{0}回
+Come back tomorrow!	また明日!
+Videos: {0}/{1}	動画:{0}/{1}
+Your purchase is on its way!	購入品をお届け中!
+No internet connection!\nYou were <color=#D9201A>not charged</color>.	ネット接続なし!\n<color=#D9201A>請求されていません</color>。
+Something went wrong.\nYou were <color=#D9201A>not charged</color>.	エラーが発生しました。\n<color=#D9201A>請求されていません</color>。
+Not enough coins!	コインが足りない!
+One more video to go!	あと1本の動画!
+No internet connection!	ネット接続なし!
+No internet connection	ネット接続なし
+No video right now. Try again later!	今は動画がありません!
+Your gift in {0}	ギフトまで{0}
+Closes in {0}	終了まで{0}
+{0} min	{0}分
+Your lives are already full!	ライフは満タンです!
+Your lives are full!	ライフ満タン!
+Time to next life:	次のライフまで:
+Add 5 balls to keep playing!	5球追加で続けよう!
+Only {0} block left! Just {1} more balls!	残り{0}ブロック!あと{1}球!
+Only {0} blocks left! Just {1} more balls!	残り{0}ブロック!あと{1}球!
+You will <color=#D9201A>lose</color>\nyour progress!	進行が<color=#D9201A>失われ</color>\nます!
+You will <color=#D9201A>lose</color> your progress!	進行が<color=#D9201A>失われ</color>ます!
+You lost a life!	ライフを失った!
+Give it another go!	もう一度挑戦!
+You will lose <color=#D9201A>progress</color> and a <color=#D9201A>life</color>!	<color=#D9201A>進行</color>と<color=#D9201A>ライフ</color>を失います!
+Your progress will be <color=#D9201A>lost</color>!	進行が<color=#D9201A>失われ</color>ます!
+You will lose <color=#D9201A>1 life</color>!	<color=#D9201A>ライフ1つ</color>を失います!
+A new version of the game is here!\nUpdate now to keep playing.	新バージョンが登場!\n続けるにはアップデートしてね。
+New events and levels are here!\nUpdate the game and enjoy\nthe latest version!	新イベントと新レベル登場!\nアップデートして\n最新版を楽しもう!
+Your country is not known yet!	国がまだ不明です!
+Win a level and be the first here!	レベルをクリアして1位になろう!
+The first champions are known when this month ends!	最初のチャンピオンは月末に決定!
+Beat levels!	レベルをクリア!
+Stars for every level: 1, hard 2, super hard 3!	星:通常1、ハード2、超ハード3!
+Finish the week or the month in the top 3 and win prizes!	週間か月間でトップ3に入って賞品!
+You were #{0} in {1}, {2}!	{2}、{1}で{0}位!
+the World	世界
+Turkey	トルコ
+last week	先週
+the week of {0}	{0}の週
+Duck Race unlocks at Level {0}	アヒルレースはレベル{0}で解放
+Win without losing to raise your multiplier!	負けずに勝って倍率アップ!
+Win levels <color=#FF4A5E>without losing!</color>	<color=#FF4A5E>負けずに</color>レベルクリア!
+<color=#6BEA2A>Raise</color> your multiplier!	倍率を<color=#6BEA2A>上げよう</color>!
+Collect more <color=#FFC92B>ducks</color> than the others!	誰よりも<color=#FFC92B>アヒル</color>を集めよう!
+If you <color=#D9201A>lose a level</color>, your multiplier <color=#D9201A>resets!</color>	<color=#D9201A>負けると</color>倍率は<color=#D9201A>リセット!</color>
+Your race rank: {0}	レース順位:{0}
+Win levels in a row to rise!	連勝して上昇!
+Reach a deck and open its chest!	デッキに着いて宝箱を開けよう!
+Lose and drop to your last chest!	負けると前の宝箱まで落下!
+Won on your last balloon flight!	前回の気球で獲得!
+You reached the top!	頂上に到達!
+Win {0} more in a row for the next chest!	次の宝箱まであと{0}連勝!
+You already took this prize!	この賞品は受取済み!
+Jump Race unlocks at Level {0}	ジャンプレースはレベル{0}で解放
+Jump Race is coming soon!	ジャンプレースは近日公開!
+Win levels in a row!	レベルを連勝しよう!
+Win {0} levels in a row!	{0}レベル連勝しよう!
+Keep jumping and reach the grand prize!	跳び続けて大賞をつかもう!
+{0} Players	{0}人
+{0} Levels	{0}レベル
+{0}/{1} Players	{0}/{1}人
+Levels {0}/{1}	レベル {0}/{1}
+Players {0}/{1}	人数 {0}/{1}
+Stage {0}	ステージ{0}
+Finding Players...	プレイヤー検索中...
+Get ready to jump!	ジャンプ準備!
+Level {0}/{1} done!	レベル{0}/{1}クリア!
+You fell out of the race!	レースから脱落!
+The next Jump Race starts in:	次のレースまで:
+Go on to the next stages for bigger rewards!	次のステージでもっと大きな報酬!
+Lose a level and you are out of the race!	負けたらレースから脱落!
+Try again to reach the grand prize.	もう一度大賞を目指そう。
+{0}/{1} Levels Completed	{0}/{1}レベル完了
+{0} Grand Prize	大賞{0}
+Start with {0} players	{0}人でスタート
+Pass {0} levels!	{0}レベルをクリア!
+Win your share of {0} coins!	{0}コインを山分け!
+Jump Race has ended!	ジャンプレース終了!
+See you at the next race!	次のレースで会おう!
+The whole prize is yours!	賞品はすべてあなたのもの!
+You share the prize with {0} more winner!	他の勝者{0}人と山分け!
+You share the prize with {0} more winners!	他の勝者{0}人と山分け!
+You will <color=#D9201A>lose</color> your race progress!	レースの進行が<color=#D9201A>失われ</color>ます!
+{0}d {1}h	{0}日{1}時間
+{0}h {1}m	{0}時間{1}分
+{0}m {1}s	{0}分{1}秒
+1 hour	1時間
+{0} hours	{0}時間
+Reminders	リマインダー
+Duck Race, balloon, Jump Race and lives	アヒルレース、気球、ジャンプレース、ライフ
+The Festival is waiting! 🎉	フェスティバルが待ってるよ! 🎉
+Level {0} is ready. Smash it!	レベル{0}の準備OK。ぶっ壊そう!
+Time to smash! 💥	壊す時間だ! 💥
+Your cannon misses you. Come back for Level {0}!	大砲が待ってるよ。レベル{0}に戻ろう!
+Just one more level? 🎯	あと1レベルだけ? 🎯
+Level {0} is waiting for your best shot.	レベル{0}が最高のショットを待ってる。
+The ducks are racing! 🦆	アヒルがレース中! 🦆
+Win levels to catch up in the Duck Race.	レベルをクリアしてアヒルレースで追い上げよう。
+Your balloon is waiting 🎈	気球が待ってるよ 🎈
+Win levels and fly it up to the next chest!	レベルをクリアして次の宝箱へ飛ばそう!
+Sunset smash 🌅	夕焼けスマッシュ 🌅
+Relax with a few levels at the Festival.	フェスティバルで数レベル、ひと休み。
+Can you beat Level {0}? 🏆	レベル{0}をクリアできる? 🏆
+Show the World who the champion is!	世界にチャンピオンは誰か見せよう!
+Coins are calling! 🪙	コインが呼んでるよ! 🪙
+Win levels and fill your pockets.	レベルをクリアしてポケットを満たそう。
+A new Duck Race has started! 🦆	新しいアヒルレース開始! 🦆
+Win levels, collect ducks and race for 2,000 coins!	レベルをクリア、アヒルを集めて2,000コインを狙え!
+The Duck Race ends in {0}! 🦆	アヒルレース終了まであと{0}! 🦆
+Win a few more levels to keep your place!	もう少しレベルをクリアして順位を守ろう!
+A new balloon is taking off! 🎈	新しい気球が出発! 🎈
+Fly it up and open the chests on the way!	上昇して途中の宝箱を開けよう!
+Your balloon lands in {0}! 🎈	気球の着陸まであと{0}! 🎈
+Win levels and reach the next chest before it's gone!	時間内に次の宝箱までたどり着こう!
+Your lives are full! ❤️	ライフが満タン! ❤️
+Come back and beat Level {0}!	戻ってレベル{0}をクリアしよう!
+A new Jump Race has started! 🏝️	新しいジャンプレース開始! 🏝️
+Jump from float to float and win up to {0} coins!	浮き輪から浮き輪へ跳んで最大{0}コイン!
+The Jump Race ends in {0}! ⏰	ジャンプレース終了まであと{0}! ⏰
+You're on {0}/{1}. Jump to the prize before time runs out!	いま{0}/{1}。時間切れ前に賞品へジャンプ!
+Ready to jump again! 🏝️	またジャンプできるよ! 🏝️
+The Jump Race is waiting. Join and reach the grand prize!	ジャンプレースが待ってる。参加して大賞を狙おう!
+Champions	チャンピオン

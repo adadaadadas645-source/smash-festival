@@ -126,7 +126,18 @@ namespace BoomSmash
         /// The "Jump Race" or "You Won!" wordmark, at its own shape.
         void JLogo(Transform parent, string art, Vector2 pos, float width)
         {
-            JImg(parent, "Logo", art, new Vector2(0.5f, 1f), pos, new Vector2(width, width / JAsp(art, 2f)));
+            var logo = JImg(parent, "Logo", art, new Vector2(0.5f, 1f), pos, new Vector2(width, width / JAsp(art, 2f)));
+            if (!BSLoc.Active || art != "jump_logo") return;
+            // The drawn logo says "Jump Race" in English: in another language its name is written in its place, in the logo's
+            // gold with a dark rim, on a gentle arch.
+            logo.enabled = false;
+            float h = width / JAsp(art, 2f);
+            var t = MakeTxt(logo.transform, "Name", JumpTitle, Mathf.RoundToInt(h * 0.42f), new Color(1f, 0.84f, 0.16f));
+            Stretch(t.rectTransform);
+            t.horizontalOverflow = HorizontalWrapMode.Overflow;
+            var rim = t.GetComponent<Outline>();
+            if (rim != null) rim.effectDistance = new Vector2(h * 0.025f, -h * 0.025f);
+            t.gameObject.AddComponent<BSArcText>().bend = 0.18f;
         }
 
         static Sprite _jumpSceneMask;

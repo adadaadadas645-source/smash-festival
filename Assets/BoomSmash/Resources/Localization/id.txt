@@ -1,0 +1,293 @@
+# English<TAB>id. Generated; one line a text, \n for a new line.
+Shop	Toko
+Home	Beranda
+Leaderboard	Peringkat
+Settings	Setelan
+Profile	Profil
+Music	Musik
+Sound	Suara
+Vibration	Getar
+Exit	Keluar
+FULL	PENUH
+Level {0}	Level {0}
+Hard	Sulit
+Super Hard	Super Sulit
+All Levels	Semua Level
+Save Progress	Simpan
+Restore Account	Pulihkan Akun
+Restore Purchases	Pulihkan Pembelian
+Support	Bantuan
+Remove Account	Hapus Akun
+Terms	Syarat
+Privacy	Privasi
+Terms & Privacy	Syarat & Privasi
+OK	OK
+Cancel	Batal
+Remove	Hapus
+Save	Simpan
+Restore	Pulihkan
+Play	Main
+Account	Akun
+Username	Nama user
+Password	Sandi
+Later	Nanti
+Update	Perbarui
+Use	Pakai
+Claim	Ambil
+Continue	Lanjut
+Leave	Keluar
+Try Again	Coba Lagi
+Free	Gratis
+Refill	Isi
+Life	Nyawa
++1 Free	+1 Gratis
++1 {0}	+1 {0}
+Prize	Hadiah
+Rank	Posisi
+Top	Atas
+Bottom	Bawah
+Week	Minggu
+Month	Bulan
+All Time	Semua
+This Month	Bulan Ini
+World	Dunia
+Country	Negara
+Finished	Selesai
+Bundles	Paket
+Powers	Kekuatan
+Coin Packs	Koin
+Free Gifts	Hadiah
+Mystery Gift	Hadiah Misteri
+Player	Pemain
+Streak x{0}	Beruntun x{0}
+Progress Saved	Tersimpan
+Welcome Back!	Selamat Datang!
+Remove Account?	Hapus Akun?
+Account Removed	Akun Dihapus
+Could Not Remove	Gagal Hapus
+Account Moved	Akun Pindah
+Purchase Failed	Gagal Beli
+Remove Ads	Hapus Iklan
+Ads Removed!	Iklan Hilang!
+New Update!	Update Baru!
+Update Required!	Wajib Update!
+Your Name	Namamu
+More Lives!	Nyawa Lagi!
+Welcome!	Halo!
+Accept & Play	Setuju & Main
+Continue?	Lanjut?
+Out of Balls!	Bola Habis!
+Level Failed!	Kalah!
+Are You Sure?	Yakin?
+Leave Level	Keluar Level
+Congratulations!	Selamat!
+Duck Race	Balap Bebek
+Jump Race	Balap Lompat
+Captain's Balloon	Balon Kapten
+Champion's Cup	Piala Juara
+Weekly Champion	Juara Mingguan
+Race Over	Balap Usai
+Stage Unlocked!	Tahap Terbuka!
+Event Ended	Event Selesai
+Coming Soon	Segera
+Coming soon!	Segera hadir!
+Join Race	Ikut Balap
+Grand Prize	Hadiah Utama
+GRAND PRIZE	HADIAH UTAMA
+Start Next Stage	Tahap Berikut
+Back to Home	Ke Beranda
+Try again in	Coba lagi dalam
+Tap to Claim	Ketuk & Ambil
+Tap to Continue	Ketuk untuk Lanjut
+Tap to continue	Ketuk untuk lanjut
+You won!	Menang!
+Loading...	Memuat...
+One moment...	Sebentar...
+Please wait...	Tunggu...
+Enter your name	Tulis namamu
+Rocket	Roket
+Magic Wand	Tongkat Sihir
+Giant Ball	Bola Raksasa
+Unlimited Balls	Bola Tanpa Batas
+Blast the stack with fireworks!	Ledakkan tumpukan dengan kembang api!
+Blast the stack with Rockets!	Ledakkan tumpukan dengan Roket!
+Sprinkle magic and clear the topmost pieces!	Tebar sihir dan bersihkan bagian teratas!
+Fire a big, powerful ball!	Tembakkan bola besar yang kuat!
+Unlimited balls for 3 seconds!	Bola tanpa batas selama 3 detik!
+Rocket x{0}	Roket x{0}
+Magic Wand x{0}	Tongkat Sihir x{0}
+Giant Ball x{0}	Bola Raksasa x{0}
+Unlimited Balls x{0}	Bola Tanpa Batas x{0}
+{0} unlocks at Level {1}	{0} buka di Level {1}
+Tap the button to use:\n<color=#C9181F>{0}!</color>	Ketuk tombol untuk pakai:\n<color=#C9181F>{0}!</color>
+Starter Pack	Paket Awal
+Power Pack	Paket Kuat
+Small Bundle	Paket Kecil
+Medium Bundle	Paket Sedang
+Large Bundle	Paket Besar
+Comeback Offer	Promo Kembali
+Coin Offer	Promo Koin
+Magic Offer	Promo Sihir
+Giant Offer	Promo Raksasa
+Unlimited Offer	Promo Tanpa Batas
+Starter Pack!	Paket Awal!
+Power Pack!	Paket Kuat!
+Small Bundle!	Paket Kecil!
+Medium Bundle!	Paket Sedang!
+Large Bundle!	Paket Besar!
+Comeback Offer!	Promo Kembali!
+Coin Offer!	Promo Koin!
+Magic Offer!	Promo Sihir!
+Giant Offer!	Promo Raksasa!
+Unlimited Offer!	Promo Tanpa Batas!
+{0} Coins received!	{0} Koin diterima!
+{0} received!	{0} diterima!
+Your username is <color=#1C62D6>{0}</color>.\nOn a new phone, use Restore Account with your username and password.	Nama usermu <color=#1C62D6>{0}</color>.\nDi ponsel baru, pakai Pulihkan Akun dengan nama user dan sandimu.
+Your username is <color=#1C62D6>{0}</color>.\nKeep your password safe: you need it on a new phone.	Nama usermu <color=#1C62D6>{0}</color>.\nSimpan sandimu: kamu butuh itu di ponsel baru.
+Choose a username and a password to play on a new phone. The username <color=#D9201A>can't be changed</color> later.	Pilih nama user dan sandi untuk main di ponsel baru. Nama user <color=#D9201A>tidak bisa diubah</color> nanti.
+Enter your username and password. This phone's progress <color=#D9201A>will be replaced</color> by your account's.	Masukkan nama user dan sandi. Progres ponsel ini <color=#D9201A>akan diganti</color> dengan progres akunmu.
+Password: at least 4 characters.	Sandi: minimal 4 karakter.
+Your account is restored.\nThe game will now start again.	Akunmu sudah dipulihkan.\nGame akan dimulai ulang.
+This username is taken. Try another one.	Nama user sudah dipakai. Coba yang lain.
+You already have an account.	Kamu sudah punya akun.
+Wrong username or password.	Nama user atau sandi salah.
+Too many tries. Please wait 15 minutes.	Terlalu banyak percobaan. Tunggu 15 menit.
+No connection. Check your internet and try again.	Tidak ada koneksi. Cek internetmu.
+This username is not allowed. Try another one.	Nama user ini tidak boleh. Coba yang lain.
+Username: 3-12 letters or digits, no spaces (_ and . are fine).	Nama user: 3-12 huruf atau angka, tanpa spasi (_ dan . boleh).
+Something went wrong. Please try again.	Ada yang salah. Coba lagi.
+This deletes your levels, coins, boosters, username and leaderboard places <color=#D9201A>for good</color>. It can't be undone.	Ini menghapus level, koin, kekuatan, nama user, dan peringkatmu <color=#D9201A>selamanya</color>. Tidak bisa dibatalkan.
+Everything is deleted.\nThe game starts again as a new player.	Semua sudah dihapus.\nGame mulai lagi sebagai pemain baru.
+Your account was opened on another phone. This phone starts a new game.\nTo play it here again, use Restore Account.	Akunmu dibuka di ponsel lain. Ponsel ini mulai game baru.\nUntuk main di sini lagi, pakai Pulihkan Akun.
+Choose a name to show\non the leaderboard!	Pilih nama untuk tampil\ndi peringkat!
+Nice to meet you, {0}!	Senang kenal kamu, {0}!
+Before you play, please read and accept our Terms of Use and Privacy Policy.	Sebelum main, baca dan setujui Ketentuan Penggunaan dan Kebijakan Privasi kami.
+No ads between levels, forever!	Tanpa iklan di antara level, selamanya!
+Gift videos stay, only if you want them.	Video hadiah tetap ada, kalau kamu mau.
+Purchases restored!	Pembelian dipulihkan!
+Nothing to restore.	Tak ada yang dipulihkan.
+Could not restore. Try again.	Gagal. Coba lagi.
+{0} left today	Sisa {0} hari ini
+Come back tomorrow!	Kembali besok!
+Videos: {0}/{1}	Video: {0}/{1}
+Your purchase is on its way!	Pembelianmu sedang diproses!
+No internet connection!\nYou were <color=#D9201A>not charged</color>.	Tidak ada internet!\nKamu <color=#D9201A>tidak ditagih</color>.
+Something went wrong.\nYou were <color=#D9201A>not charged</color>.	Ada yang salah.\nKamu <color=#D9201A>tidak ditagih</color>.
+Not enough coins!	Koin tidak cukup!
+One more video to go!	Satu video lagi!
+No internet connection!	Tidak ada internet!
+No internet connection	Tidak ada internet
+No video right now. Try again later!	Belum ada video. Coba lagi nanti!
+Your gift in {0}	Hadiah dalam {0}
+Closes in {0}	Tutup dalam {0}
+{0} min	{0} mnt
+Your lives are already full!	Nyawamu sudah penuh!
+Your lives are full!	Nyawa penuh!
+Time to next life:	Nyawa berikut:
+Add 5 balls to keep playing!	+5 bola untuk lanjut main!
+Only {0} block left! Just {1} more balls!	Sisa {0} blok! Cukup {1} bola lagi!
+Only {0} blocks left! Just {1} more balls!	Sisa {0} blok! Cukup {1} bola lagi!
+You will <color=#D9201A>lose</color>\nyour progress!	Progresmu akan\n<color=#D9201A>hilang</color>!
+You will <color=#D9201A>lose</color> your progress!	Progresmu akan <color=#D9201A>hilang</color>!
+You lost a life!	Nyawa berkurang!
+Give it another go!	Coba sekali lagi!
+You will lose <color=#D9201A>progress</color> and a <color=#D9201A>life</color>!	<color=#D9201A>Progres</color> dan satu <color=#D9201A>nyawa</color> akan hilang!
+Your progress will be <color=#D9201A>lost</color>!	Progresmu akan <color=#D9201A>hilang</color>!
+You will lose <color=#D9201A>1 life</color>!	Kamu kehilangan <color=#D9201A>1 nyawa</color>!
+A new version of the game is here!\nUpdate now to keep playing.	Versi baru game sudah ada!\nUpdate sekarang untuk terus main.
+New events and levels are here!\nUpdate the game and enjoy\nthe latest version!	Event dan level baru sudah ada!\nUpdate game dan nikmati\nversi terbaru!
+Your country is not known yet!	Negaramu belum diketahui!
+Win a level and be the first here!	Menangkan level, jadi yang pertama!
+The first champions are known when this month ends!	Juara pertama diumumkan di akhir bulan!
+Beat levels!	Kalahkan level!
+Stars for every level: 1, hard 2, super hard 3!	Bintang per level: 1, sulit 2, super sulit 3!
+Finish the week or the month in the top 3 and win prizes!	Masuk 3 besar minggu atau bulan ini dan menang!
+You were #{0} in {1}, {2}!	Kamu #{0} di {1}, {2}!
+the World	Dunia
+Turkey	Turki
+last week	minggu lalu
+the week of {0}	minggu {0}
+Duck Race unlocks at Level {0}	Balap Bebek buka di Level {0}
+Win without losing to raise your multiplier!	Menang tanpa kalah untuk naikkan pengali!
+Win levels <color=#FF4A5E>without losing!</color>	Menangkan level <color=#FF4A5E>tanpa kalah!</color>
+<color=#6BEA2A>Raise</color> your multiplier!	<color=#6BEA2A>Naikkan</color> pengalimu!
+Collect more <color=#FFC92B>ducks</color> than the others!	Kumpulkan <color=#FFC92B>bebek</color> lebih banyak!
+If you <color=#D9201A>lose a level</color>, your multiplier <color=#D9201A>resets!</color>	Jika <color=#D9201A>kalah satu level</color>, pengalimu <color=#D9201A>kembali awal!</color>
+Your race rank: {0}	Posisimu: {0}
+Win levels in a row to rise!	Menang beruntun untuk naik!
+Reach a deck and open its chest!	Capai dek dan buka petinya!
+Lose and drop to your last chest!	Kalah? Turun ke peti terakhir!
+Won on your last balloon flight!	Menang di penerbangan terakhir!
+You reached the top!	Kamu sampai puncak!
+Win {0} more in a row for the next chest!	{0} menang beruntun lagi ke peti berikut!
+You already took this prize!	Hadiah ini sudah kamu ambil!
+Jump Race unlocks at Level {0}	Balap Lompat buka di Level {0}
+Jump Race is coming soon!	Balap Lompat segera hadir!
+Win levels in a row!	Menang level beruntun!
+Win {0} levels in a row!	Menang {0} level beruntun!
+Keep jumping and reach the grand prize!	Terus lompat ke hadiah utama!
+{0} Players	{0} Pemain
+{0} Levels	{0} Level
+{0}/{1} Players	{0}/{1} Pemain
+Levels {0}/{1}	Level {0}/{1}
+Players {0}/{1}	Pemain {0}/{1}
+Stage {0}	Tahap {0}
+Finding Players...	Mencari Pemain...
+Get ready to jump!	Siap melompat!
+Level {0}/{1} done!	Level {0}/{1} selesai!
+You fell out of the race!	Kamu tersingkir!
+The next Jump Race starts in:	Balap Lompat berikut dalam:
+Go on to the next stages for bigger rewards!	Lanjut ke tahap berikut untuk hadiah besar!
+Lose a level and you are out of the race!	Kalah satu level dan kamu tersingkir!
+Try again to reach the grand prize.	Coba lagi untuk hadiah utama.
+{0}/{1} Levels Completed	{0}/{1} Level Selesai
+{0} Grand Prize	{0} Hadiah Utama
+Start with {0} players	Mulai dengan {0} pemain
+Pass {0} levels!	Lewati {0} level!
+Win your share of {0} coins!	Menangkan bagian {0} koin!
+Jump Race has ended!	Balap Lompat selesai!
+See you at the next race!	Sampai jumpa di balapan berikut!
+The whole prize is yours!	Semua hadiah milikmu!
+You share the prize with {0} more winner!	Kamu berbagi dengan {0} pemenang lain!
+You share the prize with {0} more winners!	Kamu berbagi dengan {0} pemenang lain!
+You will <color=#D9201A>lose</color> your race progress!	Progres balapmu akan <color=#D9201A>hilang</color>!
+{0}d {1}h	{0}h {1}j
+{0}h {1}m	{0}j {1}m
+{0}m {1}s	{0}m {1}d
+1 hour	1 jam
+{0} hours	{0} jam
+Reminders	Pengingat
+Duck Race, balloon, Jump Race and lives	Balap Bebek, balon, Balap Lompat, dan nyawa
+The Festival is waiting! 🎉	Festival menunggumu! 🎉
+Level {0} is ready. Smash it!	Level {0} sudah siap. Hancurkan!
+Time to smash! 💥	Waktunya menghancurkan! 💥
+Your cannon misses you. Come back for Level {0}!	Meriammu kangen. Kembali ke Level {0}!
+Just one more level? 🎯	Satu level lagi? 🎯
+Level {0} is waiting for your best shot.	Level {0} menunggu tembakan terbaikmu.
+The ducks are racing! 🦆	Bebek sedang balapan! 🦆
+Win levels to catch up in the Duck Race.	Menangkan level untuk mengejar di Balap Bebek.
+Your balloon is waiting 🎈	Balonmu menunggu 🎈
+Win levels and fly it up to the next chest!	Menangkan level dan terbangkan ke peti berikut!
+Sunset smash 🌅	Hancurkan saat senja 🌅
+Relax with a few levels at the Festival.	Santai dengan beberapa level di Festival.
+Can you beat Level {0}? 🏆	Bisa lewati Level {0}? 🏆
+Show the World who the champion is!	Tunjukkan ke dunia siapa juaranya!
+Coins are calling! 🪙	Koin memanggil! 🪙
+Win levels and fill your pockets.	Menangkan level dan isi kantongmu.
+A new Duck Race has started! 🦆	Balap Bebek baru dimulai! 🦆
+Win levels, collect ducks and race for 2,000 coins!	Menangkan level, kumpulkan bebek, rebut 2.000 koin!
+The Duck Race ends in {0}! 🦆	Balap Bebek berakhir dalam {0}! 🦆
+Win a few more levels to keep your place!	Menangkan beberapa level lagi untuk jaga posisimu!
+A new balloon is taking off! 🎈	Balon baru lepas landas! 🎈
+Fly it up and open the chests on the way!	Terbangkan dan buka peti di sepanjang jalan!
+Your balloon lands in {0}! 🎈	Balonmu mendarat dalam {0}! 🎈
+Win levels and reach the next chest before it's gone!	Menangkan level dan capai peti berikut sebelum habis!
+Your lives are full! ❤️	Nyawamu penuh! ❤️
+Come back and beat Level {0}!	Kembali dan lewati Level {0}!
+A new Jump Race has started! 🏝️	Balap Lompat baru dimulai! 🏝️
+Jump from float to float and win up to {0} coins!	Lompat dari pelampung ke pelampung, menangkan hingga {0} koin!
+The Jump Race ends in {0}! ⏰	Balap Lompat berakhir dalam {0}! ⏰
+You're on {0}/{1}. Jump to the prize before time runs out!	Kamu di {0}/{1}. Lompat ke hadiah sebelum waktu habis!
+Ready to jump again! 🏝️	Siap lompat lagi! 🏝️
+The Jump Race is waiting. Join and reach the grand prize!	Balap Lompat menunggu. Ikut dan raih hadiah utama!
+Champions	Juara

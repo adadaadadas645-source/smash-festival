@@ -31,7 +31,7 @@ namespace BoomSmash
 
         /// "2026-11" → "November 2026".
         public static string MonthName(string month) =>
-            DateTime.TryParseExact(month, "yyyy-MM", CultureInfo.InvariantCulture, DateTimeStyles.None, out var d) ? d.ToString("MMMM yyyy", CultureInfo.InvariantCulture) : month;
+            DateTime.TryParseExact(month, "yyyy-MM", CultureInfo.InvariantCulture, DateTimeStyles.None, out var d) ? BSLoc.MonthYear(d) : month;
 
         public static string CountryName(string code)
         {

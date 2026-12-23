@@ -1,0 +1,293 @@
+# English<TAB>fr. Generated; one line a text, \n for a new line.
+Shop	Boutique
+Home	Menu
+Leaderboard	Classement
+Settings	Réglages
+Profile	Profil
+Music	Musique
+Sound	Son
+Vibration	Vibration
+Exit	Quitter
+FULL	PLEIN
+Level {0}	Niveau {0}
+Hard	Dur
+Super Hard	Très Dur
+All Levels	Niveaux
+Save Progress	Sauvegarder
+Restore Account	Récupérer compte
+Restore Purchases	Restaurer achats
+Support	Support
+Remove Account	Supprimer compte
+Terms	CGU
+Privacy	Vie privée
+Terms & Privacy	CGU & Vie privée
+OK	OK
+Cancel	Annuler
+Remove	Supprimer
+Save	Sauver
+Restore	Récupérer
+Play	Jouer
+Account	Compte
+Username	Pseudo
+Password	Mot de passe
+Later	Après
+Update	MAJ
+Use	Lancer
+Claim	Prendre
+Continue	Continuer
+Leave	Quitter
+Try Again	Réessayer
+Free	Gratuit
+Refill	Remplir
+Life	Vie
++1 Free	+1 Gratuit
++1 {0}	+1 {0}
+Prize	Prix
+Rank	Rang
+Top	Haut
+Bottom	Bas
+Week	Semaine
+Month	Mois
+All Time	Total
+This Month	Ce Mois
+World	Monde
+Country	Pays
+Finished	Terminé
+Bundles	Packs
+Powers	Pouvoirs
+Coin Packs	Pièces
+Free Gifts	Cadeaux
+Mystery Gift	Cadeau Mystère
+Player	Joueur
+Streak x{0}	Série x{0}
+Progress Saved	Sauvegardé
+Welcome Back!	Bon retour !
+Remove Account?	Supprimer ?
+Account Removed	Compte supprimé
+Could Not Remove	Échec
+Account Moved	Compte déplacé
+Purchase Failed	Achat échoué
+Remove Ads	Sans pub
+Ads Removed!	Pubs retirées !
+New Update!	Mise à jour !
+Update Required!	MAJ requise !
+Your Name	Ton pseudo
+More Lives!	Plus de vies !
+Welcome!	Bienvenue !
+Accept & Play	Accepter & Jouer
+Continue?	Continuer ?
+Out of Balls!	Plus de balles !
+Level Failed!	Perdu !
+Are You Sure?	Tu es sûr ?
+Leave Level	Quitter niveau
+Congratulations!	Bravo !
+Duck Race	Course Canard
+Jump Race	Course Saut
+Captain's Balloon	Ballon du Capitaine
+Champion's Cup	Coupe du Champion
+Weekly Champion	Champion Hebdo
+Race Over	Course finie
+Stage Unlocked!	Étape débloquée !
+Event Ended	Événement fini
+Coming Soon	Bientôt
+Coming soon!	Bientôt !
+Join Race	Participer
+Grand Prize	Gros Lot
+GRAND PRIZE	GROS LOT
+Start Next Stage	Étape suivante
+Back to Home	Menu
+Try again in	Réessaie dans
+Tap to Claim	Touche & prends
+Tap to Continue	Touche pour continuer
+Tap to continue	Touche pour continuer
+You won!	Gagné !
+Loading...	Chargement...
+One moment...	Un instant...
+Please wait...	Patiente...
+Enter your name	Ton pseudo
+Rocket	Fusée
+Magic Wand	Baguette
+Giant Ball	Boule Géante
+Unlimited Balls	Balles Infinies
+Blast the stack with fireworks!	Explose la pile avec des feux d'artifice !
+Blast the stack with Rockets!	Explose la pile avec des Fusées !
+Sprinkle magic and clear the topmost pieces!	Lance de la magie et vide les pièces du haut !
+Fire a big, powerful ball!	Tire une grosse balle puissante !
+Unlimited balls for 3 seconds!	Balles infinies pendant 3 secondes !
+Rocket x{0}	Fusée x{0}
+Magic Wand x{0}	Baguette x{0}
+Giant Ball x{0}	Boule Géante x{0}
+Unlimited Balls x{0}	Balles Infinies x{0}
+{0} unlocks at Level {1}	{0} au niveau {1}
+Tap the button to use:\n<color=#C9181F>{0}!</color>	Touche le bouton pour utiliser :\n<color=#C9181F>{0} !</color>
+Starter Pack	Pack Débutant
+Power Pack	Pack Pouvoir
+Small Bundle	Petit Lot
+Medium Bundle	Lot Moyen
+Large Bundle	Grand Lot
+Comeback Offer	Offre Retour
+Coin Offer	Offre Pièces
+Magic Offer	Offre Magie
+Giant Offer	Offre Géante
+Unlimited Offer	Offre Infinie
+Starter Pack!	Pack Débutant !
+Power Pack!	Pack Pouvoir !
+Small Bundle!	Petit Lot !
+Medium Bundle!	Lot Moyen !
+Large Bundle!	Grand Lot !
+Comeback Offer!	Offre Retour !
+Coin Offer!	Offre Pièces !
+Magic Offer!	Offre Magie !
+Giant Offer!	Offre Géante !
+Unlimited Offer!	Offre Infinie !
+{0} Coins received!	{0} pièces reçues !
+{0} received!	{0} reçu !
+Your username is <color=#1C62D6>{0}</color>.\nOn a new phone, use Restore Account with your username and password.	Ton pseudo est <color=#1C62D6>{0}</color>.\nSur un nouveau téléphone, utilise Récupérer compte avec ton pseudo et ton mot de passe.
+Your username is <color=#1C62D6>{0}</color>.\nKeep your password safe: you need it on a new phone.	Ton pseudo est <color=#1C62D6>{0}</color>.\nGarde ton mot de passe : il te faudra sur un nouveau téléphone.
+Choose a username and a password to play on a new phone. The username <color=#D9201A>can't be changed</color> later.	Choisis un pseudo et un mot de passe pour jouer sur un autre téléphone. Le pseudo <color=#D9201A>ne pourra pas changer</color>.
+Enter your username and password. This phone's progress <color=#D9201A>will be replaced</color> by your account's.	Entre ton pseudo et ton mot de passe. La progression de ce téléphone <color=#D9201A>sera remplacée</color> par celle du compte.
+Password: at least 4 characters.	Mot de passe : 4 caractères minimum.
+Your account is restored.\nThe game will now start again.	Ton compte est récupéré.\nLe jeu va redémarrer.
+This username is taken. Try another one.	Ce pseudo est pris. Essaie-en un autre.
+You already have an account.	Tu as déjà un compte.
+Wrong username or password.	Pseudo ou mot de passe incorrect.
+Too many tries. Please wait 15 minutes.	Trop d'essais. Attends 15 minutes.
+No connection. Check your internet and try again.	Pas de connexion. Vérifie ton internet.
+This username is not allowed. Try another one.	Ce pseudo n'est pas autorisé. Essaie-en un autre.
+Username: 3-12 letters or digits, no spaces (_ and . are fine).	Pseudo : 3-12 lettres ou chiffres, sans espace (_ et . permis).
+Something went wrong. Please try again.	Un problème est survenu. Réessaie.
+This deletes your levels, coins, boosters, username and leaderboard places <color=#D9201A>for good</color>. It can't be undone.	Cela efface tes niveaux, pièces, bonus, pseudo et classements <color=#D9201A>pour toujours</color>. Impossible d'annuler.
+Everything is deleted.\nThe game starts again as a new player.	Tout est effacé.\nLe jeu recommence avec un nouveau joueur.
+Your account was opened on another phone. This phone starts a new game.\nTo play it here again, use Restore Account.	Ton compte a été ouvert sur un autre téléphone. Ici, une nouvelle partie commence.\nPour y rejouer, utilise Récupérer compte.
+Choose a name to show\non the leaderboard!	Choisis un nom à afficher\ndans le classement !
+Nice to meet you, {0}!	Ravi de te voir, {0} !
+Before you play, please read and accept our Terms of Use and Privacy Policy.	Avant de jouer, lis et accepte nos Conditions d'utilisation et notre Politique de confidentialité.
+No ads between levels, forever!	Plus de pub entre les niveaux !
+Gift videos stay, only if you want them.	Les vidéos cadeaux restent, si tu veux.
+Purchases restored!	Achats restaurés !
+Nothing to restore.	Rien à restaurer.
+Could not restore. Try again.	Échec. Réessaie.
+{0} left today	{0} restants
+Come back tomorrow!	Reviens demain !
+Videos: {0}/{1}	Vidéos : {0}/{1}
+Your purchase is on its way!	Ton achat arrive !
+No internet connection!\nYou were <color=#D9201A>not charged</color>.	Pas d'internet !\nTu n'as <color=#D9201A>rien payé</color>.
+Something went wrong.\nYou were <color=#D9201A>not charged</color>.	Un problème est survenu.\nTu n'as <color=#D9201A>rien payé</color>.
+Not enough coins!	Pas assez de pièces !
+One more video to go!	Encore une vidéo !
+No internet connection!	Pas d'internet !
+No internet connection	Pas d'internet
+No video right now. Try again later!	Pas de vidéo. Réessaie plus tard !
+Your gift in {0}	Cadeau dans {0}
+Closes in {0}	Fin dans {0}
+{0} min	{0} min
+Your lives are already full!	Tes vies sont déjà pleines !
+Your lives are full!	Vies pleines !
+Time to next life:	Prochaine vie :
+Add 5 balls to keep playing!	+5 balles pour continuer !
+Only {0} block left! Just {1} more balls!	Plus que {0} bloc ! Juste {1} balles de plus !
+Only {0} blocks left! Just {1} more balls!	Plus que {0} blocs ! Juste {1} balles de plus !
+You will <color=#D9201A>lose</color>\nyour progress!	Tu vas <color=#D9201A>perdre</color>\nta progression !
+You will <color=#D9201A>lose</color> your progress!	Tu vas <color=#D9201A>perdre</color> ta progression !
+You lost a life!	Tu as perdu une vie !
+Give it another go!	Retente ta chance !
+You will lose <color=#D9201A>progress</color> and a <color=#D9201A>life</color>!	Tu perds ta <color=#D9201A>progression</color> et une <color=#D9201A>vie</color> !
+Your progress will be <color=#D9201A>lost</color>!	Ta progression sera <color=#D9201A>perdue</color> !
+You will lose <color=#D9201A>1 life</color>!	Tu vas perdre <color=#D9201A>1 vie</color> !
+A new version of the game is here!\nUpdate now to keep playing.	Une nouvelle version est là !\nMets à jour pour continuer.
+New events and levels are here!\nUpdate the game and enjoy\nthe latest version!	Nouveaux événements et niveaux !\nMets le jeu à jour et profite\nde la dernière version !
+Your country is not known yet!	Ton pays n'est pas encore connu !
+Win a level and be the first here!	Gagne un niveau, sois le premier !
+The first champions are known when this month ends!	Les premiers champions à la fin du mois !
+Beat levels!	Gagne des niveaux !
+Stars for every level: 1, hard 2, super hard 3!	Étoiles par niveau : 1, dur 2, très dur 3 !
+Finish the week or the month in the top 3 and win prizes!	Finis la semaine ou le mois dans le top 3 et gagne !
+You were #{0} in {1}, {2}!	Tu étais n°{0} dans {1}, {2} !
+the World	le Monde
+Turkey	Turquie
+last week	la semaine dernière
+the week of {0}	la semaine du {0}
+Duck Race unlocks at Level {0}	Course Canard au niveau {0}
+Win without losing to raise your multiplier!	Gagne sans perdre pour monter ton multiplicateur !
+Win levels <color=#FF4A5E>without losing!</color>	Gagne des niveaux <color=#FF4A5E>sans perdre !</color>
+<color=#6BEA2A>Raise</color> your multiplier!	<color=#6BEA2A>Monte</color> ton multiplicateur !
+Collect more <color=#FFC92B>ducks</color> than the others!	Récolte plus de <color=#FFC92B>canards</color> que les autres !
+If you <color=#D9201A>lose a level</color>, your multiplier <color=#D9201A>resets!</color>	Si tu <color=#D9201A>perds un niveau</color>, ton multiplicateur <color=#D9201A>repart à zéro !</color>
+Your race rank: {0}	Ton rang : {0}
+Win levels in a row to rise!	Gagne d'affilée pour monter !
+Reach a deck and open its chest!	Atteins un pont et ouvre son coffre !
+Lose and drop to your last chest!	Perds et retombe au dernier coffre !
+Won on your last balloon flight!	Gagné au dernier vol en ballon !
+You reached the top!	Tu es au sommet !
+Win {0} more in a row for the next chest!	Encore {0} victoires d'affilée pour le coffre !
+You already took this prize!	Prix déjà récupéré !
+Jump Race unlocks at Level {0}	Course Saut au niveau {0}
+Jump Race is coming soon!	Course Saut bientôt !
+Win levels in a row!	Gagne des niveaux d'affilée !
+Win {0} levels in a row!	Gagne {0} niveaux d'affilée !
+Keep jumping and reach the grand prize!	Saute jusqu'au gros lot !
+{0} Players	{0} joueurs
+{0} Levels	{0} niveaux
+{0}/{1} Players	{0}/{1} joueurs
+Levels {0}/{1}	Niveaux {0}/{1}
+Players {0}/{1}	Joueurs {0}/{1}
+Stage {0}	Étape {0}
+Finding Players...	Recherche...
+Get ready to jump!	Prêt à sauter !
+Level {0}/{1} done!	Niveau {0}/{1} réussi !
+You fell out of the race!	Tu es éliminé !
+The next Jump Race starts in:	Prochaine course dans :
+Go on to the next stages for bigger rewards!	Va aux étapes suivantes pour plus de prix !
+Lose a level and you are out of the race!	Perds un niveau et tu es éliminé !
+Try again to reach the grand prize.	Réessaie pour le gros lot.
+{0}/{1} Levels Completed	{0}/{1} niveaux réussis
+{0} Grand Prize	{0} Gros Lot
+Start with {0} players	Départ à {0} joueurs
+Pass {0} levels!	Réussis {0} niveaux !
+Win your share of {0} coins!	Gagne ta part de {0} pièces !
+Jump Race has ended!	La course est finie !
+See you at the next race!	À la prochaine course !
+The whole prize is yours!	Tout le prix est à toi !
+You share the prize with {0} more winner!	Tu partages avec {0} autre gagnant !
+You share the prize with {0} more winners!	Tu partages avec {0} autres gagnants !
+You will <color=#D9201A>lose</color> your race progress!	Tu vas <color=#D9201A>perdre</color> ta course !
+{0}d {1}h	{0}j {1}h
+{0}h {1}m	{0}h {1}m
+{0}m {1}s	{0}m {1}s
+1 hour	1 heure
+{0} hours	{0} heures
+Reminders	Rappels
+Duck Race, balloon, Jump Race and lives	Course de Canards, ballon, Course de Sauts et vies
+The Festival is waiting! 🎉	Le Festival t'attend ! 🎉
+Level {0} is ready. Smash it!	Le niveau {0} est prêt. Explose-le !
+Time to smash! 💥	L'heure de tout casser ! 💥
+Your cannon misses you. Come back for Level {0}!	Ton canon s'ennuie. Reviens pour le niveau {0} !
+Just one more level? 🎯	Encore un niveau ? 🎯
+Level {0} is waiting for your best shot.	Le niveau {0} attend ton meilleur tir.
+The ducks are racing! 🦆	Les canards font la course ! 🦆
+Win levels to catch up in the Duck Race.	Gagne des niveaux pour rattraper la Course de Canards.
+Your balloon is waiting 🎈	Ton ballon t'attend 🎈
+Win levels and fly it up to the next chest!	Gagne des niveaux et monte jusqu'au prochain coffre !
+Sunset smash 🌅	Casse au coucher du soleil 🌅
+Relax with a few levels at the Festival.	Détends-toi avec quelques niveaux au Festival.
+Can you beat Level {0}? 🏆	Peux-tu battre le niveau {0} ? 🏆
+Show the World who the champion is!	Montre au monde qui est le champion !
+Coins are calling! 🪙	Les pièces t'appellent ! 🪙
+Win levels and fill your pockets.	Gagne des niveaux et remplis tes poches.
+A new Duck Race has started! 🦆	Une nouvelle Course de Canards commence ! 🦆
+Win levels, collect ducks and race for 2,000 coins!	Gagne des niveaux, récolte des canards et vise 2 000 pièces !
+The Duck Race ends in {0}! 🦆	La Course de Canards finit dans {0} ! 🦆
+Win a few more levels to keep your place!	Gagne encore quelques niveaux pour garder ta place !
+A new balloon is taking off! 🎈	Un nouveau ballon décolle ! 🎈
+Fly it up and open the chests on the way!	Monte et ouvre les coffres en chemin !
+Your balloon lands in {0}! 🎈	Ton ballon atterrit dans {0} ! 🎈
+Win levels and reach the next chest before it's gone!	Gagne des niveaux et atteins le prochain coffre à temps !
+Your lives are full! ❤️	Tes vies sont pleines ! ❤️
+Come back and beat Level {0}!	Reviens et bats le niveau {0} !
+A new Jump Race has started! 🏝️	Une nouvelle Course de Sauts commence ! 🏝️
+Jump from float to float and win up to {0} coins!	Saute de bouée en bouée et gagne jusqu'à {0} pièces !
+The Jump Race ends in {0}! ⏰	La Course de Sauts finit dans {0} ! ⏰
+You're on {0}/{1}. Jump to the prize before time runs out!	Tu en es à {0}/{1}. Saute vers le prix avant la fin !
+Ready to jump again! 🏝️	Prêt à resauter ! 🏝️
+The Jump Race is waiting. Join and reach the grand prize!	La Course de Sauts t'attend. Rejoins-la et vise le gros lot !
+Champions	Champions

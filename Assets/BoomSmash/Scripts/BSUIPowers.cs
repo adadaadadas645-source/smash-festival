@@ -249,7 +249,7 @@ namespace BoomSmash
         void ShowBanner(BSPower p)
         {
             var info = BSPowers.Of(p);
-            var title = string.IsNullOrEmpty(info.Title) ? null : Fest(info.Title);
+            var title = string.IsNullOrEmpty(info.Title) || BSLoc.Active ? null : Fest(info.Title); // the drawn titles are English words
             _bannerTitle.enabled = title != null;
             _bannerTitle.sprite = title;
             _bannerName.text = title != null ? "" : info.Name;

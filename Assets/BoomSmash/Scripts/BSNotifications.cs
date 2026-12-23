@@ -74,7 +74,7 @@ namespace BoomSmash
             _ready = true;
 #if UNITY_ANDROID && !UNITY_EDITOR
             AndroidNotificationCenter.Initialize();
-            AndroidNotificationCenter.RegisterNotificationChannel(new AndroidNotificationChannel(Channel, "Reminders", "Duck Race, balloon, Jump Race and lives", Importance.Default));
+            AndroidNotificationCenter.RegisterNotificationChannel(new AndroidNotificationChannel(Channel, BSLoc.T("Reminders"), BSLoc.T("Duck Race, balloon, Jump Race and lives"), Importance.Default));
 #endif
         }
 
@@ -121,7 +121,7 @@ namespace BoomSmash
             List<(DateTime when, string title, string body)> list;
             try { list = Plan(DateTime.Now); }
             catch (Exception e) { Debug.LogException(e); return; }
-            foreach (var (when, title, body) in list) Send(when, title, body);
+            foreach (var (when, title, body) in list) Send(when, BSLoc.T(title), BSLoc.T(body));
             BSPerf.Log($"NOTIFICATIONS {list.Count} set in {clock.Elapsed.TotalMilliseconds:0.0} ms, the first at {(list.Count > 0 ? list[0].when.ToString("ddd HH:mm") + " " + list[0].title : "-")}");
         }
 

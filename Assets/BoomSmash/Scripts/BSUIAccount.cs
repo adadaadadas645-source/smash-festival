@@ -108,6 +108,7 @@ namespace BoomSmash
             Center(field.rectTransform, TopMid, new Vector2(0f, y), new Vector2(660f, 124f));
             var txt = MakeTxt(field.transform, "Text", "", 48, Brown, TextAnchor.MiddleCenter, false);
             txt.supportRichText = false;
+            BSText.Keep(txt);
             Stretch(txt.rectTransform, 40, 6, 40, 4);
             var ghost = MakeTxt(field.transform, "Hint", hint, 44, new Color(Brown.r, Brown.g, Brown.b, 0.45f), TextAnchor.MiddleCenter, false);
             Stretch(ghost.rectTransform, 40, 6, 40, 4);

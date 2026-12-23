@@ -1,0 +1,293 @@
+# English<TAB>ru. Generated; one line a text, \n for a new line.
+Shop	Магазин
+Home	Главная
+Leaderboard	Рейтинг
+Settings	Опции
+Profile	Профиль
+Music	Музыка
+Sound	Звук
+Vibration	Вибро
+Exit	Выход
+FULL	ПОЛНО
+Level {0}	Уровень {0}
+Hard	Сложно
+Super Hard	Очень сложно
+All Levels	Уровни
+Save Progress	Сохранить
+Restore Account	Вернуть аккаунт
+Restore Purchases	Вернуть покупки
+Support	Помощь
+Remove Account	Удалить аккаунт
+Terms	Условия
+Privacy	Приватность
+Terms & Privacy	Условия
+OK	ОК
+Cancel	Отмена
+Remove	Удалить
+Save	Сохранить
+Restore	Вернуть
+Play	Играть
+Account	Аккаунт
+Username	Логин
+Password	Пароль
+Later	Позже
+Update	Обновить
+Use	Пуск
+Claim	Забрать
+Continue	Далее
+Leave	Выйти
+Try Again	Ещё раз
+Free	Даром
+Refill	Пополнить
+Life	Жизнь
++1 Free	+1 даром
++1 {0}	+1 {0}
+Prize	Приз
+Rank	Место
+Top	Вверх
+Bottom	Вниз
+Week	Неделя
+Month	Месяц
+All Time	Всё время
+This Month	Этот месяц
+World	Мир
+Country	Страна
+Finished	Завершена
+Bundles	Наборы
+Powers	Бонусы
+Coin Packs	Монеты
+Free Gifts	Подарки
+Mystery Gift	Сюрприз
+Player	Игрок
+Streak x{0}	Серия x{0}
+Progress Saved	Сохранено
+Welcome Back!	С возвращением!
+Remove Account?	Удалить аккаунт?
+Account Removed	Аккаунт удалён
+Could Not Remove	Не удалось
+Account Moved	Аккаунт перенесён
+Purchase Failed	Ошибка покупки
+Remove Ads	Без рекламы
+Ads Removed!	Реклама убрана!
+New Update!	Обновление!
+Update Required!	Нужно обновить!
+Your Name	Твоё имя
+More Lives!	Больше жизней!
+Welcome!	Привет!
+Accept & Play	Принять и играть
+Continue?	Продолжить?
+Out of Balls!	Мячи кончились!
+Level Failed!	Проигрыш!
+Are You Sure?	Ты уверен?
+Leave Level	Выйти из уровня
+Congratulations!	Поздравляем!
+Duck Race	Утиные гонки
+Jump Race	Гонка прыжков
+Captain's Balloon	Шар капитана
+Champion's Cup	Кубок чемпиона
+Weekly Champion	Чемпион недели
+Race Over	Финиш!
+Stage Unlocked!	Этап открыт!
+Event Ended	Конец события
+Coming Soon	Скоро
+Coming soon!	Скоро!
+Join Race	Участвовать
+Grand Prize	Главный приз
+GRAND PRIZE	ГЛАВНЫЙ ПРИЗ
+Start Next Stage	Следующий этап
+Back to Home	На главную
+Try again in	Снова через
+Tap to Claim	Нажми и забери
+Tap to Continue	Коснись экрана
+Tap to continue	Коснись экрана
+You won!	Победа!
+Loading...	Загрузка...
+One moment...	Секунду...
+Please wait...	Подожди...
+Enter your name	Введи имя
+Rocket	Ракета
+Magic Wand	Палочка
+Giant Ball	Большой мяч
+Unlimited Balls	Мячи без конца
+Blast the stack with fireworks!	Взорви башню фейерверками!
+Blast the stack with Rockets!	Взорви башню Ракетами!
+Sprinkle magic and clear the topmost pieces!	Брось магию и убери верхние детали!
+Fire a big, powerful ball!	Запусти большой мощный мяч!
+Unlimited balls for 3 seconds!	Мячи без конца 3 секунды!
+Rocket x{0}	Ракета x{0}
+Magic Wand x{0}	Палочка x{0}
+Giant Ball x{0}	Большой мяч x{0}
+Unlimited Balls x{0}	Мячи без конца x{0}
+{0} unlocks at Level {1}	{0}: с уровня {1}
+Tap the button to use:\n<color=#C9181F>{0}!</color>	Жми кнопку, чтобы взять:\n<color=#C9181F>{0}!</color>
+Starter Pack	Стартовый набор
+Power Pack	Набор силы
+Small Bundle	Малый набор
+Medium Bundle	Средний набор
+Large Bundle	Большой набор
+Comeback Offer	Набор возврата
+Coin Offer	Набор монет
+Magic Offer	Набор магии
+Giant Offer	Набор гиганта
+Unlimited Offer	Набор без конца
+Starter Pack!	Стартовый набор!
+Power Pack!	Набор силы!
+Small Bundle!	Малый набор!
+Medium Bundle!	Средний набор!
+Large Bundle!	Большой набор!
+Comeback Offer!	Набор возврата!
+Coin Offer!	Набор монет!
+Magic Offer!	Набор магии!
+Giant Offer!	Набор гиганта!
+Unlimited Offer!	Набор без конца!
+{0} Coins received!	Получено монет: {0}!
+{0} received!	Получено: {0}!
+Your username is <color=#1C62D6>{0}</color>.\nOn a new phone, use Restore Account with your username and password.	Твой логин: <color=#1C62D6>{0}</color>.\nНа новом телефоне выбери «Вернуть аккаунт» и введи логин и пароль.
+Your username is <color=#1C62D6>{0}</color>.\nKeep your password safe: you need it on a new phone.	Твой логин: <color=#1C62D6>{0}</color>.\nСохрани пароль: он нужен на новом телефоне.
+Choose a username and a password to play on a new phone. The username <color=#D9201A>can't be changed</color> later.	Выбери логин и пароль, чтобы играть на новом телефоне. Логин <color=#D9201A>нельзя изменить</color> потом.
+Enter your username and password. This phone's progress <color=#D9201A>will be replaced</color> by your account's.	Введи логин и пароль. Прогресс на этом телефоне <color=#D9201A>заменится</color> прогрессом аккаунта.
+Password: at least 4 characters.	Пароль: минимум 4 символа.
+Your account is restored.\nThe game will now start again.	Аккаунт восстановлен.\nИгра сейчас перезапустится.
+This username is taken. Try another one.	Этот логин занят. Попробуй другой.
+You already have an account.	У тебя уже есть аккаунт.
+Wrong username or password.	Неверный логин или пароль.
+Too many tries. Please wait 15 minutes.	Слишком много попыток. Подожди 15 минут.
+No connection. Check your internet and try again.	Нет связи. Проверь интернет.
+This username is not allowed. Try another one.	Этот логин запрещён. Попробуй другой.
+Username: 3-12 letters or digits, no spaces (_ and . are fine).	Логин: 3-12 букв или цифр, без пробелов (_ и . можно).
+Something went wrong. Please try again.	Что-то пошло не так. Попробуй ещё раз.
+This deletes your levels, coins, boosters, username and leaderboard places <color=#D9201A>for good</color>. It can't be undone.	Это удалит уровни, монеты, бонусы, логин и места в рейтинге <color=#D9201A>навсегда</color>. Отменить нельзя.
+Everything is deleted.\nThe game starts again as a new player.	Всё удалено.\nИгра начнётся заново с новым игроком.
+Your account was opened on another phone. This phone starts a new game.\nTo play it here again, use Restore Account.	Аккаунт открыт на другом телефоне. Здесь начнётся новая игра.\nЧтобы играть здесь, выбери «Вернуть аккаунт».
+Choose a name to show\non the leaderboard!	Выбери имя\nдля рейтинга!
+Nice to meet you, {0}!	Рады знакомству, {0}!
+Before you play, please read and accept our Terms of Use and Privacy Policy.	Перед игрой прочитай и прими Условия использования и Политику конфиденциальности.
+No ads between levels, forever!	Без рекламы между уровнями!
+Gift videos stay, only if you want them.	Подарочные видео остаются по желанию.
+Purchases restored!	Покупки возвращены!
+Nothing to restore.	Нечего возвращать.
+Could not restore. Try again.	Не вышло. Попробуй снова.
+{0} left today	Сегодня ещё {0}
+Come back tomorrow!	Приходи завтра!
+Videos: {0}/{1}	Видео: {0}/{1}
+Your purchase is on its way!	Покупка уже в пути!
+No internet connection!\nYou were <color=#D9201A>not charged</color>.	Нет интернета!\nДеньги <color=#D9201A>не списаны</color>.
+Something went wrong.\nYou were <color=#D9201A>not charged</color>.	Что-то пошло не так.\nДеньги <color=#D9201A>не списаны</color>.
+Not enough coins!	Мало монет!
+One more video to go!	Ещё одно видео!
+No internet connection!	Нет интернета!
+No internet connection	Нет интернета
+No video right now. Try again later!	Видео нет. Попробуй позже!
+Your gift in {0}	Подарок через {0}
+Closes in {0}	Конец через {0}
+{0} min	{0} мин
+Your lives are already full!	Жизни уже полные!
+Your lives are full!	Жизни полные!
+Time to next life:	Новая жизнь:
+Add 5 balls to keep playing!	+5 мячей, играй дальше!
+Only {0} block left! Just {1} more balls!	Остался {0} блок! Ещё {1} мяча!
+Only {0} blocks left! Just {1} more balls!	Осталось блоков: {0}! Ещё {1} мяча!
+You will <color=#D9201A>lose</color>\nyour progress!	Ты <color=#D9201A>потеряешь</color>\nпрогресс!
+You will <color=#D9201A>lose</color> your progress!	Ты <color=#D9201A>потеряешь</color> прогресс!
+You lost a life!	Минус жизнь!
+Give it another go!	Попробуй снова!
+You will lose <color=#D9201A>progress</color> and a <color=#D9201A>life</color>!	Потеряешь <color=#D9201A>прогресс</color> и <color=#D9201A>жизнь</color>!
+Your progress will be <color=#D9201A>lost</color>!	Прогресс будет <color=#D9201A>потерян</color>!
+You will lose <color=#D9201A>1 life</color>!	Потеряешь <color=#D9201A>1 жизнь</color>!
+A new version of the game is here!\nUpdate now to keep playing.	Вышла новая версия!\nОбнови, чтобы играть дальше.
+New events and levels are here!\nUpdate the game and enjoy\nthe latest version!	Новые события и уровни!\nОбнови игру и наслаждайся\nновой версией!
+Your country is not known yet!	Твоя страна пока неизвестна!
+Win a level and be the first here!	Пройди уровень и будь первым!
+The first champions are known when this month ends!	Первые чемпионы — в конце месяца!
+Beat levels!	Проходи уровни!
+Stars for every level: 1, hard 2, super hard 3!	Звёзды за уровень: 1, сложный 2, очень сложный 3!
+Finish the week or the month in the top 3 and win prizes!	Закончи неделю или месяц в топ-3 и выиграй!
+You were #{0} in {1}, {2}!	Ты был №{0} в {1}, {2}!
+the World	мире
+Turkey	Турции
+last week	на прошлой неделе
+the week of {0}	на неделе {0}
+Duck Race unlocks at Level {0}	Утиные гонки с уровня {0}
+Win without losing to raise your multiplier!	Побеждай подряд и повышай множитель!
+Win levels <color=#FF4A5E>without losing!</color>	Побеждай <color=#FF4A5E>без поражений!</color>
+<color=#6BEA2A>Raise</color> your multiplier!	<color=#6BEA2A>Повышай</color> множитель!
+Collect more <color=#FFC92B>ducks</color> than the others!	Собери больше <color=#FFC92B>уток</color>, чем другие!
+If you <color=#D9201A>lose a level</color>, your multiplier <color=#D9201A>resets!</color>	<color=#D9201A>Проиграл уровень</color> — множитель <color=#D9201A>сброшен!</color>
+Your race rank: {0}	Твоё место: {0}
+Win levels in a row to rise!	Побеждай подряд, чтобы подняться!
+Reach a deck and open its chest!	Доберись до палубы и открой сундук!
+Lose and drop to your last chest!	Проиграешь — упадёшь к сундуку!
+Won on your last balloon flight!	Выигрыш прошлого полёта!
+You reached the top!	Ты на вершине!
+Win {0} more in a row for the next chest!	Ещё {0} побед подряд до сундука!
+You already took this prize!	Ты уже забрал этот приз!
+Jump Race unlocks at Level {0}	Гонка прыжков с уровня {0}
+Jump Race is coming soon!	Гонка прыжков скоро!
+Win levels in a row!	Побеждай подряд!
+Win {0} levels in a row!	Пройди {0} уровней подряд!
+Keep jumping and reach the grand prize!	Прыгай дальше к главному призу!
+{0} Players	Игроки: {0}
+{0} Levels	Уровни: {0}
+{0}/{1} Players	Игроки: {0}/{1}
+Levels {0}/{1}	Уровни {0}/{1}
+Players {0}/{1}	Игроки {0}/{1}
+Stage {0}	Этап {0}
+Finding Players...	Ищем игроков...
+Get ready to jump!	Готовься прыгать!
+Level {0}/{1} done!	Уровень {0}/{1} пройден!
+You fell out of the race!	Ты выбыл из гонки!
+The next Jump Race starts in:	Следующая гонка через:
+Go on to the next stages for bigger rewards!	Иди дальше за большими призами!
+Lose a level and you are out of the race!	Проиграешь уровень — выбываешь!
+Try again to reach the grand prize.	Попробуй снова дойти до приза.
+{0}/{1} Levels Completed	Пройдено уровней: {0}/{1}
+{0} Grand Prize	Главный приз: {0}
+Start with {0} players	Старт: {0} игроков
+Pass {0} levels!	Пройди {0} уровней!
+Win your share of {0} coins!	Выиграй долю из {0} монет!
+Jump Race has ended!	Гонка прыжков окончена!
+See you at the next race!	До встречи в новой гонке!
+The whole prize is yours!	Весь приз твой!
+You share the prize with {0} more winner!	Делишь приз ещё с {0} победителем!
+You share the prize with {0} more winners!	Делишь приз ещё с {0} победителями!
+You will <color=#D9201A>lose</color> your race progress!	Ты <color=#D9201A>потеряешь</color> прогресс гонки!
+{0}d {1}h	{0}д {1}ч
+{0}h {1}m	{0}ч {1}м
+{0}m {1}s	{0}м {1}с
+1 hour	1 час
+{0} hours	{0} ч
+Reminders	Напоминания
+Duck Race, balloon, Jump Race and lives	Утиные гонки, шар, гонка прыжков и жизни
+The Festival is waiting! 🎉	Фестиваль ждёт! 🎉
+Level {0} is ready. Smash it!	Уровень {0} готов. Разбей всё!
+Time to smash! 💥	Пора крушить! 💥
+Your cannon misses you. Come back for Level {0}!	Пушка скучает. Возвращайся на уровень {0}!
+Just one more level? 🎯	Ещё один уровень? 🎯
+Level {0} is waiting for your best shot.	Уровень {0} ждёт твой лучший выстрел.
+The ducks are racing! 🦆	Утки на старте! 🦆
+Win levels to catch up in the Duck Race.	Проходи уровни, чтобы догнать в Утиных гонках.
+Your balloon is waiting 🎈	Твой шар ждёт 🎈
+Win levels and fly it up to the next chest!	Проходи уровни и лети к сундуку!
+Sunset smash 🌅	Закатный разгром 🌅
+Relax with a few levels at the Festival.	Отдохни за парой уровней на Фестивале.
+Can you beat Level {0}? 🏆	Пройдёшь уровень {0}? 🏆
+Show the World who the champion is!	Покажи миру, кто чемпион!
+Coins are calling! 🪙	Монеты зовут! 🪙
+Win levels and fill your pockets.	Проходи уровни и набивай карманы.
+A new Duck Race has started! 🦆	Начались новые Утиные гонки! 🦆
+Win levels, collect ducks and race for 2,000 coins!	Проходи уровни, собирай уток и борись за 2 000 монет!
+The Duck Race ends in {0}! 🦆	Утиные гонки закончатся через {0}! 🦆
+Win a few more levels to keep your place!	Пройди ещё пару уровней, чтобы удержать место!
+A new balloon is taking off! 🎈	Новый шар взлетает! 🎈
+Fly it up and open the chests on the way!	Поднимай его и открывай сундуки по пути!
+Your balloon lands in {0}! 🎈	Шар приземлится через {0}! 🎈
+Win levels and reach the next chest before it's gone!	Проходи уровни и успей к следующему сундуку!
+Your lives are full! ❤️	Жизни полные! ❤️
+Come back and beat Level {0}!	Возвращайся и пройди уровень {0}!
+A new Jump Race has started! 🏝️	Новая гонка прыжков началась! 🏝️
+Jump from float to float and win up to {0} coins!	Прыгай с буя на буй и выиграй до {0} монет!
+The Jump Race ends in {0}! ⏰	Гонка прыжков закончится через {0}! ⏰
+You're on {0}/{1}. Jump to the prize before time runs out!	Ты на {0}/{1}. Прыгай к призу, пока есть время!
+Ready to jump again! 🏝️	Снова пора прыгать! 🏝️
+The Jump Race is waiting. Join and reach the grand prize!	Гонка прыжков ждёт. Вступай и бери главный приз!
+Champions	Чемпионы

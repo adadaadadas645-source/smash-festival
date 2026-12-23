@@ -1,0 +1,293 @@
+# English<TAB>zh. Generated; one line a text, \n for a new line.
+Shop	商店
+Home	主页
+Leaderboard	排行榜
+Settings	设置
+Profile	个人资料
+Music	音乐
+Sound	音效
+Vibration	振动
+Exit	退出
+FULL	已满
+Level {0}	第{0}关
+Hard	困难
+Super Hard	超难
+All Levels	全部关卡
+Save Progress	保存进度
+Restore Account	恢复账号
+Restore Purchases	恢复购买
+Support	客服
+Remove Account	删除账号
+Terms	条款
+Privacy	隐私
+Terms & Privacy	条款与隐私
+OK	确定
+Cancel	取消
+Remove	删除
+Save	保存
+Restore	恢复
+Play	开始
+Account	账号
+Username	用户名
+Password	密码
+Later	稍后
+Update	更新
+Use	使用
+Claim	领取
+Continue	继续
+Leave	离开
+Try Again	再试一次
+Free	免费
+Refill	补满
+Life	生命
++1 Free	+1 免费
++1 {0}	+1 {0}
+Prize	奖品
+Rank	排名
+Top	顶部
+Bottom	底部
+Week	本周
+Month	本月
+All Time	总榜
+This Month	本月
+World	世界
+Country	国家
+Finished	已结束
+Bundles	礼包
+Powers	道具
+Coin Packs	金币
+Free Gifts	免费礼物
+Mystery Gift	神秘礼物
+Player	玩家
+Streak x{0}	连胜 x{0}
+Progress Saved	已保存
+Welcome Back!	欢迎回来!
+Remove Account?	删除账号?
+Account Removed	账号已删除
+Could Not Remove	无法删除
+Account Moved	账号已转移
+Purchase Failed	购买失败
+Remove Ads	去除广告
+Ads Removed!	广告已去除!
+New Update!	新版本!
+Update Required!	需要更新!
+Your Name	你的名字
+More Lives!	更多生命!
+Welcome!	欢迎!
+Accept & Play	同意并开始
+Continue?	继续?
+Out of Balls!	球用完了!
+Level Failed!	闯关失败!
+Are You Sure?	确定吗?
+Leave Level	离开关卡
+Congratulations!	恭喜!
+Duck Race	鸭子竞赛
+Jump Race	跳跃竞赛
+Captain's Balloon	船长热气球
+Champion's Cup	冠军奖杯
+Weekly Champion	每周冠军
+Race Over	竞赛结束
+Stage Unlocked!	新阶段解锁!
+Event Ended	活动已结束
+Coming Soon	即将推出
+Coming soon!	即将推出!
+Join Race	参加竞赛
+Grand Prize	大奖
+GRAND PRIZE	大奖
+Start Next Stage	下一阶段
+Back to Home	返回主页
+Try again in	再试倒计时
+Tap to Claim	点击领取
+Tap to Continue	点击继续
+Tap to continue	点击继续
+You won!	你赢了!
+Loading...	加载中...
+One moment...	请稍候...
+Please wait...	请稍候...
+Enter your name	输入名字
+Rocket	火箭
+Magic Wand	魔法棒
+Giant Ball	巨型球
+Unlimited Balls	无限球
+Blast the stack with fireworks!	用烟花炸飞方块堆!
+Blast the stack with Rockets!	用火箭炸飞方块堆!
+Sprinkle magic and clear the topmost pieces!	施展魔法,清除最上面的方块!
+Fire a big, powerful ball!	发射一颗巨大的强力球!
+Unlimited balls for 3 seconds!	3秒内无限发球!
+Rocket x{0}	火箭 x{0}
+Magic Wand x{0}	魔法棒 x{0}
+Giant Ball x{0}	巨型球 x{0}
+Unlimited Balls x{0}	无限球 x{0}
+{0} unlocks at Level {1}	{0}在第{1}关解锁
+Tap the button to use:\n<color=#C9181F>{0}!</color>	点击按钮使用:\n<color=#C9181F>{0}!</color>
+Starter Pack	新手礼包
+Power Pack	道具礼包
+Small Bundle	小礼包
+Medium Bundle	中礼包
+Large Bundle	大礼包
+Comeback Offer	回归特惠
+Coin Offer	金币特惠
+Magic Offer	魔法特惠
+Giant Offer	巨型特惠
+Unlimited Offer	无限特惠
+Starter Pack!	新手礼包!
+Power Pack!	道具礼包!
+Small Bundle!	小礼包!
+Medium Bundle!	中礼包!
+Large Bundle!	大礼包!
+Comeback Offer!	回归特惠!
+Coin Offer!	金币特惠!
+Magic Offer!	魔法特惠!
+Giant Offer!	巨型特惠!
+Unlimited Offer!	无限特惠!
+{0} Coins received!	获得{0}金币!
+{0} received!	获得{0}!
+Your username is <color=#1C62D6>{0}</color>.\nOn a new phone, use Restore Account with your username and password.	你的用户名是<color=#1C62D6>{0}</color>。\n在新手机上,用用户名和密码恢复账号。
+Your username is <color=#1C62D6>{0}</color>.\nKeep your password safe: you need it on a new phone.	你的用户名是<color=#1C62D6>{0}</color>。\n请保管好密码:换新手机时需要它。
+Choose a username and a password to play on a new phone. The username <color=#D9201A>can't be changed</color> later.	设置用户名和密码,即可在新手机上继续玩。用户名之后<color=#D9201A>无法更改</color>。
+Enter your username and password. This phone's progress <color=#D9201A>will be replaced</color> by your account's.	输入用户名和密码。这台手机的进度将被账号进度<color=#D9201A>替换</color>。
+Password: at least 4 characters.	密码:至少4个字符。
+Your account is restored.\nThe game will now start again.	账号已恢复。\n游戏将重新开始。
+This username is taken. Try another one.	用户名已被占用,换一个吧。
+You already have an account.	你已经有账号了。
+Wrong username or password.	用户名或密码错误。
+Too many tries. Please wait 15 minutes.	尝试次数过多,请等15分钟。
+No connection. Check your internet and try again.	没有网络,请检查连接。
+This username is not allowed. Try another one.	该用户名不可用,换一个吧。
+Username: 3-12 letters or digits, no spaces (_ and . are fine).	用户名:3-12个字母或数字,不含空格(可用 _ 和 .)。
+Something went wrong. Please try again.	出错了,请再试一次。
+This deletes your levels, coins, boosters, username and leaderboard places <color=#D9201A>for good</color>. It can't be undone.	这将<color=#D9201A>永久</color>删除你的关卡、金币、道具、用户名和排名,无法撤销。
+Everything is deleted.\nThe game starts again as a new player.	已全部删除。\n游戏将以新玩家身份重新开始。
+Your account was opened on another phone. This phone starts a new game.\nTo play it here again, use Restore Account.	你的账号已在另一台手机上登录,这台手机将开始新游戏。\n想在这里玩,请使用恢复账号。
+Choose a name to show\non the leaderboard!	选一个名字\n显示在排行榜上!
+Nice to meet you, {0}!	很高兴认识你,{0}!
+Before you play, please read and accept our Terms of Use and Privacy Policy.	开始前请阅读并同意我们的使用条款和隐私政策。
+No ads between levels, forever!	关卡之间永久无广告!
+Gift videos stay, only if you want them.	礼物视频保留,想看再看。
+Purchases restored!	购买已恢复!
+Nothing to restore.	没有可恢复的购买。
+Could not restore. Try again.	恢复失败,请重试。
+{0} left today	今天还剩{0}次
+Come back tomorrow!	明天再来!
+Videos: {0}/{1}	视频:{0}/{1}
+Your purchase is on its way!	购买的物品正在送达!
+No internet connection!\nYou were <color=#D9201A>not charged</color>.	没有网络!\n<color=#D9201A>未扣费</color>。
+Something went wrong.\nYou were <color=#D9201A>not charged</color>.	出错了。\n<color=#D9201A>未扣费</color>。
+Not enough coins!	金币不足!
+One more video to go!	再看一个视频!
+No internet connection!	没有网络!
+No internet connection	没有网络
+No video right now. Try again later!	暂无视频,请稍后再试!
+Your gift in {0}	礼物倒计时 {0}
+Closes in {0}	结束倒计时 {0}
+{0} min	{0}分钟
+Your lives are already full!	生命已经满了!
+Your lives are full!	生命已满!
+Time to next life:	下一条生命:
+Add 5 balls to keep playing!	加5个球继续玩!
+Only {0} block left! Just {1} more balls!	只剩{0}个方块!再来{1}个球!
+Only {0} blocks left! Just {1} more balls!	只剩{0}个方块!再来{1}个球!
+You will <color=#D9201A>lose</color>\nyour progress!	你将<color=#D9201A>失去</color>\n当前进度!
+You will <color=#D9201A>lose</color> your progress!	你将<color=#D9201A>失去</color>当前进度!
+You lost a life!	你失去了一条生命!
+Give it another go!	再试一次吧!
+You will lose <color=#D9201A>progress</color> and a <color=#D9201A>life</color>!	你将失去<color=#D9201A>进度</color>和一条<color=#D9201A>生命</color>!
+Your progress will be <color=#D9201A>lost</color>!	你的进度将<color=#D9201A>丢失</color>!
+You will lose <color=#D9201A>1 life</color>!	你将失去<color=#D9201A>1条生命</color>!
+A new version of the game is here!\nUpdate now to keep playing.	新版本来了!\n更新后继续游戏。
+New events and levels are here!\nUpdate the game and enjoy\nthe latest version!	新活动和新关卡来了!\n更新游戏\n体验最新版本!
+Your country is not known yet!	还不知道你的国家!
+Win a level and be the first here!	赢一关,成为第一名!
+The first champions are known when this month ends!	本月结束时揭晓首批冠军!
+Beat levels!	过关吧!
+Stars for every level: 1, hard 2, super hard 3!	每关星星:普通1,困难2,超难3!
+Finish the week or the month in the top 3 and win prizes!	周榜或月榜进入前三即可获奖!
+You were #{0} in {1}, {2}!	{2}你在{1}排第{0}名!
+the World	世界
+Turkey	土耳其
+last week	上周
+the week of {0}	{0}那一周
+Duck Race unlocks at Level {0}	鸭子竞赛在第{0}关解锁
+Win without losing to raise your multiplier!	连胜不败,提升倍数!
+Win levels <color=#FF4A5E>without losing!</color>	<color=#FF4A5E>不败</color>赢下关卡!
+<color=#6BEA2A>Raise</color> your multiplier!	<color=#6BEA2A>提升</color>你的倍数!
+Collect more <color=#FFC92B>ducks</color> than the others!	收集比别人更多的<color=#FFC92B>鸭子</color>!
+If you <color=#D9201A>lose a level</color>, your multiplier <color=#D9201A>resets!</color>	<color=#D9201A>输掉一关</color>,倍数就会<color=#D9201A>清零!</color>
+Your race rank: {0}	竞赛排名:{0}
+Win levels in a row to rise!	连胜就能上升!
+Reach a deck and open its chest!	到达甲板,打开宝箱!
+Lose and drop to your last chest!	输了就掉回上一个宝箱!
+Won on your last balloon flight!	上次热气球飞行所得!
+You reached the top!	你到达顶端了!
+Win {0} more in a row for the next chest!	再连胜{0}场拿下个宝箱!
+You already took this prize!	你已经领过这个奖励了!
+Jump Race unlocks at Level {0}	跳跃竞赛在第{0}关解锁
+Jump Race is coming soon!	跳跃竞赛即将推出!
+Win levels in a row!	连续赢下关卡!
+Win {0} levels in a row!	连续赢{0}关!
+Keep jumping and reach the grand prize!	继续跳,拿下大奖!
+{0} Players	{0}名玩家
+{0} Levels	{0}关
+{0}/{1} Players	{0}/{1}名玩家
+Levels {0}/{1}	关卡 {0}/{1}
+Players {0}/{1}	玩家 {0}/{1}
+Stage {0}	第{0}阶段
+Finding Players...	寻找玩家中...
+Get ready to jump!	准备起跳!
+Level {0}/{1} done!	第{0}/{1}关完成!
+You fell out of the race!	你被淘汰了!
+The next Jump Race starts in:	下一场跳跃竞赛:
+Go on to the next stages for bigger rewards!	进入下一阶段赢更大奖励!
+Lose a level and you are out of the race!	输一关就会被淘汰!
+Try again to reach the grand prize.	再试一次,冲向大奖。
+{0}/{1} Levels Completed	已完成{0}/{1}关
+{0} Grand Prize	大奖{0}
+Start with {0} players	{0}名玩家开局
+Pass {0} levels!	通过{0}关!
+Win your share of {0} coins!	赢取{0}金币的分成!
+Jump Race has ended!	跳跃竞赛已结束!
+See you at the next race!	下场竞赛见!
+The whole prize is yours!	大奖全归你!
+You share the prize with {0} more winner!	你与另外{0}位赢家平分奖金!
+You share the prize with {0} more winners!	你与另外{0}位赢家平分奖金!
+You will <color=#D9201A>lose</color> your race progress!	你将<color=#D9201A>失去</color>竞赛进度!
+{0}d {1}h	{0}天{1}小时
+{0}h {1}m	{0}小时{1}分
+{0}m {1}s	{0}分{1}秒
+1 hour	1小时
+{0} hours	{0}小时
+Reminders	提醒
+Duck Race, balloon, Jump Race and lives	鸭子竞赛、热气球、跳跃竞赛和生命
+The Festival is waiting! 🎉	嘉年华在等你! 🎉
+Level {0} is ready. Smash it!	第{0}关已就绪,砸碎它!
+Time to smash! 💥	砸起来! 💥
+Your cannon misses you. Come back for Level {0}!	大炮想你了,快回来挑战第{0}关!
+Just one more level? 🎯	再来一关? 🎯
+Level {0} is waiting for your best shot.	第{0}关等着你的最佳一击。
+The ducks are racing! 🦆	鸭子们在赛跑! 🦆
+Win levels to catch up in the Duck Race.	赢下关卡,在鸭子竞赛中追上来。
+Your balloon is waiting 🎈	你的热气球在等你 🎈
+Win levels and fly it up to the next chest!	赢下关卡,飞向下一个宝箱!
+Sunset smash 🌅	夕阳下的狂砸 🌅
+Relax with a few levels at the Festival.	来嘉年华玩几关放松一下。
+Can you beat Level {0}? 🏆	你能过第{0}关吗? 🏆
+Show the World who the champion is!	向世界证明谁是冠军!
+Coins are calling! 🪙	金币在召唤! 🪙
+Win levels and fill your pockets.	赢下关卡,装满口袋。
+A new Duck Race has started! 🦆	新的鸭子竞赛开始了! 🦆
+Win levels, collect ducks and race for 2,000 coins!	赢关卡、集鸭子,争夺2,000金币!
+The Duck Race ends in {0}! 🦆	鸭子竞赛还有{0}结束! 🦆
+Win a few more levels to keep your place!	再赢几关,保住名次!
+A new balloon is taking off! 🎈	新的热气球起飞了! 🎈
+Fly it up and open the chests on the way!	飞上去,打开路上的宝箱!
+Your balloon lands in {0}! 🎈	热气球还有{0}降落! 🎈
+Win levels and reach the next chest before it's gone!	赢下关卡,赶在结束前到达下一个宝箱!
+Your lives are full! ❤️	生命已满! ❤️
+Come back and beat Level {0}!	回来挑战第{0}关!
+A new Jump Race has started! 🏝️	新的跳跃竞赛开始了! 🏝️
+Jump from float to float and win up to {0} coins!	从浮板跳到浮板,最多赢{0}金币!
+The Jump Race ends in {0}! ⏰	跳跃竞赛还有{0}结束! ⏰
+You're on {0}/{1}. Jump to the prize before time runs out!	你在{0}/{1},趁时间没到跳向大奖!
+Ready to jump again! 🏝️	又可以跳了! 🏝️
+The Jump Race is waiting. Join and reach the grand prize!	跳跃竞赛在等你,加入并冲向大奖!
+Champions	冠军

@@ -1,0 +1,293 @@
+# English<TAB>tr. Generated; one line a text, \n for a new line.
+Shop	Mağaza
+Home	Ana Sayfa
+Leaderboard	Sıralama
+Settings	Ayarlar
+Profile	Profil
+Music	Müzik
+Sound	Ses
+Vibration	Titreşim
+Exit	Çıkış
+FULL	DOLU
+Level {0}	Seviye {0}
+Hard	Zor
+Super Hard	Çok Zor
+All Levels	Seviyeler
+Save Progress	İlerleme Kaydet
+Restore Account	Hesabı Geri Yükle
+Restore Purchases	Satın Alımları Yükle
+Support	Destek
+Remove Account	Hesabı Sil
+Terms	Şartlar
+Privacy	Gizlilik
+Terms & Privacy	Şartlar & Gizlilik
+OK	Tamam
+Cancel	İptal
+Remove	Sil
+Save	Kaydet
+Restore	Yükle
+Play	Oyna
+Account	Hesap
+Username	Kullanıcı adı
+Password	Şifre
+Later	Sonra
+Update	Güncelle
+Use	Kullan
+Claim	Al
+Continue	Devam
+Leave	Ayrıl
+Try Again	Tekrar Dene
+Free	Bedava
+Refill	Doldur
+Life	Can
++1 Free	+1 Bedava
++1 {0}	+1 {0}
+Prize	Ödül
+Rank	Sıra
+Top	Üst
+Bottom	Alt
+Week	Hafta
+Month	Ay
+All Time	Tümü
+This Month	Bu Ay
+World	Dünya
+Country	Ülke
+Finished	Bitti
+Bundles	Paketler
+Powers	Güçler
+Coin Packs	Altınlar
+Free Gifts	Hediyeler
+Mystery Gift	Gizemli Hediye
+Player	Oyuncu
+Streak x{0}	Seri x{0}
+Progress Saved	Kaydedildi
+Welcome Back!	Hoş Geldin!
+Remove Account?	Hesap Silinsin mi?
+Account Removed	Hesap Silindi
+Could Not Remove	Silinemedi
+Account Moved	Hesap Taşındı
+Purchase Failed	Alım Başarısız
+Remove Ads	Reklamsız
+Ads Removed!	Reklamsız!
+New Update!	Güncelleme!
+Update Required!	Güncelleme Gerekli!
+Your Name	Adın
+More Lives!	Daha Çok Can!
+Welcome!	Hoş Geldin!
+Accept & Play	Kabul Et ve Oyna
+Continue?	Devam?
+Out of Balls!	Top Bitti!
+Level Failed!	Kaybettin!
+Are You Sure?	Emin misin?
+Leave Level	Seviyeden Çık
+Congratulations!	Tebrikler!
+Duck Race	Ördek Yarışı
+Jump Race	Zıplama Yarışı
+Captain's Balloon	Kaptanın Balonu
+Champion's Cup	Şampiyon Kupası
+Weekly Champion	Haftanın Şampiyonu
+Race Over	Yarış Bitti
+Stage Unlocked!	Aşama Açıldı!
+Event Ended	Etkinlik Bitti
+Coming Soon	Çok Yakında
+Coming soon!	Çok yakında!
+Join Race	Yarışa Katıl
+Grand Prize	Büyük Ödül
+GRAND PRIZE	BÜYÜK ÖDÜL
+Start Next Stage	Sonraki Aşama
+Back to Home	Ana Sayfaya Dön
+Try again in	Tekrar dene:
+Tap to Claim	Dokun ve Al
+Tap to Continue	Devam için Dokun
+Tap to continue	Devam için dokun
+You won!	Kazandın!
+Loading...	Yükleniyor...
+One moment...	Bir saniye...
+Please wait...	Lütfen bekle...
+Enter your name	Adını yaz
+Rocket	Roket
+Magic Wand	Sihirli Asa
+Giant Ball	Dev Top
+Unlimited Balls	Sınırsız Top
+Blast the stack with fireworks!	Yığını havai fişekle patlat!
+Blast the stack with Rockets!	Yığını Roketlerle patlat!
+Sprinkle magic and clear the topmost pieces!	Sihir serp, en üstteki parçaları temizle!
+Fire a big, powerful ball!	Büyük ve güçlü bir top fırlat!
+Unlimited balls for 3 seconds!	3 saniye boyunca sınırsız top!
+Rocket x{0}	Roket x{0}
+Magic Wand x{0}	Sihirli Asa x{0}
+Giant Ball x{0}	Dev Top x{0}
+Unlimited Balls x{0}	Sınırsız Top x{0}
+{0} unlocks at Level {1}	{0}, Seviye {1}'de açılır
+Tap the button to use:\n<color=#C9181F>{0}!</color>	Kullanmak için butona dokun:\n<color=#C9181F>{0}!</color>
+Starter Pack	İlk Paket
+Power Pack	Güç Paketi
+Small Bundle	Küçük Paket
+Medium Bundle	Orta Paket
+Large Bundle	Büyük Paket
+Comeback Offer	Dönüş Teklifi
+Coin Offer	Altın Teklifi
+Magic Offer	Sihir Teklifi
+Giant Offer	Dev Teklif
+Unlimited Offer	Sınırsız Teklif
+Starter Pack!	İlk Paket!
+Power Pack!	Güç Paketi!
+Small Bundle!	Küçük Paket!
+Medium Bundle!	Orta Paket!
+Large Bundle!	Büyük Paket!
+Comeback Offer!	Dönüş Teklifi!
+Coin Offer!	Altın Teklifi!
+Magic Offer!	Sihir Teklifi!
+Giant Offer!	Dev Teklif!
+Unlimited Offer!	Sınırsız Teklif!
+{0} Coins received!	{0} Altın alındı!
+{0} received!	{0} alındı!
+Your username is <color=#1C62D6>{0}</color>.\nOn a new phone, use Restore Account with your username and password.	Kullanıcı adın <color=#1C62D6>{0}</color>.\nYeni telefonda kullanıcı adın ve şifrenle Hesabı Geri Yükle'yi kullan.
+Your username is <color=#1C62D6>{0}</color>.\nKeep your password safe: you need it on a new phone.	Kullanıcı adın <color=#1C62D6>{0}</color>.\nŞifreni sakla: yeni telefonda gerekecek.
+Choose a username and a password to play on a new phone. The username <color=#D9201A>can't be changed</color> later.	Yeni telefonda oynamak için kullanıcı adı ve şifre seç. Kullanıcı adı sonra <color=#D9201A>değiştirilemez</color>.
+Enter your username and password. This phone's progress <color=#D9201A>will be replaced</color> by your account's.	Kullanıcı adını ve şifreni gir. Bu telefondaki ilerleme hesabınınkiyle <color=#D9201A>değiştirilir</color>.
+Password: at least 4 characters.	Şifre: en az 4 karakter.
+Your account is restored.\nThe game will now start again.	Hesabın geri yüklendi.\nOyun şimdi yeniden başlayacak.
+This username is taken. Try another one.	Bu kullanıcı adı alınmış. Başka bir tane dene.
+You already have an account.	Zaten bir hesabın var.
+Wrong username or password.	Kullanıcı adı veya şifre yanlış.
+Too many tries. Please wait 15 minutes.	Çok fazla deneme. Lütfen 15 dakika bekle.
+No connection. Check your internet and try again.	Bağlantı yok. İnternetini kontrol edip tekrar dene.
+This username is not allowed. Try another one.	Bu kullanıcı adına izin yok. Başka bir tane dene.
+Username: 3-12 letters or digits, no spaces (_ and . are fine).	Kullanıcı adı: 3-12 harf veya rakam, boşluk yok (_ ve . olur).
+Something went wrong. Please try again.	Bir şeyler ters gitti. Lütfen tekrar dene.
+This deletes your levels, coins, boosters, username and leaderboard places <color=#D9201A>for good</color>. It can't be undone.	Bu işlem seviyelerini, altınlarını, güçlerini, kullanıcı adını ve sıralamanı <color=#D9201A>kalıcı olarak</color> siler. Geri alınamaz.
+Everything is deleted.\nThe game starts again as a new player.	Her şey silindi.\nOyun yeni oyuncu olarak baştan başlıyor.
+Your account was opened on another phone. This phone starts a new game.\nTo play it here again, use Restore Account.	Hesabın başka bir telefonda açıldı. Bu telefonda yeni oyun başlıyor.\nBurada oynamak için Hesabı Geri Yükle'yi kullan.
+Choose a name to show\non the leaderboard!	Sıralamada görünecek\nbir ad seç!
+Nice to meet you, {0}!	Tanıştığıma sevindim, {0}!
+Before you play, please read and accept our Terms of Use and Privacy Policy.	Oynamadan önce lütfen Kullanım Şartlarımızı ve Gizlilik Politikamızı okuyup kabul et.
+No ads between levels, forever!	Seviyeler arası reklam yok, sonsuza dek!
+Gift videos stay, only if you want them.	Hediye videoları kalır, sadece istersen.
+Purchases restored!	Satın alımlar yüklendi!
+Nothing to restore.	Yüklenecek bir şey yok.
+Could not restore. Try again.	Yüklenemedi. Tekrar dene.
+{0} left today	Bugün {0} kaldı
+Come back tomorrow!	Yarın tekrar gel!
+Videos: {0}/{1}	Video: {0}/{1}
+Your purchase is on its way!	Satın alımın yolda!
+No internet connection!\nYou were <color=#D9201A>not charged</color>.	İnternet bağlantısı yok!\nSenden <color=#D9201A>ücret alınmadı</color>.
+Something went wrong.\nYou were <color=#D9201A>not charged</color>.	Bir şeyler ters gitti.\nSenden <color=#D9201A>ücret alınmadı</color>.
+Not enough coins!	Yeterli altın yok!
+One more video to go!	Bir video daha kaldı!
+No internet connection!	İnternet bağlantısı yok!
+No internet connection	İnternet bağlantısı yok
+No video right now. Try again later!	Şu an video yok. Sonra tekrar dene!
+Your gift in {0}	Hediyen: {0}
+Closes in {0}	Kapanış: {0}
+{0} min	{0} dk
+Your lives are already full!	Canların zaten dolu!
+Your lives are full!	Canların doldu!
+Time to next life:	Sonraki can:
+Add 5 balls to keep playing!	5 top ekle, oynamaya devam et!
+Only {0} block left! Just {1} more balls!	Sadece {0} blok kaldı! {1} top daha yeter!
+Only {0} blocks left! Just {1} more balls!	Sadece {0} blok kaldı! {1} top daha yeter!
+You will <color=#D9201A>lose</color>\nyour progress!	İlerlemeni\n<color=#D9201A>kaybedeceksin</color>!
+You will <color=#D9201A>lose</color> your progress!	İlerlemeni <color=#D9201A>kaybedeceksin</color>!
+You lost a life!	Bir can kaybettin!
+Give it another go!	Bir daha dene!
+You will lose <color=#D9201A>progress</color> and a <color=#D9201A>life</color>!	<color=#D9201A>İlerlemeni</color> ve bir <color=#D9201A>canını</color> kaybedeceksin!
+Your progress will be <color=#D9201A>lost</color>!	İlerlemen <color=#D9201A>kaybolacak</color>!
+You will lose <color=#D9201A>1 life</color>!	<color=#D9201A>1 can</color> kaybedeceksin!
+A new version of the game is here!\nUpdate now to keep playing.	Oyunun yeni sürümü çıktı!\nOynamaya devam etmek için güncelle.
+New events and levels are here!\nUpdate the game and enjoy\nthe latest version!	Yeni etkinlikler ve seviyeler geldi!\nOyunu güncelle ve en yeni\nsürümün tadını çıkar!
+Your country is not known yet!	Ülken henüz bilinmiyor!
+Win a level and be the first here!	Bir seviye kazan, ilk sen ol!
+The first champions are known when this month ends!	İlk şampiyonlar bu ay bitince belli olur!
+Beat levels!	Seviyeleri geç!
+Stars for every level: 1, hard 2, super hard 3!	Her seviye için yıldız: 1, zor 2, çok zor 3!
+Finish the week or the month in the top 3 and win prizes!	Haftayı veya ayı ilk 3'te bitir, ödül kazan!
+You were #{0} in {1}, {2}!	{2} {1} sıralamasında {0}. oldun!
+the World	Dünya
+Turkey	Türkiye
+last week	geçen hafta
+the week of {0}	{0} haftası
+Duck Race unlocks at Level {0}	Ördek Yarışı Seviye {0}'da açılır
+Win without losing to raise your multiplier!	Kaybetmeden kazan, çarpanını yükselt!
+Win levels <color=#FF4A5E>without losing!</color>	Seviyeleri <color=#FF4A5E>kaybetmeden kazan!</color>
+<color=#6BEA2A>Raise</color> your multiplier!	Çarpanını <color=#6BEA2A>yükselt</color>!
+Collect more <color=#FFC92B>ducks</color> than the others!	Diğerlerinden daha çok <color=#FFC92B>ördek</color> topla!
+If you <color=#D9201A>lose a level</color>, your multiplier <color=#D9201A>resets!</color>	<color=#D9201A>Bir seviye kaybedersen</color> çarpanın <color=#D9201A>sıfırlanır!</color>
+Your race rank: {0}	Yarış sıran: {0}
+Win levels in a row to rise!	Yükselmek için üst üste kazan!
+Reach a deck and open its chest!	Bir kata ulaş ve sandığını aç!
+Lose and drop to your last chest!	Kaybedersen son sandığına düşersin!
+Won on your last balloon flight!	Son balon uçuşunda kazandın!
+You reached the top!	Zirveye ulaştın!
+Win {0} more in a row for the next chest!	Sonraki sandık için üst üste {0} galibiyet daha!
+You already took this prize!	Bu ödülü zaten aldın!
+Jump Race unlocks at Level {0}	Zıplama Yarışı Seviye {0}'da açılır
+Jump Race is coming soon!	Zıplama Yarışı çok yakında!
+Win levels in a row!	Üst üste seviye kazan!
+Win {0} levels in a row!	Üst üste {0} seviye kazan!
+Keep jumping and reach the grand prize!	Zıplamaya devam et, büyük ödüle ulaş!
+{0} Players	{0} Oyuncu
+{0} Levels	{0} Seviye
+{0}/{1} Players	{0}/{1} Oyuncu
+Levels {0}/{1}	Seviye {0}/{1}
+Players {0}/{1}	Oyuncu {0}/{1}
+Stage {0}	Aşama {0}
+Finding Players...	Oyuncular Aranıyor...
+Get ready to jump!	Zıplamaya hazır ol!
+Level {0}/{1} done!	Seviye {0}/{1} tamam!
+You fell out of the race!	Yarıştan düştün!
+The next Jump Race starts in:	Sonraki Zıplama Yarışı:
+Go on to the next stages for bigger rewards!	Daha büyük ödüller için sonraki aşamalara geç!
+Lose a level and you are out of the race!	Bir seviye kaybedersen yarıştan çıkarsın!
+Try again to reach the grand prize.	Büyük ödüle ulaşmak için tekrar dene.
+{0}/{1} Levels Completed	{0}/{1} Seviye Tamamlandı
+{0} Grand Prize	{0} Büyük Ödül
+Start with {0} players	{0} oyuncuyla başla
+Pass {0} levels!	{0} seviyeyi geç!
+Win your share of {0} coins!	{0} altından payını kazan!
+Jump Race has ended!	Zıplama Yarışı bitti!
+See you at the next race!	Bir sonraki yarışta görüşürüz!
+The whole prize is yours!	Ödülün tamamı senin!
+You share the prize with {0} more winner!	Ödülü {0} kazananla daha paylaşıyorsun!
+You share the prize with {0} more winners!	Ödülü {0} kazananla daha paylaşıyorsun!
+You will <color=#D9201A>lose</color> your race progress!	Yarış ilerlemeni <color=#D9201A>kaybedeceksin</color>!
+{0}d {1}h	{0}g {1}sa
+{0}h {1}m	{0}sa {1}dk
+{0}m {1}s	{0}dk {1}sn
+1 hour	1 saat
+{0} hours	{0} saat
+Reminders	Hatırlatmalar
+Duck Race, balloon, Jump Race and lives	Ördek Yarışı, balon, Zıplama Yarışı ve canlar
+The Festival is waiting! 🎉	Festival seni bekliyor! 🎉
+Level {0} is ready. Smash it!	Seviye {0} hazır. Hadi patlat!
+Time to smash! 💥	Patlatma zamanı! 💥
+Your cannon misses you. Come back for Level {0}!	Topun seni özledi. Seviye {0} için geri gel!
+Just one more level? 🎯	Bir seviye daha? 🎯
+Level {0} is waiting for your best shot.	Seviye {0} en iyi atışını bekliyor.
+The ducks are racing! 🦆	Ördekler yarışıyor! 🦆
+Win levels to catch up in the Duck Race.	Ördek Yarışı'nda yetişmek için seviye kazan.
+Your balloon is waiting 🎈	Balonun seni bekliyor 🎈
+Win levels and fly it up to the next chest!	Seviye kazan, balonu sonraki sandığa uçur!
+Sunset smash 🌅	Gün batımında patlat 🌅
+Relax with a few levels at the Festival.	Festivalde birkaç seviyeyle rahatla.
+Can you beat Level {0}? 🏆	Seviye {0}'ı geçebilir misin? 🏆
+Show the World who the champion is!	Dünyaya şampiyonun kim olduğunu göster!
+Coins are calling! 🪙	Altınlar seni çağırıyor! 🪙
+Win levels and fill your pockets.	Seviye kazan, ceplerini doldur.
+A new Duck Race has started! 🦆	Yeni bir Ördek Yarışı başladı! 🦆
+Win levels, collect ducks and race for 2,000 coins!	Seviye kazan, ördek topla, 2.000 altın için yarış!
+The Duck Race ends in {0}! 🦆	Ördek Yarışı {0} sonra bitiyor! 🦆
+Win a few more levels to keep your place!	Yerini korumak için birkaç seviye daha kazan!
+A new balloon is taking off! 🎈	Yeni bir balon havalanıyor! 🎈
+Fly it up and open the chests on the way!	Balonu uçur, yoldaki sandıkları aç!
+Your balloon lands in {0}! 🎈	Balonun {0} sonra iniyor! 🎈
+Win levels and reach the next chest before it's gone!	Seviye kazan, süre dolmadan sonraki sandığa ulaş!
+Your lives are full! ❤️	Canların doldu! ❤️
+Come back and beat Level {0}!	Geri gel ve Seviye {0}'ı geç!
+A new Jump Race has started! 🏝️	Yeni bir Zıplama Yarışı başladı! 🏝️
+Jump from float to float and win up to {0} coins!	Şamandıradan şamandıraya zıpla, {0} altına kadar kazan!
+The Jump Race ends in {0}! ⏰	Zıplama Yarışı {0} sonra bitiyor! ⏰
+You're on {0}/{1}. Jump to the prize before time runs out!	{0}/{1} aşamasındasın. Süre bitmeden ödüle zıpla!
+Ready to jump again! 🏝️	Yeniden zıplamaya hazırsın! 🏝️
+The Jump Race is waiting. Join and reach the grand prize!	Zıplama Yarışı seni bekliyor. Katıl, büyük ödüle ulaş!
+Champions	Şampiyonlar

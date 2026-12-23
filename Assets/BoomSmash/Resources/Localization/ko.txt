@@ -1,0 +1,293 @@
+# English<TAB>ko. Generated; one line a text, \n for a new line.
+Shop	상점
+Home	홈
+Leaderboard	랭킹
+Settings	설정
+Profile	프로필
+Music	음악
+Sound	효과음
+Vibration	진동
+Exit	종료
+FULL	가득
+Level {0}	레벨 {0}
+Hard	어려움
+Super Hard	매우 어려움
+All Levels	전체 레벨
+Save Progress	진행 저장
+Restore Account	계정 복구
+Restore Purchases	구매 복원
+Support	지원
+Remove Account	계정 삭제
+Terms	약관
+Privacy	개인정보
+Terms & Privacy	약관 및 개인정보
+OK	OK
+Cancel	취소
+Remove	삭제
+Save	저장
+Restore	복구
+Play	플레이
+Account	계정
+Username	아이디
+Password	비밀번호
+Later	나중에
+Update	업데이트
+Use	사용
+Claim	받기
+Continue	계속
+Leave	나가기
+Try Again	다시 하기
+Free	무료
+Refill	충전
+Life	생명
++1 Free	+1 무료
++1 {0}	+1 {0}
+Prize	상품
+Rank	순위
+Top	위로
+Bottom	아래로
+Week	주간
+Month	월간
+All Time	전체
+This Month	이번 달
+World	세계
+Country	국가
+Finished	종료됨
+Bundles	묶음
+Powers	파워
+Coin Packs	코인
+Free Gifts	무료 선물
+Mystery Gift	미스터리 선물
+Player	플레이어
+Streak x{0}	연승 x{0}
+Progress Saved	저장 완료
+Welcome Back!	돌아왔군요!
+Remove Account?	계정 삭제?
+Account Removed	계정 삭제됨
+Could Not Remove	삭제 실패
+Account Moved	계정 이동됨
+Purchase Failed	구매 실패
+Remove Ads	광고 제거
+Ads Removed!	광고 제거됨!
+New Update!	새 업데이트!
+Update Required!	업데이트 필요!
+Your Name	이름
+More Lives!	생명 더 받기!
+Welcome!	환영해요!
+Accept & Play	동의하고 플레이
+Continue?	계속할까요?
+Out of Balls!	공 소진!
+Level Failed!	실패!
+Are You Sure?	정말요?
+Leave Level	레벨 나가기
+Congratulations!	축하해요!
+Duck Race	오리 레이스
+Jump Race	점프 레이스
+Captain's Balloon	선장의 열기구
+Champion's Cup	챔피언 컵
+Weekly Champion	주간 챔피언
+Race Over	레이스 종료
+Stage Unlocked!	스테이지 열림!
+Event Ended	이벤트 종료
+Coming Soon	곧 공개
+Coming soon!	곧 공개!
+Join Race	참가하기
+Grand Prize	대상
+GRAND PRIZE	대상
+Start Next Stage	다음 스테이지
+Back to Home	홈으로
+Try again in	다시 도전까지
+Tap to Claim	탭해서 받기
+Tap to Continue	탭해서 계속
+Tap to continue	탭해서 계속
+You won!	승리!
+Loading...	로딩 중...
+One moment...	잠시만요...
+Please wait...	기다려 주세요...
+Enter your name	이름 입력
+Rocket	로켓
+Magic Wand	마법 지팡이
+Giant Ball	거대 공
+Unlimited Balls	무한 공
+Blast the stack with fireworks!	불꽃놀이로 탑을 날려요!
+Blast the stack with Rockets!	로켓으로 탑을 날려요!
+Sprinkle magic and clear the topmost pieces!	마법으로 맨 위 조각을 없애요!
+Fire a big, powerful ball!	크고 강한 공을 쏴요!
+Unlimited balls for 3 seconds!	3초 동안 공이 무한!
+Rocket x{0}	로켓 x{0}
+Magic Wand x{0}	마법 지팡이 x{0}
+Giant Ball x{0}	거대 공 x{0}
+Unlimited Balls x{0}	무한 공 x{0}
+{0} unlocks at Level {1}	{0}: 레벨 {1}에 열림
+Tap the button to use:\n<color=#C9181F>{0}!</color>	버튼을 탭해 사용:\n<color=#C9181F>{0}!</color>
+Starter Pack	스타터 팩
+Power Pack	파워 팩
+Small Bundle	소형 묶음
+Medium Bundle	중형 묶음
+Large Bundle	대형 묶음
+Comeback Offer	복귀 특가
+Coin Offer	코인 특가
+Magic Offer	마법 특가
+Giant Offer	거대 특가
+Unlimited Offer	무한 특가
+Starter Pack!	스타터 팩!
+Power Pack!	파워 팩!
+Small Bundle!	소형 묶음!
+Medium Bundle!	중형 묶음!
+Large Bundle!	대형 묶음!
+Comeback Offer!	복귀 특가!
+Coin Offer!	코인 특가!
+Magic Offer!	마법 특가!
+Giant Offer!	거대 특가!
+Unlimited Offer!	무한 특가!
+{0} Coins received!	코인 {0}개 받음!
+{0} received!	{0} 받음!
+Your username is <color=#1C62D6>{0}</color>.\nOn a new phone, use Restore Account with your username and password.	아이디는 <color=#1C62D6>{0}</color>입니다.\n새 휴대폰에서는 계정 복구에 아이디와 비밀번호를 입력하세요.
+Your username is <color=#1C62D6>{0}</color>.\nKeep your password safe: you need it on a new phone.	아이디는 <color=#1C62D6>{0}</color>입니다.\n비밀번호를 잘 보관하세요: 새 휴대폰에서 필요해요.
+Choose a username and a password to play on a new phone. The username <color=#D9201A>can't be changed</color> later.	새 휴대폰에서 하려면 아이디와 비밀번호를 정하세요. 아이디는 나중에 <color=#D9201A>바꿀 수 없어요</color>.
+Enter your username and password. This phone's progress <color=#D9201A>will be replaced</color> by your account's.	아이디와 비밀번호를 입력하세요. 이 휴대폰의 진행은 계정의 진행으로 <color=#D9201A>바뀝니다</color>.
+Password: at least 4 characters.	비밀번호: 4자 이상.
+Your account is restored.\nThe game will now start again.	계정을 복구했어요.\n게임이 다시 시작됩니다.
+This username is taken. Try another one.	이미 있는 아이디예요. 다른 걸 써 보세요.
+You already have an account.	이미 계정이 있어요.
+Wrong username or password.	아이디나 비밀번호가 틀렸어요.
+Too many tries. Please wait 15 minutes.	시도가 너무 많아요. 15분 기다려 주세요.
+No connection. Check your internet and try again.	연결 없음. 인터넷을 확인하세요.
+This username is not allowed. Try another one.	쓸 수 없는 아이디예요. 다른 걸 써 보세요.
+Username: 3-12 letters or digits, no spaces (_ and . are fine).	아이디: 3-12자 글자나 숫자, 공백 없이 (_ 와 . 가능).
+Something went wrong. Please try again.	문제가 생겼어요. 다시 해 보세요.
+This deletes your levels, coins, boosters, username and leaderboard places <color=#D9201A>for good</color>. It can't be undone.	레벨, 코인, 파워, 아이디, 랭킹 기록이 <color=#D9201A>영구히</color> 삭제돼요. 되돌릴 수 없어요.
+Everything is deleted.\nThe game starts again as a new player.	모두 삭제했어요.\n새 플레이어로 다시 시작해요.
+Your account was opened on another phone. This phone starts a new game.\nTo play it here again, use Restore Account.	다른 휴대폰에서 계정이 열렸어요. 이 휴대폰은 새 게임을 시작해요.\n여기서 하려면 계정 복구를 쓰세요.
+Choose a name to show\non the leaderboard!	랭킹에 보일\n이름을 정하세요!
+Nice to meet you, {0}!	반가워요, {0}!
+Before you play, please read and accept our Terms of Use and Privacy Policy.	플레이 전에 이용약관과 개인정보 처리방침을 읽고 동의해 주세요.
+No ads between levels, forever!	레벨 사이 광고 영원히 없음!
+Gift videos stay, only if you want them.	선물 영상은 원할 때만 남아요.
+Purchases restored!	구매 복원 완료!
+Nothing to restore.	복원할 것이 없어요.
+Could not restore. Try again.	복원 실패. 다시 해요.
+{0} left today	오늘 {0}회 남음
+Come back tomorrow!	내일 또 와요!
+Videos: {0}/{1}	영상: {0}/{1}
+Your purchase is on its way!	구매품이 가고 있어요!
+No internet connection!\nYou were <color=#D9201A>not charged</color>.	인터넷 없음!\n<color=#D9201A>결제되지 않았어요</color>.
+Something went wrong.\nYou were <color=#D9201A>not charged</color>.	문제가 생겼어요.\n<color=#D9201A>결제되지 않았어요</color>.
+Not enough coins!	코인이 부족해요!
+One more video to go!	영상 하나 더!
+No internet connection!	인터넷 없음!
+No internet connection	인터넷 없음
+No video right now. Try again later!	지금은 영상이 없어요!
+Your gift in {0}	선물까지 {0}
+Closes in {0}	종료까지 {0}
+{0} min	{0}분
+Your lives are already full!	생명이 이미 가득해요!
+Your lives are full!	생명 가득!
+Time to next life:	다음 생명:
+Add 5 balls to keep playing!	공 5개 추가하고 계속!
+Only {0} block left! Just {1} more balls!	블록 {0}개 남음! 공 {1}개만 더!
+Only {0} blocks left! Just {1} more balls!	블록 {0}개 남음! 공 {1}개만 더!
+You will <color=#D9201A>lose</color>\nyour progress!	진행을\n<color=#D9201A>잃어요</color>!
+You will <color=#D9201A>lose</color> your progress!	진행을 <color=#D9201A>잃어요</color>!
+You lost a life!	생명을 잃었어요!
+Give it another go!	다시 도전해요!
+You will lose <color=#D9201A>progress</color> and a <color=#D9201A>life</color>!	<color=#D9201A>진행</color>과 <color=#D9201A>생명</color>을 잃어요!
+Your progress will be <color=#D9201A>lost</color>!	진행이 <color=#D9201A>사라져요</color>!
+You will lose <color=#D9201A>1 life</color>!	<color=#D9201A>생명 1개</color>를 잃어요!
+A new version of the game is here!\nUpdate now to keep playing.	새 버전이 나왔어요!\n계속하려면 업데이트하세요.
+New events and levels are here!\nUpdate the game and enjoy\nthe latest version!	새 이벤트와 레벨!\n업데이트하고\n최신 버전을 즐기세요!
+Your country is not known yet!	아직 국가를 몰라요!
+Win a level and be the first here!	레벨을 깨고 1등이 되세요!
+The first champions are known when this month ends!	첫 챔피언은 이번 달 말에 정해져요!
+Beat levels!	레벨을 깨요!
+Stars for every level: 1, hard 2, super hard 3!	별: 레벨당 1, 어려움 2, 매우 어려움 3!
+Finish the week or the month in the top 3 and win prizes!	주간이나 월간 3위 안에 들고 상품 받기!
+You were #{0} in {1}, {2}!	{2} {1}에서 {0}위!
+the World	세계
+Turkey	튀르키예
+last week	지난주
+the week of {0}	{0} 주
+Duck Race unlocks at Level {0}	오리 레이스는 레벨 {0}에 열림
+Win without losing to raise your multiplier!	지지 않고 이겨 배수를 올려요!
+Win levels <color=#FF4A5E>without losing!</color>	<color=#FF4A5E>지지 않고</color> 레벨 승리!
+<color=#6BEA2A>Raise</color> your multiplier!	배수를 <color=#6BEA2A>올려요</color>!
+Collect more <color=#FFC92B>ducks</color> than the others!	누구보다 <color=#FFC92B>오리</color>를 많이 모아요!
+If you <color=#D9201A>lose a level</color>, your multiplier <color=#D9201A>resets!</color>	<color=#D9201A>레벨에서 지면</color> 배수가 <color=#D9201A>초기화!</color>
+Your race rank: {0}	레이스 순위: {0}
+Win levels in a row to rise!	연승해서 올라가요!
+Reach a deck and open its chest!	갑판에 닿으면 상자를 열어요!
+Lose and drop to your last chest!	지면 마지막 상자로 떨어져요!
+Won on your last balloon flight!	지난 열기구에서 획득!
+You reached the top!	정상에 도착!
+Win {0} more in a row for the next chest!	다음 상자까지 {0}연승 더!
+You already took this prize!	이미 받은 상품이에요!
+Jump Race unlocks at Level {0}	점프 레이스는 레벨 {0}에 열림
+Jump Race is coming soon!	점프 레이스 곧 공개!
+Win levels in a row!	레벨 연승하기!
+Win {0} levels in a row!	{0}레벨 연승하기!
+Keep jumping and reach the grand prize!	계속 뛰어 대상을 잡아요!
+{0} Players	{0}명
+{0} Levels	{0}레벨
+{0}/{1} Players	{0}/{1}명
+Levels {0}/{1}	레벨 {0}/{1}
+Players {0}/{1}	인원 {0}/{1}
+Stage {0}	스테이지 {0}
+Finding Players...	상대 찾는 중...
+Get ready to jump!	점프 준비!
+Level {0}/{1} done!	레벨 {0}/{1} 완료!
+You fell out of the race!	레이스에서 탈락!
+The next Jump Race starts in:	다음 레이스까지:
+Go on to the next stages for bigger rewards!	다음 스테이지에서 더 큰 보상!
+Lose a level and you are out of the race!	레벨에서 지면 탈락해요!
+Try again to reach the grand prize.	다시 대상에 도전해요.
+{0}/{1} Levels Completed	{0}/{1}레벨 완료
+{0} Grand Prize	대상 {0}
+Start with {0} players	{0}명으로 시작
+Pass {0} levels!	{0}레벨 통과!
+Win your share of {0} coins!	코인 {0}개를 나눠 가져요!
+Jump Race has ended!	점프 레이스 종료!
+See you at the next race!	다음 레이스에서 만나요!
+The whole prize is yours!	상품은 모두 내 것!
+You share the prize with {0} more winner!	다른 승자 {0}명과 나눠요!
+You share the prize with {0} more winners!	다른 승자 {0}명과 나눠요!
+You will <color=#D9201A>lose</color> your race progress!	레이스 진행을 <color=#D9201A>잃어요</color>!
+{0}d {1}h	{0}일 {1}시간
+{0}h {1}m	{0}시간 {1}분
+{0}m {1}s	{0}분 {1}초
+1 hour	1시간
+{0} hours	{0}시간
+Reminders	알림
+Duck Race, balloon, Jump Race and lives	오리 레이스, 열기구, 점프 레이스, 생명
+The Festival is waiting! 🎉	페스티벌이 기다려요! 🎉
+Level {0} is ready. Smash it!	레벨 {0} 준비 완료. 부숴 봐요!
+Time to smash! 💥	부술 시간이에요! 💥
+Your cannon misses you. Come back for Level {0}!	대포가 기다려요. 레벨 {0}으로 돌아와요!
+Just one more level? 🎯	한 레벨만 더? 🎯
+Level {0} is waiting for your best shot.	레벨 {0}이 최고의 한 방을 기다려요.
+The ducks are racing! 🦆	오리들이 달려요! 🦆
+Win levels to catch up in the Duck Race.	레벨을 깨고 오리 레이스를 따라잡아요.
+Your balloon is waiting 🎈	열기구가 기다려요 🎈
+Win levels and fly it up to the next chest!	레벨을 깨고 다음 상자까지 날려요!
+Sunset smash 🌅	노을 속 스매시 🌅
+Relax with a few levels at the Festival.	페스티벌에서 몇 레벨로 쉬어 가요.
+Can you beat Level {0}? 🏆	레벨 {0}을 깰 수 있나요? 🏆
+Show the World who the champion is!	세상에 챔피언을 보여 줘요!
+Coins are calling! 🪙	코인이 불러요! 🪙
+Win levels and fill your pockets.	레벨을 깨고 주머니를 채워요.
+A new Duck Race has started! 🦆	새 오리 레이스 시작! 🦆
+Win levels, collect ducks and race for 2,000 coins!	레벨을 깨고 오리를 모아 2,000 코인에 도전!
+The Duck Race ends in {0}! 🦆	오리 레이스 종료까지 {0}! 🦆
+Win a few more levels to keep your place!	몇 레벨 더 깨고 순위를 지켜요!
+A new balloon is taking off! 🎈	새 열기구가 떠올라요! 🎈
+Fly it up and open the chests on the way!	올라가며 상자를 열어요!
+Your balloon lands in {0}! 🎈	열기구 착륙까지 {0}! 🎈
+Win levels and reach the next chest before it's gone!	시간 안에 다음 상자에 닿아요!
+Your lives are full! ❤️	생명이 가득해요! ❤️
+Come back and beat Level {0}!	돌아와서 레벨 {0}을 깨요!
+A new Jump Race has started! 🏝️	새 점프 레이스 시작! 🏝️
+Jump from float to float and win up to {0} coins!	튜브에서 튜브로 뛰어 최대 {0} 코인!
+The Jump Race ends in {0}! ⏰	점프 레이스 종료까지 {0}! ⏰
+You're on {0}/{1}. Jump to the prize before time runs out!	지금 {0}/{1}. 시간 끝나기 전에 상품으로 점프!
+Ready to jump again! 🏝️	다시 점프할 시간! 🏝️
+The Jump Race is waiting. Join and reach the grand prize!	점프 레이스가 기다려요. 참가해서 대상을 노려요!
+Champions	챔피언

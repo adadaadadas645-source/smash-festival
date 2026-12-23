@@ -213,7 +213,7 @@ namespace BoomSmash
 
         Text MakeTxt(Transform parent, string name, string text, int size, Color col, TextAnchor align = TextAnchor.MiddleCenter, bool outline = true)
         {
-            var go = new GameObject(name, typeof(RectTransform), typeof(Text));
+            var go = new GameObject(name, typeof(RectTransform), BSLoc.Active ? typeof(BSText) : typeof(Text)); // BSText: the words in the phone's language
             go.transform.SetParent(parent, false);
             var t = go.GetComponent<Text>();
             t.font = _font;

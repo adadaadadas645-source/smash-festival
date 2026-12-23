@@ -805,7 +805,7 @@ namespace BoomSmash
             var now = System.DateTime.UtcNow.Date;
             var monday = now.AddDays(-(((int)now.DayOfWeek + 6) % 7));
             return (monday - start).TotalDays <= 7.5 ? "last week"
-                : "the week of " + start.ToString("MMMM d", System.Globalization.CultureInfo.InvariantCulture);
+                : "the week of " + BSLoc.MonthDay(start);
         }
 
         static string LifeTime(int minutes) => minutes >= 60 ? minutes / 60 + "h" : minutes + "m";

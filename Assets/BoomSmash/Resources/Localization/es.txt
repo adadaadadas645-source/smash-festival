@@ -1,0 +1,293 @@
+# English<TAB>es. Generated; one line a text, \n for a new line.
+Shop	Tienda
+Home	Inicio
+Leaderboard	Ranking
+Settings	Ajustes
+Profile	Perfil
+Music	Música
+Sound	Sonido
+Vibration	Vibración
+Exit	Salir
+FULL	LLENO
+Level {0}	Nivel {0}
+Hard	Difícil
+Super Hard	Muy Difícil
+All Levels	Niveles
+Save Progress	Guardar
+Restore Account	Recuperar cuenta
+Restore Purchases	Restaurar compras
+Support	Soporte
+Remove Account	Borrar cuenta
+Terms	Reglas
+Privacy	Privacidad
+Terms & Privacy	Legal
+OK	OK
+Cancel	Cancelar
+Remove	Borrar
+Save	Guardar
+Restore	Recuperar
+Play	Jugar
+Account	Cuenta
+Username	Usuario
+Password	Contraseña
+Later	Luego
+Update	Actualiza
+Use	Usar
+Claim	Cobrar
+Continue	Seguir
+Leave	Salir
+Try Again	Reintentar
+Free	Gratis
+Refill	Recargar
+Life	Vida
++1 Free	+1 Gratis
++1 {0}	+1 {0}
+Prize	Premio
+Rank	Puesto
+Top	Top
+Bottom	Abajo
+Week	Semana
+Month	Mes
+All Time	Total
+This Month	Este Mes
+World	Mundo
+Country	País
+Finished	Terminada
+Bundles	Lotes
+Powers	Poderes
+Coin Packs	Monedas
+Free Gifts	Regalos
+Mystery Gift	Regalo Sorpresa
+Player	Jugador
+Streak x{0}	Racha x{0}
+Progress Saved	¡Guardado!
+Welcome Back!	¡Hola de nuevo!
+Remove Account?	¿Borrar cuenta?
+Account Removed	Cuenta borrada
+Could Not Remove	Error al borrar
+Account Moved	Cuenta movida
+Purchase Failed	Compra fallida
+Remove Ads	Sin anuncios
+Ads Removed!	¡Sin anuncios!
+New Update!	¡Novedades!
+Update Required!	¡Actualiza ya!
+Your Name	Tu nombre
+More Lives!	¡Más vidas!
+Welcome!	¡Bienvenido!
+Accept & Play	Aceptar y Jugar
+Continue?	¿Seguir?
+Out of Balls!	¡Sin bolas!
+Level Failed!	¡Perdiste!
+Are You Sure?	¿Seguro?
+Leave Level	Salir del nivel
+Congratulations!	¡Felicidades!
+Duck Race	Carrera de Patos
+Jump Race	Carrera de Saltos
+Captain's Balloon	Globo del Capitán
+Champion's Cup	Copa de Campeón
+Weekly Champion	Campeón Semanal
+Race Over	¡Se acabó!
+Stage Unlocked!	¡Etapa abierta!
+Event Ended	Terminado
+Coming Soon	Muy pronto
+Coming soon!	¡Muy pronto!
+Join Race	Unirse
+Grand Prize	Gran Premio
+GRAND PRIZE	GRAN PREMIO
+Start Next Stage	Siguiente etapa
+Back to Home	Inicio
+Try again in	Reintenta en
+Tap to Claim	Toca para cobrar
+Tap to Continue	Toca para seguir
+Tap to continue	Toca para seguir
+You won!	¡Ganaste!
+Loading...	Cargando...
+One moment...	Un momento...
+Please wait...	Espera...
+Enter your name	Tu nombre
+Rocket	Cohete
+Magic Wand	Varita
+Giant Ball	Bola Gigante
+Unlimited Balls	Bolas Infinitas
+Blast the stack with fireworks!	¡Revienta la pila con fuegos artificiales!
+Blast the stack with Rockets!	¡Revienta la pila con Cohetes!
+Sprinkle magic and clear the topmost pieces!	¡Echa magia y limpia las piezas de arriba!
+Fire a big, powerful ball!	¡Lanza una bola grande y potente!
+Unlimited balls for 3 seconds!	¡Bolas infinitas por 3 segundos!
+Rocket x{0}	Cohete x{0}
+Magic Wand x{0}	Varita x{0}
+Giant Ball x{0}	Bola Gigante x{0}
+Unlimited Balls x{0}	Bolas Infinitas x{0}
+{0} unlocks at Level {1}	{0} en el nivel {1}
+Tap the button to use:\n<color=#C9181F>{0}!</color>	Toca el botón para usar:\n<color=#C9181F>¡{0}!</color>
+Starter Pack	Pack Inicial
+Power Pack	Pack Poder
+Small Bundle	Lote Pequeño
+Medium Bundle	Lote Mediano
+Large Bundle	Lote Grande
+Comeback Offer	Oferta Regreso
+Coin Offer	Oferta Monedas
+Magic Offer	Oferta Magia
+Giant Offer	Oferta Gigante
+Unlimited Offer	Oferta Infinita
+Starter Pack!	¡Pack Inicial!
+Power Pack!	¡Pack Poder!
+Small Bundle!	¡Lote Pequeño!
+Medium Bundle!	¡Lote Mediano!
+Large Bundle!	¡Lote Grande!
+Comeback Offer!	¡Oferta Regreso!
+Coin Offer!	¡Oferta Monedas!
+Magic Offer!	¡Oferta Magia!
+Giant Offer!	¡Oferta Gigante!
+Unlimited Offer!	¡Oferta Infinita!
+{0} Coins received!	¡{0} monedas recibidas!
+{0} received!	¡{0} recibido!
+Your username is <color=#1C62D6>{0}</color>.\nOn a new phone, use Restore Account with your username and password.	Tu usuario es <color=#1C62D6>{0}</color>.\nEn un teléfono nuevo, usa Recuperar cuenta con tu usuario y contraseña.
+Your username is <color=#1C62D6>{0}</color>.\nKeep your password safe: you need it on a new phone.	Tu usuario es <color=#1C62D6>{0}</color>.\nGuarda tu contraseña: la necesitarás en un teléfono nuevo.
+Choose a username and a password to play on a new phone. The username <color=#D9201A>can't be changed</color> later.	Elige usuario y contraseña para jugar en un teléfono nuevo. El usuario <color=#D9201A>no se puede cambiar</color> luego.
+Enter your username and password. This phone's progress <color=#D9201A>will be replaced</color> by your account's.	Escribe tu usuario y contraseña. El progreso de este teléfono <color=#D9201A>se reemplazará</color> por el de tu cuenta.
+Password: at least 4 characters.	Contraseña: al menos 4 caracteres.
+Your account is restored.\nThe game will now start again.	Tu cuenta se recuperó.\nEl juego se reiniciará.
+This username is taken. Try another one.	Ese usuario ya existe. Prueba otro.
+You already have an account.	Ya tienes una cuenta.
+Wrong username or password.	Usuario o contraseña incorrectos.
+Too many tries. Please wait 15 minutes.	Demasiados intentos. Espera 15 minutos.
+No connection. Check your internet and try again.	Sin conexión. Revisa tu internet.
+This username is not allowed. Try another one.	Ese usuario no está permitido. Prueba otro.
+Username: 3-12 letters or digits, no spaces (_ and . are fine).	Usuario: 3-12 letras o números, sin espacios (_ y . valen).
+Something went wrong. Please try again.	Algo salió mal. Inténtalo de nuevo.
+This deletes your levels, coins, boosters, username and leaderboard places <color=#D9201A>for good</color>. It can't be undone.	Esto borra tus niveles, monedas, poderes, usuario y puestos del ranking <color=#D9201A>para siempre</color>. No se puede deshacer.
+Everything is deleted.\nThe game starts again as a new player.	Todo se borró.\nEl juego empieza como jugador nuevo.
+Your account was opened on another phone. This phone starts a new game.\nTo play it here again, use Restore Account.	Tu cuenta se abrió en otro teléfono. Aquí empieza una partida nueva.\nPara jugar aquí otra vez, usa Recuperar cuenta.
+Choose a name to show\non the leaderboard!	¡Elige un nombre para\nel ranking!
+Nice to meet you, {0}!	¡Encantado, {0}!
+Before you play, please read and accept our Terms of Use and Privacy Policy.	Antes de jugar, lee y acepta nuestros Términos de uso y Política de privacidad.
+No ads between levels, forever!	¡Sin anuncios entre niveles, siempre!
+Gift videos stay, only if you want them.	Los videos de regalo siguen, si quieres.
+Purchases restored!	¡Compras restauradas!
+Nothing to restore.	Nada que restaurar.
+Could not restore. Try again.	No se pudo. Reintenta.
+{0} left today	Quedan {0} hoy
+Come back tomorrow!	¡Vuelve mañana!
+Videos: {0}/{1}	Videos: {0}/{1}
+Your purchase is on its way!	¡Tu compra está en camino!
+No internet connection!\nYou were <color=#D9201A>not charged</color>.	¡Sin internet!\n<color=#D9201A>No se te cobró</color>.
+Something went wrong.\nYou were <color=#D9201A>not charged</color>.	Algo salió mal.\n<color=#D9201A>No se te cobró</color>.
+Not enough coins!	¡Faltan monedas!
+One more video to go!	¡Un video más!
+No internet connection!	¡Sin internet!
+No internet connection	Sin internet
+No video right now. Try again later!	No hay video ahora. ¡Prueba luego!
+Your gift in {0}	Regalo en {0}
+Closes in {0}	Cierra en {0}
+{0} min	{0} min
+Your lives are already full!	¡Tus vidas ya están llenas!
+Your lives are full!	¡Vidas llenas!
+Time to next life:	Próxima vida:
+Add 5 balls to keep playing!	¡Añade 5 bolas y sigue!
+Only {0} block left! Just {1} more balls!	¡Solo {0} bloque! ¡Solo {1} bolas más!
+Only {0} blocks left! Just {1} more balls!	¡Solo {0} bloques! ¡Solo {1} bolas más!
+You will <color=#D9201A>lose</color>\nyour progress!	¡<color=#D9201A>Perderás</color>\ntu progreso!
+You will <color=#D9201A>lose</color> your progress!	¡<color=#D9201A>Perderás</color> tu progreso!
+You lost a life!	¡Perdiste una vida!
+Give it another go!	¡Inténtalo otra vez!
+You will lose <color=#D9201A>progress</color> and a <color=#D9201A>life</color>!	¡Perderás <color=#D9201A>progreso</color> y una <color=#D9201A>vida</color>!
+Your progress will be <color=#D9201A>lost</color>!	¡Tu progreso se <color=#D9201A>perderá</color>!
+You will lose <color=#D9201A>1 life</color>!	¡Perderás <color=#D9201A>1 vida</color>!
+A new version of the game is here!\nUpdate now to keep playing.	¡Hay una versión nueva!\nActualiza para seguir jugando.
+New events and levels are here!\nUpdate the game and enjoy\nthe latest version!	¡Nuevos eventos y niveles!\nActualiza el juego y disfruta\nla última versión!
+Your country is not known yet!	¡Aún no se sabe tu país!
+Win a level and be the first here!	¡Gana un nivel y sé el primero!
+The first champions are known when this month ends!	¡Los primeros campeones, al acabar el mes!
+Beat levels!	¡Supera niveles!
+Stars for every level: 1, hard 2, super hard 3!	¡Estrellas por nivel: 1, difícil 2, muy difícil 3!
+Finish the week or the month in the top 3 and win prizes!	¡Acaba la semana o el mes en el top 3 y gana!
+You were #{0} in {1}, {2}!	¡Fuiste el n.º {0} en {1}, {2}!
+the World	el Mundo
+Turkey	Turquía
+last week	la semana pasada
+the week of {0}	la semana del {0}
+Duck Race unlocks at Level {0}	Carrera de Patos en el nivel {0}
+Win without losing to raise your multiplier!	¡Gana sin perder y sube el multiplicador!
+Win levels <color=#FF4A5E>without losing!</color>	¡Gana niveles <color=#FF4A5E>sin perder!</color>
+<color=#6BEA2A>Raise</color> your multiplier!	¡<color=#6BEA2A>Sube</color> tu multiplicador!
+Collect more <color=#FFC92B>ducks</color> than the others!	¡Junta más <color=#FFC92B>patos</color> que los demás!
+If you <color=#D9201A>lose a level</color>, your multiplier <color=#D9201A>resets!</color>	¡Si <color=#D9201A>pierdes un nivel</color>, tu multiplicador <color=#D9201A>se reinicia!</color>
+Your race rank: {0}	Tu puesto: {0}
+Win levels in a row to rise!	¡Gana seguido para subir!
+Reach a deck and open its chest!	¡Llega a un piso y abre su cofre!
+Lose and drop to your last chest!	¡Si pierdes, bajas a tu último cofre!
+Won on your last balloon flight!	¡Ganado en tu último vuelo!
+You reached the top!	¡Llegaste a la cima!
+Win {0} more in a row for the next chest!	¡{0} victorias seguidas más para el cofre!
+You already took this prize!	¡Ya tomaste este premio!
+Jump Race unlocks at Level {0}	Carrera de Saltos en el nivel {0}
+Jump Race is coming soon!	¡Carrera de Saltos muy pronto!
+Win levels in a row!	¡Gana niveles seguidos!
+Win {0} levels in a row!	¡Gana {0} niveles seguidos!
+Keep jumping and reach the grand prize!	¡Sigue saltando hasta el gran premio!
+{0} Players	{0} jugadores
+{0} Levels	{0} niveles
+{0}/{1} Players	{0}/{1} jugadores
+Levels {0}/{1}	Niveles {0}/{1}
+Players {0}/{1}	Jugadores {0}/{1}
+Stage {0}	Etapa {0}
+Finding Players...	Buscando...
+Get ready to jump!	¡Listo para saltar!
+Level {0}/{1} done!	¡Nivel {0}/{1} hecho!
+You fell out of the race!	¡Quedaste fuera!
+The next Jump Race starts in:	Próxima carrera en:
+Go on to the next stages for bigger rewards!	¡Pasa a las siguientes etapas para más premios!
+Lose a level and you are out of the race!	¡Pierde un nivel y quedas fuera!
+Try again to reach the grand prize.	Inténtalo de nuevo por el gran premio.
+{0}/{1} Levels Completed	{0}/{1} niveles hechos
+{0} Grand Prize	{0} Gran Premio
+Start with {0} players	Empieza con {0} jugadores
+Pass {0} levels!	¡Supera {0} niveles!
+Win your share of {0} coins!	¡Gana tu parte de {0} monedas!
+Jump Race has ended!	¡La carrera terminó!
+See you at the next race!	¡Nos vemos en la próxima!
+The whole prize is yours!	¡Todo el premio es tuyo!
+You share the prize with {0} more winner!	¡Compartes con {0} ganador más!
+You share the prize with {0} more winners!	¡Compartes con {0} ganadores más!
+You will <color=#D9201A>lose</color> your race progress!	¡<color=#D9201A>Perderás</color> tu carrera!
+{0}d {1}h	{0}d {1}h
+{0}h {1}m	{0}h {1}m
+{0}m {1}s	{0}m {1}s
+1 hour	1 hora
+{0} hours	{0} horas
+Reminders	Recordatorios
+Duck Race, balloon, Jump Race and lives	Carrera de Patos, globo, Carrera de Saltos y vidas
+The Festival is waiting! 🎉	¡El Festival te espera! 🎉
+Level {0} is ready. Smash it!	El nivel {0} está listo. ¡Rómpelo!
+Time to smash! 💥	¡Hora de romper! 💥
+Your cannon misses you. Come back for Level {0}!	Tu cañón te extraña. ¡Vuelve al nivel {0}!
+Just one more level? 🎯	¿Un nivel más? 🎯
+Level {0} is waiting for your best shot.	El nivel {0} espera tu mejor tiro.
+The ducks are racing! 🦆	¡Los patos están corriendo! 🦆
+Win levels to catch up in the Duck Race.	Gana niveles para alcanzar la Carrera de Patos.
+Your balloon is waiting 🎈	Tu globo te espera 🎈
+Win levels and fly it up to the next chest!	¡Gana niveles y súbelo al siguiente cofre!
+Sunset smash 🌅	Romper al atardecer 🌅
+Relax with a few levels at the Festival.	Relájate con unos niveles en el Festival.
+Can you beat Level {0}? 🏆	¿Puedes superar el nivel {0}? 🏆
+Show the World who the champion is!	¡Muestra al mundo quién es el campeón!
+Coins are calling! 🪙	¡Las monedas te llaman! 🪙
+Win levels and fill your pockets.	Gana niveles y llena tus bolsillos.
+A new Duck Race has started! 🦆	¡Empezó una nueva Carrera de Patos! 🦆
+Win levels, collect ducks and race for 2,000 coins!	¡Gana niveles, junta patos y compite por 2.000 monedas!
+The Duck Race ends in {0}! 🦆	¡La Carrera de Patos termina en {0}! 🦆
+Win a few more levels to keep your place!	¡Gana unos niveles más para mantener tu puesto!
+A new balloon is taking off! 🎈	¡Despega un nuevo globo! 🎈
+Fly it up and open the chests on the way!	¡Súbelo y abre los cofres del camino!
+Your balloon lands in {0}! 🎈	¡Tu globo aterriza en {0}! 🎈
+Win levels and reach the next chest before it's gone!	¡Gana niveles y llega al próximo cofre a tiempo!
+Your lives are full! ❤️	¡Tus vidas están llenas! ❤️
+Come back and beat Level {0}!	¡Vuelve y supera el nivel {0}!
+A new Jump Race has started! 🏝️	¡Empezó una nueva Carrera de Saltos! 🏝️
+Jump from float to float and win up to {0} coins!	¡Salta de flotador en flotador y gana hasta {0} monedas!
+The Jump Race ends in {0}! ⏰	¡La Carrera de Saltos termina en {0}! ⏰
+You're on {0}/{1}. Jump to the prize before time runs out!	Vas en {0}/{1}. ¡Salta al premio antes de que acabe!
+Ready to jump again! 🏝️	¡Listo para saltar otra vez! 🏝️
+The Jump Race is waiting. Join and reach the grand prize!	La Carrera de Saltos te espera. ¡Únete y ve por el gran premio!
+Champions	Campeones

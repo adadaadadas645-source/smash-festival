@@ -106,6 +106,7 @@ namespace BoomSmash
             BuildMyCups(band.transform);
             var nameTxt = MakeTxt(field.transform, "Text", "", 50, Brown, TextAnchor.MiddleLeft, false);
             nameTxt.supportRichText = false;
+            BSText.Keep(nameTxt);
             Stretch(nameTxt.rectTransform, 40, 6, 112, 4);
             _nameInput = field.gameObject.AddComponent<InputField>();
             _nameInput.targetGraphic = field;
@@ -280,6 +281,7 @@ namespace BoomSmash
             Center(field.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -490f), new Vector2(620f, 128f));
             var txt = MakeTxt(field.transform, "Text", "", 52, Brown, TextAnchor.MiddleCenter, false);
             txt.supportRichText = false;
+            BSText.Keep(txt);
             Stretch(txt.rectTransform, 40, 6, 40, 4);
             var hint = MakeTxt(field.transform, "Hint", "Enter your name", 46, new Color(Brown.r, Brown.g, Brown.b, 0.45f), TextAnchor.MiddleCenter, false);
             Stretch(hint.rectTransform, 40, 6, 40, 4);
