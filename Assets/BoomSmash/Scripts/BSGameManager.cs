@@ -926,6 +926,8 @@ namespace BoomSmash
             State = BSGameState.FailOffer;
             BSPerf.Log($"level {CurrentLevel} out of balls, balls left {BallsLeft}");
             BSAudioManager.Instance?.Play("fail", 0.9f);
+            // The first time stuck from level 10 on (and later losses, after a rest): a campaign waits on the home page.
+            if (!Reviewing) BSCampaign.Lost();
             UI?.ShowFailOffer(Coins);
         }
 

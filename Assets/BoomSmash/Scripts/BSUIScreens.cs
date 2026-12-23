@@ -109,8 +109,13 @@ namespace BoomSmash
             line.resizeTextMaxSize = 36;
         }
 
-        void OpenNoAds()
+        void OpenNoAds() => OpenNoAds("Remove Ads");
+
+        /// The same card under another title when it opens by itself after the day's ads ("Tired of Ads?").
+        void OpenNoAds(string title)
         {
+            if (BSStore.NoAds) return;
+            _noAds.transform.Find("Panel/TitlePlate/Title").GetComponent<Text>().text = title;
             _noAds.transform.Find("Panel/Buy").GetComponentInChildren<Text>().text = BSStore.NoAdsPrice;
             OpenCard(_noAds);
         }

@@ -291,3 +291,21 @@ You're on {0}/{1}. Jump to the prize before time runs out!	你在{0}/{1},趁时�
 Ready to jump again! 🏝️	又可以跳了! 🏝️
 The Jump Race is waiting. Join and reach the grand prize!	跳跃竞赛在等你,加入并冲向大奖!
 Champions	冠军
+Welcome Deal	欢迎礼包
+Weekend Deal	周末特惠
+Power Rush	能量狂潮
+Lucky Deal	幸运特惠
+Mega Deal	超级特惠
+Treasure Deal	宝藏特惠
+Special Deal	特别优惠
++{0}% MORE VALUE	+{0}% 超值
+than coins for the same price	相比同价购买金币
+LIMITED TIME	限时
+Only for a short time!	仅限短时间！
+DEAL	特惠
+LIMITED	限时
+BEST VALUE	最超值
+MOST POPULAR	最受欢迎
+RECOMMENDED	推荐
+Limited Time	限时
+Tired of Ads?	厌倦广告了吗？

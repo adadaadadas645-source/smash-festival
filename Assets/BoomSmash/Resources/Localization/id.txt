@@ -291,3 +291,21 @@ You're on {0}/{1}. Jump to the prize before time runs out!	Kamu di {0}/{1}. Lomp
 Ready to jump again! 🏝️	Siap lompat lagi! 🏝️
 The Jump Race is waiting. Join and reach the grand prize!	Balap Lompat menunggu. Ikut dan raih hadiah utama!
 Champions	Juara
+Welcome Deal	Penawaran Sambutan
+Weekend Deal	Penawaran Akhir Pekan
+Power Rush	Serbuan Kekuatan
+Lucky Deal	Penawaran Beruntung
+Mega Deal	Penawaran Mega
+Treasure Deal	Penawaran Harta
+Special Deal	Penawaran Spesial
++{0}% MORE VALUE	+{0}% NILAI LEBIH
+than coins for the same price	dibanding koin dengan harga sama
+LIMITED TIME	WAKTU TERBATAS
+Only for a short time!	Hanya sebentar!
+DEAL	PROMO
+LIMITED	TERBATAS
+BEST VALUE	NILAI TERBAIK
+MOST POPULAR	PALING POPULER
+RECOMMENDED	DISARANKAN
+Limited Time	Waktu Terbatas
+Tired of Ads?	Bosan dengan iklan?

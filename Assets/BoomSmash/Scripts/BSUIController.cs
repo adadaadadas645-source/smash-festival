@@ -74,6 +74,7 @@ namespace BoomSmash
             BuildUpdate(canvasGo.transform);
             BuildPowerBuy(canvasGo.transform);
             BuildNoAds(canvasGo.transform);
+            BuildCampaign(canvasGo.transform);
             BuildGiftLayer(canvasGo.transform);
             BuildBuyFailed(canvasGo.transform);
             BuildNameAsk(canvasGo.transform);
@@ -103,6 +104,7 @@ namespace BoomSmash
             TickFeatures();
             TickShowWall();
             TickUpdate();
+            TickCampaign();
             TickPowers();
             TickHold();
         }
@@ -560,7 +562,7 @@ namespace BoomSmash
                 {
                     _failPopup, _lostPopup, _settingsPopup, _livesPopup, _profileCard, _exitAsk, _rankInfo, _levelsPage,
                     _cupPage, _cupInfo, _cupPrize, _balPage, _balInfo,
-                    _powerBuy, _noAds, _buyFailed, _nameAsk, _account, _legal, _update,
+                    _powerBuy, _noAds, _campaign, _buyFailed, _nameAsk, _account, _legal, _update,
                 };
                 AddFeatureOverlays(list);
                 return list.ToArray();

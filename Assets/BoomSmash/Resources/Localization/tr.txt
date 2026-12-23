@@ -291,3 +291,21 @@ You're on {0}/{1}. Jump to the prize before time runs out!	{0}/{1} aşamasındas
 Ready to jump again! 🏝️	Yeniden zıplamaya hazırsın! 🏝️
 The Jump Race is waiting. Join and reach the grand prize!	Zıplama Yarışı seni bekliyor. Katıl, büyük ödüle ulaş!
 Champions	Şampiyonlar
+Welcome Deal	Hoş Geldin Fırsatı
+Weekend Deal	Hafta Sonu Fırsatı
+Power Rush	Güç Fırtınası
+Lucky Deal	Şans Fırsatı
+Mega Deal	Mega Fırsat
+Treasure Deal	Hazine Fırsatı
+Special Deal	Özel Fırsat
++{0}% MORE VALUE	+%{0} DAHA FAZLA DEĞER
+than coins for the same price	aynı fiyata alınan altından
+LIMITED TIME	SINIRLI SÜRE
+Only for a short time!	Sadece kısa bir süre için!
+DEAL	FIRSAT
+LIMITED	SINIRLI
+BEST VALUE	EN İYİ DEĞER
+MOST POPULAR	EN POPÜLER
+RECOMMENDED	ÖNERİLEN
+Limited Time	Sınırlı Süre
+Tired of Ads?	Reklamlardan sıkıldın mı?

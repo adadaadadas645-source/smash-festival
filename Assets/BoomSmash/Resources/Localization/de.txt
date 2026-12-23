@@ -291,3 +291,21 @@ You're on {0}/{1}. Jump to the prize before time runs out!	Du bist bei {0}/{1}. 
 Ready to jump again! 🏝️	Bereit zum Springen! 🏝️
 The Jump Race is waiting. Join and reach the grand prize!	Das Sprungrennen wartet. Mach mit und hol den Hauptpreis!
 Champions	Champions
+Welcome Deal	Willkommensangebot
+Weekend Deal	Wochenendangebot
+Power Rush	Power-Rausch
+Lucky Deal	Glücksangebot
+Mega Deal	Mega-Angebot
+Treasure Deal	Schatzangebot
+Special Deal	Sonderangebot
++{0}% MORE VALUE	+{0}% MEHR WERT
+than coins for the same price	als Münzen zum gleichen Preis
+LIMITED TIME	BEGRENZTE ZEIT
+Only for a short time!	Nur für kurze Zeit!
+DEAL	ANGEBOT
+LIMITED	BEGRENZT
+BEST VALUE	BESTER WERT
+MOST POPULAR	BELIEBTESTE
+RECOMMENDED	EMPFOHLEN
+Limited Time	Begrenzte Zeit
+Tired of Ads?	Genug von Werbung?

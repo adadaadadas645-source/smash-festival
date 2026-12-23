@@ -94,6 +94,25 @@ namespace BoomSmash
             return Money(m.isoCurrencyCode, m.localizedPrice);
         }
 
+        /// The price as a number with its money's code: the store's when it has told it, else the one written in the game
+        /// ("TRY 149.99"). False when neither can be read.
+        public static bool Amount(string id, string written, out decimal amount, out string code)
+        {
+            var m = _it?._store?.products.WithID(id)?.metadata;
+            if (m != null && !string.IsNullOrEmpty(m.isoCurrencyCode) && m.localizedPrice > 0)
+            {
+                amount = m.localizedPrice;
+                code = m.isoCurrencyCode;
+                return true;
+            }
+            amount = 0;
+            code = null;
+            int at = written?.IndexOf(' ') ?? -1;
+            if (at <= 0 || !decimal.TryParse(written.Substring(at + 1), System.Globalization.NumberStyles.Number, System.Globalization.CultureInfo.InvariantCulture, out amount)) return false;
+            code = written.Substring(0, at);
+            return true;
+        }
+
         /// The money's sign before the amount, no thousands sign: "₺2499.99", "$4.99", "1,200 JPY" for a money without a sign.
         public static string Money(string code, decimal amount)
         {

@@ -291,3 +291,21 @@ You're on {0}/{1}. Jump to the prize before time runs out!	Tu en es à {0}/{1}. 
 Ready to jump again! 🏝️	Prêt à resauter ! 🏝️
 The Jump Race is waiting. Join and reach the grand prize!	La Course de Sauts t'attend. Rejoins-la et vise le gros lot !
 Champions	Champions
+Welcome Deal	Offre de bienvenue
+Weekend Deal	Offre du week-end
+Power Rush	Ruée de pouvoirs
+Lucky Deal	Offre chanceuse
+Mega Deal	Méga offre
+Treasure Deal	Offre trésor
+Special Deal	Offre spéciale
++{0}% MORE VALUE	+{0}% DE VALEUR EN PLUS
+than coins for the same price	que des pièces au même prix
+LIMITED TIME	DURÉE LIMITÉE
+Only for a short time!	Seulement pour peu de temps !
+DEAL	OFFRE
+LIMITED	LIMITÉ
+BEST VALUE	MEILLEURE VALEUR
+MOST POPULAR	LE PLUS POPULAIRE
+RECOMMENDED	RECOMMANDÉ
+Limited Time	Durée limitée
+Tired of Ads?	Marre des pubs ?

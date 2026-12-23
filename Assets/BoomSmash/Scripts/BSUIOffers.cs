@@ -55,12 +55,13 @@ namespace BoomSmash
             }
             _offerCards.Clear();
             _offerDots.Clear();
-            foreach (var pack in BSStore.Offers)
+            var shown = OffersInTurn(out var pick);
+            foreach (var pack in shown)
             {
-                if (!pack.OnShow) continue;
                 AddPack(_offers, 0f, pack);
                 var card = (RectTransform)_offers.GetChild(_offers.childCount - 1);
                 Center(card, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(930f, 482f));
+                if (pack == pick) AddTag(card, "RECOMMENDED", TagPurple, new Vector2(0f, 1f), new Vector2(220f, 4f), 340f, 34);
                 _offerCards.Add(card);
             }
             for (int i = 0; i < _offerCards.Count && _offerCards.Count > 1; i++)
@@ -76,6 +77,37 @@ namespace BoomSmash
             _offerWait = OfferTurn;
             _offerHeld = false;
             PlaceOffers(0f);
+        }
+
+        /// Those on show, the one that fits what is left on the table first, then the rest from the cheapest up. What fits: a few
+        /// pieces left (3 or fewer) the Magic Wand clears; up to 8 the Giant Ball breaks; up to 15 Unlimited Balls; more than that
+        /// the rockets' Comeback Offer. When that one is not opened yet, the nearest that is; with none, the cheapest.
+        List<BSStore.Pack> OffersInTurn(out BSStore.Pack pick)
+        {
+            var list = new List<BSStore.Pack>();
+            foreach (var p in BSStore.Offers) if (p.OnShow) list.Add(p);
+            pick = null;
+            if (!BSAds.Set.failPick || list.Count == 0) return list;
+
+            decimal Price(BSStore.Pack p) => BSStore.Amount(p, out var a, out _) ? a : decimal.MaxValue;
+            list.Sort((a, b) => Price(a).CompareTo(Price(b)));
+
+            var gm = BSGameManager.Instance;
+            int left = gm != null ? Mathf.Max(0, gm.TotalObjects - gm.ClearedObjects) : 0;
+            string[] wants = left <= 3 ? new[] { "offer_wand", "offer_giant", "offer_coins" }
+                : left <= 8 ? new[] { "offer_giant", "offer_wand", "offer_unlimited", "offer_coins" }
+                : left <= 15 ? new[] { "offer_unlimited", "offer_giant", "pack_comeback", "offer_coins" }
+                : new[] { "pack_comeback", "offer_unlimited", "offer_giant", "offer_coins" };
+            foreach (var id in wants)
+            {
+                pick = list.Find(p => p.Id == id);
+                if (pick != null) break;
+            }
+            if (pick == null) pick = list[0];
+            list.Remove(pick);
+            list.Insert(0, pick);
+            BSPerf.Log($"OFFERS {left} pieces left: {pick.Id} first");
+            return list;
         }
 
         void PlaceOffers(float at)

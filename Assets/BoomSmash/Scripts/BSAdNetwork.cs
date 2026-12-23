@@ -23,6 +23,13 @@ namespace BoomSmash
             public Units interstitial, rewarded;
             public int interFrequency = 120, interFromLevel = 10, continueBalls = 3;
             public bool interOnEveryTry, continueVideo = true, moreLivesVideo = true, shopVideos;
+            // The offers (BSCampaign, the Remove Ads card after the day's ads, the shop's badges, the first offer under
+            // "Continue?"): sent with the ads' settings, so they too change without a new version.
+            public bool campaignOn = true, noAdsAsk = true, failPick = true;
+            public int campaignFromLevel = 10, campaignHours = 24, campaignFirstHours = 48, campaignGapHours = 18, campaignEveryWins = 8;
+            public int noAdsAskAfter = 2;
+            /// The shop's bundles a campaign takes in turn (empty: BSCampaign's own order), and those marked "Most Popular".
+            public string[] campaignPacks, popular;
             public bool Ready => enabled && !string.IsNullOrEmpty(appKey);
         }
 

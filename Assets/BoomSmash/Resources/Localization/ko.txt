@@ -291,3 +291,21 @@ You're on {0}/{1}. Jump to the prize before time runs out!	지금 {0}/{1}. 시�
 Ready to jump again! 🏝️	다시 점프할 시간! 🏝️
 The Jump Race is waiting. Join and reach the grand prize!	점프 레이스가 기다려요. 참가해서 대상을 노려요!
 Champions	챔피언
+Welcome Deal	환영 특가
+Weekend Deal	주말 특가
+Power Rush	파워 러시
+Lucky Deal	행운 특가
+Mega Deal	메가 특가
+Treasure Deal	보물 특가
+Special Deal	스페셜 특가
++{0}% MORE VALUE	+{0}% 더 큰 가치
+than coins for the same price	같은 가격의 코인보다
+LIMITED TIME	기간 한정
+Only for a short time!	잠깐만 판매!
+DEAL	특가
+LIMITED	한정
+BEST VALUE	최고 가치
+MOST POPULAR	최고 인기
+RECOMMENDED	추천
+Limited Time	기간 한정
+Tired of Ads?	광고가 지겨우신가요?

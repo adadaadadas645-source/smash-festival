@@ -291,3 +291,21 @@ You're on {0}/{1}. Jump to the prize before time runs out!	Você está em {0}/{1
 Ready to jump again! 🏝️	Pronto para pular de novo! 🏝️
 The Jump Race is waiting. Join and reach the grand prize!	A Corrida de Pulos está esperando. Entre e busque o grande prêmio!
 Champions	Campeões
+Welcome Deal	Oferta de boas-vindas
+Weekend Deal	Oferta de fim de semana
+Power Rush	Onda de poderes
+Lucky Deal	Oferta da sorte
+Mega Deal	Megaoferta
+Treasure Deal	Oferta do tesouro
+Special Deal	Oferta especial
++{0}% MORE VALUE	+{0}% MAIS VALOR
+than coins for the same price	do que moedas pelo mesmo preço
+LIMITED TIME	TEMPO LIMITADO
+Only for a short time!	Só por pouco tempo!
+DEAL	OFERTA
+LIMITED	LIMITADO
+BEST VALUE	MELHOR VALOR
+MOST POPULAR	MAIS POPULAR
+RECOMMENDED	RECOMENDADO
+Limited Time	Tempo limitado
+Tired of Ads?	Cansado de anúncios?

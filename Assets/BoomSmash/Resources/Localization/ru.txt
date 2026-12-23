@@ -291,3 +291,21 @@ You're on {0}/{1}. Jump to the prize before time runs out!	Ты на {0}/{1}. П
 Ready to jump again! 🏝️	Снова пора прыгать! 🏝️
 The Jump Race is waiting. Join and reach the grand prize!	Гонка прыжков ждёт. Вступай и бери главный приз!
 Champions	Чемпионы
+Welcome Deal	Приветственное предложение
+Weekend Deal	Предложение выходного дня
+Power Rush	Буря усилителей
+Lucky Deal	Удачное предложение
+Mega Deal	Мегапредложение
+Treasure Deal	Сокровищница
+Special Deal	Особое предложение
++{0}% MORE VALUE	+{0}% БОЛЬШЕ ЦЕННОСТИ
+than coins for the same price	чем монеты за ту же цену
+LIMITED TIME	ОГРАНИЧЕННОЕ ВРЕМЯ
+Only for a short time!	Только недолго!
+DEAL	ВЫГОДА
+LIMITED	ОГРАНИЧЕНО
+BEST VALUE	ЛУЧШАЯ ЦЕНА
+MOST POPULAR	САМОЕ ПОПУЛЯРНОЕ
+RECOMMENDED	РЕКОМЕНДУЕМ
+Limited Time	Ограниченное время
+Tired of Ads?	Устали от рекламы?

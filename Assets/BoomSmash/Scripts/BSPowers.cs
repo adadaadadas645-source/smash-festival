@@ -118,11 +118,39 @@ namespace BoomSmash
             if (skip != null) { then?.Invoke(); return; }
             void Over(bool seen)
             {
-                if (seen) _lastBetween = Time.realtimeSinceStartup;
+                if (seen)
+                {
+                    _lastBetween = Time.realtimeSinceStartup;
+                    CountSeen();
+                }
                 then?.Invoke();
             }
             if (Test) BSGameManager.Instance.UI.ShowTestAd(false, () => Over(true));
             else BSAdNetwork.Show(true, Over);
+        }
+
+        const string SeenDayKey = "bs_inter_day", SeenKey = "bs_inter_seen", AskedKey = "bs_noads_asked";
+
+        /// Ads between levels seen to their end today.
+        public static int SeenToday => PlayerPrefs.GetInt(SeenDayKey, 0) == Today ? PlayerPrefs.GetInt(SeenKey, 0) : 0;
+
+        static void CountSeen()
+        {
+            int n = SeenToday + 1;
+            PlayerPrefs.SetInt(SeenDayKey, Today);
+            PlayerPrefs.SetInt(SeenKey, n);
+            PlayerPrefs.Save();
+        }
+
+        /// "Tired of Ads?": the Remove Ads card opens by itself on the home page after the day's second ad between levels
+        /// (the server's noAdsAskAfter), once a day at most, never once ads are removed.
+        public static bool NoAdsAskDue => Set.noAdsAsk && !BSStore.NoAds && PlayerPrefs.GetInt(AskedKey, 0) != Today
+            && SeenToday >= Mathf.Clamp(Set.noAdsAskAfter, 1, 20);
+
+        public static void NoAdsAsked()
+        {
+            PlayerPrefs.SetInt(AskedKey, Today);
+            PlayerPrefs.Save();
         }
 
         /// The game's own pretend ad in place of real ones; the ad networks are not even started.
@@ -261,6 +289,57 @@ namespace BoomSmash
         {
             PlayerPrefs.SetInt("bs_no_ads", 1);
             PlayerPrefs.Save();
+        }
+
+        /// What a pack holds, counted in coins: its coins, and each power at the price the shop asks for it in coins (a rocket
+        /// is a third of its three). Unlimited lives are not counted, so the figure is never more than the truth.
+        public static int Worth(Pack p)
+        {
+            int worth = p.Coins;
+            foreach (BSPower power in Enum.GetValues(typeof(BSPower)))
+            {
+                var info = BSPowers.Of(power);
+                worth += p.Of(power) * info.Price / Mathf.Max(1, info.Pack);
+            }
+            return worth;
+        }
+
+        /// The price in money, as the store tells it (or as written here until it has), with its money's code.
+        public static bool Amount(Pack p, out decimal amount, out string code) => BSPurchases.Amount(p.Id, p.Price, out amount, out code);
+
+        /// How much more a pack gives than the same money spent on coins, in whole percents rounded down to 5 (0: not more,
+        /// or the prices are not known in one money). Coins are counted at the best coin pack the pack's money would buy.
+        public static int MoreValue(Pack p)
+        {
+            if (!Amount(p, out var price, out var code) || price <= 0) return 0;
+            decimal best = 0;
+            foreach (var c in CoinPacks)
+            {
+                if (!Amount(c, out var cp, out var cc) || cc != code || cp <= 0 || cp > price) continue;
+                best = Math.Max(best, c.Coins / cp);
+            }
+            if (best <= 0) return 0;
+            decimal more = Worth(p) / (price * best) - 1m;
+            int pct = (int)Math.Floor(more * 100m / 5m) * 5;
+            return pct >= 10 ? pct : 0;
+        }
+
+        /// Coins per money of a coin pack against the smallest one's, in percents rounded down to 5 (0: none more).
+        public static int CoinBonus(Pack c)
+        {
+            var small = CoinPacks[0];
+            if (c == small || !Amount(c, out var cp, out var code) || !Amount(small, out var sp, out var sc) || sc != code || cp <= 0 || sp <= 0) return 0;
+            decimal more = (c.Coins / cp) / (small.Coins / sp) - 1m;
+            int pct = (int)Math.Floor(more * 100m / 5m) * 5;
+            return pct >= 10 ? pct : 0;
+        }
+
+        /// Marked "Most Popular" in the shop: the server's list, or the Medium Bundle and the 10000 coins until it has one.
+        public static bool Popular(Pack p)
+        {
+            var list = BSAds.Set.popular;
+            if (list == null || list.Length == 0) return p.Id == "pack_medium" || p.Id == "coins_10000";
+            return Array.IndexOf(list, p.Id) >= 0;
         }
 
         public static IEnumerable<Pack> All

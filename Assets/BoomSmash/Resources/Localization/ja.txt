@@ -291,3 +291,21 @@ You're on {0}/{1}. Jump to the prize before time runs out!	いま{0}/{1}。時�
 Ready to jump again! 🏝️	またジャンプできるよ! 🏝️
 The Jump Race is waiting. Join and reach the grand prize!	ジャンプレースが待ってる。参加して大賞を狙おう!
 Champions	チャンピオン
+Welcome Deal	ウェルカムセール
+Weekend Deal	週末セール
+Power Rush	パワーラッシュ
+Lucky Deal	ラッキーセール
+Mega Deal	メガセール
+Treasure Deal	お宝セール
+Special Deal	スペシャルセール
++{0}% MORE VALUE	+{0}% お得
+than coins for the same price	同じ価格のコインと比べて
+LIMITED TIME	期間限定
+Only for a short time!	今だけ！
+DEAL	お得
+LIMITED	限定
+BEST VALUE	最もお得
+MOST POPULAR	一番人気
+RECOMMENDED	おすすめ
+Limited Time	期間限定
+Tired of Ads?	広告にうんざり？
