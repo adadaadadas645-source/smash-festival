@@ -415,7 +415,7 @@ namespace BoomSmash
             // ---------------- Play button ----------------
             var playBtn = MakeGoldRimBtn(_menuRoot.transform, "PlayBtn", null, 58, new Color(0.14f, 0.78f, 0.16f), PlayLevel, out _menuPlayBtnInner);
             _menuPlay = playBtn.GetComponent<RectTransform>();
-            Place(_menuPlay, new Vector2(0.5f, 0f), new Vector2(0f, 400f), new Vector2(620f, 196f)); // its height over the bar: FitNav
+            Place(_menuPlay, new Vector2(0.5f, 0f), new Vector2(0f, PlayOverBar), new Vector2(620f, 196f)); // its height over the bar: FitNav
             _menuLevelBtnTxt = MakeTxt(_menuPlayBtnInner.transform, "PlayTxt", "Level 1", 76, Color.white);
             Stretch(_menuLevelBtnTxt.rectTransform, 0, 8, 0, 0);
             _menuHardTxt = MakeTxt(_menuPlayBtnInner.transform, "HardTxt", "", 42, Color.white);

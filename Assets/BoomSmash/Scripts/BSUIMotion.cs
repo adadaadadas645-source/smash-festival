@@ -117,6 +117,10 @@ namespace BoomSmash
         const float NavHigh = 214f, TabHigh = 286f; // on a phone with a plain lower edge
 
         RectTransform _menuPlay, _shopView;
+        /// The level button's height over the screen's lower edge, the bar and the home strip aside (Dec 23 2026: two steps
+        /// of 30 higher, 468 -> 528, on the owner's word). The canvas scales by width and height together, so it is the same
+        /// share of the screen on every phone and tablet, clear of the side badges at both edges.
+        const float PlayOverBar = 528f;
         float _navLift = -1f;
 
         /// Where the phone keeps a strip of its lower edge for itself (the home bar), all of it stands that much taller,
@@ -131,7 +135,7 @@ namespace BoomSmash
             ((RectTransform)_nav.transform).sizeDelta = new Vector2(0f, NavHigh + lift);
             _navPanel.sizeDelta = new Vector2(NavTabW, TabHigh + lift);
             _rankPanel.offsetMin = new Vector2(_rankPanel.offsetMin.x, NavHigh + lift + 30f);
-            _menuPlay.anchoredPosition = new Vector2(0f, lift + 468f); // stays where it is whatever the bar's height
+            _menuPlay.anchoredPosition = new Vector2(0f, lift + PlayOverBar); // stays where it is whatever the bar's height
             if (!_shopOver) _shopView.offsetMin = new Vector2(0f, NavHigh + lift - 6f);
         }
         static readonly (string icon, string label)[] NavTabs = { ("icon_shop", "Shop"), ("icon_home", "Home"), ("icon_trophy", "Leaderboard") };
