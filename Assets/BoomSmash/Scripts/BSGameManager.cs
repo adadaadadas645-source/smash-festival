@@ -687,7 +687,8 @@ namespace BoomSmash
         float _levelBegan, _dealtFactor = 1f;
 
         /// The level's own balls, times what was learnt of this player after every level (BSBackend.Learn). The first ten levels have
-        /// their own set numbers (FirstBalls); a level lost twice or more gives at least its own balls back, a little more after that.
+        /// their own set numbers (FirstBalls), learnt on too but taken down by 15% at most; a level lost twice or more gives at
+        /// least its own balls back, a little more after that.
         int BallsFor(int own)
         {
             float began = BSPerf.Now;
@@ -704,6 +705,8 @@ namespace BoomSmash
         /// quarter fewer on the owner's word after playing them (level 10: 22 -> 15). Their files hold three more, room for the
         /// three balls a level lost twice gives.
         public static readonly int[] FirstBalls = { 6, 6, 6, 8, 9, 11, 8, 12, 12, 15 };
+        /// In the first ten levels the player's measure takes away at most this much of their set balls (it may add up to 15%).
+        const float FirstFloor = 0.85f;
         /// Up to this level the level's own balls count as at most EarlyBalls before the player's measure.
         const int EarlyLevels = 15, EarlyBalls = 16;
 
@@ -714,13 +717,17 @@ namespace BoomSmash
             _lastStock = 0; _lastCut = 0f;
             if (Reviewing) return balls;
             int lost = PlayerPrefs.GetInt(TryLevelKey, 0) == CurrentLevel ? PlayerPrefs.GetInt(TriesKey, 0) : 0;
-            // The first ten levels: a set number of balls each, generous on purpose (about a quarter left over); lost twice: three
-            // more. What the player does here does not move the ball factor (BSBackend.Learn): it is learnt from level 11 on.
+            // The first ten levels: their set number of balls, times what is learnt of the player from the very first level
+            // (BSBackend.Learn), as on every later level; but never fewer than FirstFloor of them, so a new player is not cut
+            // short while learning the game, and no cut for powers or coins here. Lost twice: three more, and never under the
+            // set number.
             if (CurrentLevel <= FirstBalls.Length)
             {
-                int few = Mathf.Min(balls, FirstBalls[CurrentLevel - 1] + (lost >= 2 ? 3 : 0));
-                _dealtFactor = few / (float)balls;
-                return few;
+                int set = FirstBalls[CurrentLevel - 1] + (lost >= 2 ? 3 : 0);
+                float first = Mathf.Max(FirstFloor, BSBackend.BallFactor);
+                if (lost >= 2) first = Mathf.Max(first, 1f);
+                _dealtFactor = first; // against the set number, as BSBackend.Learn measures
+                return Mathf.Max(5, Mathf.RoundToInt(set * first));
             }
             // Levels 11 to 15 were made with 20 balls, while a good hand needs 5 to 8: they count from 16 instead, and the
             // player's own measure (below) goes on from there as on every later level.
