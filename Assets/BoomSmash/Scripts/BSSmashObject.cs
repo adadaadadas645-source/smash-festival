@@ -27,16 +27,18 @@ namespace BoomSmash
         /// Sturdiness. Powers keep their full strength.
         public const float NotchStep = 0.10f;
 
-        /// The steps a kind of piece has (Dec 22 2026, one more each in the evening): ice +4 (a long or big piece of ice +5),
-        /// the cone +4, tin cans +3, TNT and the wormhole 0, every other piece (wood, log, yellow box, stone, column, jar) +2,
-        /// one cell or longer.
+        /// The steps a kind of piece has (Dec 23 2026): ice +5 (a long or big piece of ice +7), the cone (the pink party hat) +7,
+        /// tin cans +5 (type 1) and +4 (type 3), short or long, the wooden boxes and logs (41, 42) +4, TNT and the wormhole 0,
+        /// every other piece (stone, jar) +2, one cell or longer.
         public static int NotchesOf(int type, Vector3Int size)
         {
             int cells = Mathf.Max(1, size.x) * Mathf.Max(1, size.y) * Mathf.Max(1, size.z);
             var kind = CategoryOf(type);
-            if (kind == BSObjectCategory.Ice) return cells > 1 ? 5 : 4;
-            if (type == 2) return 4;
-            if (type == 1) return 3;
+            if (kind == BSObjectCategory.Ice) return cells > 1 ? 7 : 5;
+            if (type == 2) return 7;
+            if (type == 1) return 5;
+            if (type == 3) return 4;
+            if (type == 41 || type == 42) return 4;
             if (kind == BSObjectCategory.Tnt || kind == BSObjectCategory.Wormhole) return 0;
             return 2;
         }
