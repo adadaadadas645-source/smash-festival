@@ -172,6 +172,16 @@ namespace BoomSmash
             float z = Mathf.Min(d.initZ, _front - 1.1f);
             Vector3 a = new Vector3(d.minPos.x, Seen(d.minPos.y, z, d.initZ), z), b = new Vector3(d.maxPos.x, Seen(d.maxPos.y, z, d.initZ), z);
             bool goes = d.posHalfCycleDuration > 0.01f && (b - a).sqrMagnitude > 0.01f;
+            // No obstacle stands still (Dec 23 2026, on the owner's word): a shield the level file leaves standing goes to and
+            // fro along its own path, or, with none, from its place across the stack's middle; always in front of the stack.
+            float still = 0f;
+            if (!goes && kind == BSObstacleKind.Shield)
+            {
+                if ((b - a).sqrMagnitude <= 0.01f) b = new Vector3(2f * _stack.center.x - a.x, a.y, a.z);
+                if (Mathf.Abs(b.x - a.x) < 1f) b.x = a.x + (a.x > _stack.center.x ? -1f : 1f) * Mathf.Max(1f, _stack.extents.x);
+                goes = true;
+                still = 2f;
+            }
             // Not under the table, nor up where the shots are counted.
             float low = Seen(_stack.min.y + 0.8f, z), top = ScreenTop(z) - 3f;
             a.y = Mathf.Clamp(a.y, low, Mathf.Max(low, top));
@@ -185,7 +195,7 @@ namespace BoomSmash
             {
                 m.From = a;
                 m.To = b;
-                m.HalfCycle = Mathf.Max(1.3f, d.posHalfCycleDuration * 1.2f);
+                m.HalfCycle = Mathf.Max(1.3f, (still > 0f ? still / _pace : d.posHalfCycleDuration) * 1.2f);
                 m.Phase = Mathf.Clamp01(d.startNormalized);
             }
             bool upright = kind == BSObstacleKind.Propeller || Mathf.Abs(b.y - a.y) > Mathf.Abs(b.x - a.x);
