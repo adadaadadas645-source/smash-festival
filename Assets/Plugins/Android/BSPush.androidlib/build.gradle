@@ -1,0 +1,36 @@
+// Firebase Cloud Messaging (Scripts/BSPush.cs): the phone's push token, so our server can reach it while the game is
+// closed (/admin/push). Firebase's project comes from Assets/Firebase/google-services.json (the Android app
+// com.blocks.boom), written into the build's resources by Editor/BSFirebaseConfig.cs; without it no token, no push.
+apply plugin: 'com.android.library'
+
+dependencies {
+    implementation platform('com.google.firebase:firebase-bom:35.1.0')
+    implementation 'com.google.firebase:firebase-messaging'
+}
+
+android {
+    namespace "com.blocks.boom.push"
+
+    sourceSets {
+        main {
+            manifest.srcFile 'AndroidManifest.xml'
+            java.srcDirs = ['src/main/java']
+        }
+    }
+
+    compileSdk 36
+    buildToolsVersion "36.0.0"
+    defaultConfig {
+        minSdk 26
+        consumerProguardFiles 'keep.txt'
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+
+    lint {
+        abortOnError false
+    }
+}

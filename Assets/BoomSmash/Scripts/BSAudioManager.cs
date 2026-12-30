@@ -62,11 +62,29 @@ namespace BoomSmash
             }
         }
 
-        /// The loop under the app: "music_game", or "music_loading" while a level is on its way.
+        /// The loop under the app: "music_game" (the one our server chose, BSEconomy.Music, when the game has it).
         public void SetTrack(string track)
         {
             _track = track;
             PlayMusic();
+        }
+
+        bool _hushed;
+
+        /// Silence while a level is on its way (its loading screen); the music goes on from where it was after.
+        public void Hush(bool on)
+        {
+            _hushed = on;
+            if (_music == null) return;
+            if (on) _music.Pause();
+            else PlayMusic();
+        }
+
+        string Resolve(string track)
+        {
+            if (track != "music_game") return track;
+            string chosen = BSEconomy.Music;
+            return !string.IsNullOrEmpty(chosen) && _clips.ContainsKey(chosen) ? chosen : track;
         }
 
         public void PlayUi(string clipName)
@@ -76,10 +94,22 @@ namespace BoomSmash
 
         public void PlayMusic()
         {
-            if (_music == null || !_clips.TryGetValue(_track, out var clip)) return;
+            if (_music == null || !_clips.TryGetValue(Resolve(_track), out var clip)) return;
+            if (_hushed)
+            {
+                if (_music.clip != clip) { _music.Stop(); _music.clip = clip; }
+                return;
+            }
             if (_music.clip == clip && _music.isPlaying) return;
-            _music.clip = clip;
             _music.mute = !MusicOn;
+            if (_music.clip == clip && _music.time > 0f)
+            {
+                // Paused (the loading screen): on from where it stopped.
+                if (MusicOn) _music.UnPause();
+                if (MusicOn && !_music.isPlaying) _music.Play();
+                return;
+            }
+            _music.clip = clip;
             if (MusicOn) _music.Play();
         }
 
@@ -94,7 +124,8 @@ namespace BoomSmash
             if (_music != null)
             {
                 _music.mute = !MusicOn;
-                if (MusicOn && !_music.isPlaying && _music.clip != null) _music.Play();
+                if (MusicOn && !_hushed && !_music.isPlaying && _music.clip != null) _music.UnPause();
+                if (MusicOn && !_hushed && !_music.isPlaying && _music.clip != null) _music.Play();
             }
         }
 
@@ -234,6 +265,8 @@ namespace BoomSmash
             _tickAt = Time.unscaledTime;
 #if UNITY_IOS && !UNITY_EDITOR
             BSHapticTap(0);
+#elif UNITY_ANDROID && !UNITY_EDITOR
+            BSAndroidHaptics.Knock(0.22f); // a short light buzz
 #endif
         }
 

@@ -67,7 +67,7 @@ namespace BoomSmash
             // What five balls bring.
             _failPlus = MakeFailSide(info, "Plus");
             Center(MakeArt(_failPlus, "Plus5", "Festival/offer_plus5", Color.white).rectTransform, new Vector2(0.5f, 0.60f), Vector2.zero, new Vector2(340f, 252f));
-            _failPlusTxt = MakeTxt(_failPlus, "Txt", "Add 5 balls to keep playing!", 44, Navy, TextAnchor.MiddleCenter, false);
+            _failPlusTxt = MakeTxt(_failPlus, "Txt", "Add " + BSEconomy.CoinBalls + " balls to keep playing!", 44, Navy, TextAnchor.MiddleCenter, false);
             // Kept well inside the cream panel's rounded edges; a long line breaks in two and shrinks to fit.
             Center(_failPlusTxt.rectTransform, new Vector2(0.5f, 0.15f), Vector2.zero, new Vector2(560f, 96f));
             _failPlusTxt.horizontalOverflow = HorizontalWrapMode.Wrap;
@@ -322,14 +322,15 @@ namespace BoomSmash
             // What is left on the table says what is offered: a video's three or five balls when that should do, else coins and the shop.
             var gm = BSGameManager.Instance;
             int left = Mathf.Max(0, gm.TotalObjects - gm.ClearedObjects), videoBalls = gm.VideoBalls;
-            // No rewarded video on "Continue?": only coins (the user's wish). The video button and its code stay, unused.
-            bool video = false;
+            // A video on "Continue?" only when our server turns it on (BSEconomy.Video; off as in 1.10: coins only), once in a try,
+            // and while it would bring balls.
+            bool video = BSEconomy.Video && !gm.VideoBallsUsed && videoBalls > 0 && !gm.Reviewing;
             BSPerf.Log($"FAIL offer level {gm.CurrentLevel}: {left} blocks left, about {gm.ShotsNeeded} shots ({gm.ShotRate:0.0} a shot), video +{videoBalls}{(video ? "" : " not offered")}, coins {gm.Coins}");
             _failVideo.gameObject.SetActive(video);
             _failVideoTxt.text = "+" + videoBalls;
             _failPlusTxt.text = video
                 ? "Only " + left + (left == 1 ? " block" : " blocks") + " left! Just " + videoBalls + " more balls!"
-                : "Add 5 balls to keep playing!";
+                : "Add " + BSEconomy.CoinBalls + " balls to keep playing!";
             Center(_failGo, new Vector2(0.5f, 0f), new Vector2(video ? 130f : 0f, 152f), new Vector2(640f, 172f));
             _failGo.localScale = Vector3.one * (video ? 0.76f : 1f);
 

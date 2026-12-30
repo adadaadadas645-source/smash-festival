@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <application>
+        <!-- A push that comes while the game is closed goes into the game's own reminders channel (BSNotifications). -->
+        <meta-data android:name="com.google.firebase.messaging.default_notification_channel_id" android:value="sf_reminders" />
+        <meta-data android:name="com.google.firebase.messaging.default_notification_icon" android:resource="@drawable/icon_small" />
+    </application>
+</manifest>

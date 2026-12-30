@@ -20,6 +20,7 @@ Support	客服
 Remove Account	删除账号
 Terms	条款
 Privacy	隐私
+Privacy Choices	隐私选项
 Terms & Privacy	条款与隐私
 OK	确定
 Cancel	取消
@@ -300,6 +301,10 @@ Treasure Deal	宝藏特惠
 Special Deal	特别优惠
 +{0}% MORE VALUE	+{0}% 超值
 than coins for the same price	相比同价购买金币
+Special Pack	特别礼包
+Special Pack!	特别礼包!
++{0}% MORE COINS	金币多 {0}%
+than in the shop, same price	比商店多，价格相同
 LIMITED TIME	限时
 Only for a short time!	仅限短时间！
 DEAL	特惠
@@ -309,3 +314,4 @@ MOST POPULAR	最受欢迎
 RECOMMENDED	推荐
 Limited Time	限时
 Tired of Ads?	厌倦广告了吗？
+Tap here to fire the cannon!	点击这里发射大炮！

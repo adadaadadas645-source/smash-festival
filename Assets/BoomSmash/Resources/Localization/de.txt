@@ -20,6 +20,7 @@ Support	Support
 Remove Account	Konto löschen
 Terms	AGB
 Privacy	Datenschutz
+Privacy Choices	Datenschutz-Optionen
 Terms & Privacy	AGB & Datenschutz
 OK	OK
 Cancel	Abbruch
@@ -300,6 +301,10 @@ Treasure Deal	Schatzangebot
 Special Deal	Sonderangebot
 +{0}% MORE VALUE	+{0}% MEHR WERT
 than coins for the same price	als Münzen zum gleichen Preis
+Special Pack	Spezialpaket
+Special Pack!	Spezialpaket!
++{0}% MORE COINS	+{0}% MEHR MÜNZEN
+than in the shop, same price	als im Shop, gleicher Preis
 LIMITED TIME	BEGRENZTE ZEIT
 Only for a short time!	Nur für kurze Zeit!
 DEAL	ANGEBOT
@@ -309,3 +314,4 @@ MOST POPULAR	BELIEBTESTE
 RECOMMENDED	EMPFOHLEN
 Limited Time	Begrenzte Zeit
 Tired of Ads?	Genug von Werbung?
+Tap here to fire the cannon!	Tippe hier, um die Kanone abzufeuern!

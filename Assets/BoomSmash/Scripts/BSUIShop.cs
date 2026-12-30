@@ -36,7 +36,7 @@ namespace BoomSmash
                 }
             }
 
-            // The campaign running now on its own shelf at the top, with its clock; not again among the bundles.
+            // The campaign running now on its own shelf at the top; the Starter Pack it is sold as stays among the bundles as it always is.
             var deal = BSCampaign.Current;
             if (deal != null)
             {
@@ -44,31 +44,43 @@ namespace BoomSmash
                 y = AddPack(_shopContent, y, deal);
                 var card = _shopContent.GetChild(_shopContent.childCount - 1);
                 card.Find("Title").GetComponent<Text>().text = BSCampaign.Title(deal);
-                ShelfTag(card, "LIMITED", TagRed);
-                _shopDealLeft = AddTag(card, Clock(BSCampaign.Left), TagPurple, new Vector2(1f, 1f), new Vector2(-170f, 4f), 260f, 34).GetComponentInChildren<Text>();
+                if (deal.Bonus > 0)
+                {
+                    // Its usual number of coins struck out beside the offer's.
+                    var now = card.Find("Amount").GetComponent<Text>();
+                    Center(now.rectTransform, new Vector2(0f, 1f), new Vector2(304f, -274f), new Vector2(220f, 70f));
+                    var was = MakeTxt(card, "Was", deal.ShelfCoins.ToString(System.Globalization.CultureInfo.InvariantCulture), 40, WasGrey, TextAnchor.MiddleCenter, false);
+                    Center(was.rectTransform, new Vector2(0f, 1f), new Vector2(128f, -276f), new Vector2(130f, 60f));
+                    Struck(was);
+                }
+                _shopDeal = true;
             }
-            else _shopDealLeft = null;
+            else _shopDeal = false;
 
             // A shelf's ribbon only over something on it.
             bool anyPack = false;
-            foreach (var pack in BSStore.Packs) anyPack |= pack.OnShow && pack != deal;
+            foreach (var pack in BSStore.Packs) anyPack |= pack.OnShow;
             if (anyPack) y = AddRibbon(_shopContent, y + 20f, "ui_ribbon_blue", "Bundles");
             // Value anchors: the bundle that gives the most for its money, and the server's most popular ones.
             BSStore.Pack best = null;
             int bestMore = 0;
             foreach (var pack in BSStore.Packs)
             {
-                if (!pack.OnShow || pack == deal) continue;
+                if (!pack.OnShow) continue;
                 int more = BSStore.MoreValue(pack);
                 if (more > bestMore) { best = pack; bestMore = more; }
             }
+            bool firstPack = true;
             foreach (var pack in BSStore.Packs)
             {
-                if (!pack.OnShow || pack == deal) continue;
+                if (!pack.OnShow) continue;
+                // Room for the badge between the shelf's ribbon and its first bundle.
+                if (firstPack && (pack == best || BSStore.Popular(pack))) y += 60f;
+                firstPack = false;
                 y = AddPack(_shopContent, y, pack);
                 var card = _shopContent.GetChild(_shopContent.childCount - 1);
-                if (pack == best) ShelfTag(card, "BEST VALUE", TagGreen);
-                else if (BSStore.Popular(pack)) ShelfTag(card, "MOST POPULAR", TagOrange);
+                if (pack == best) Badge(card, "tag_best_value", 1f, "BEST VALUE", TagGreen);
+                else if (BSStore.Popular(pack)) Badge(card, "tag_most_popular", 1f, "MOST POPULAR", TagOrange);
             }
 
             bool anyPower = false;
@@ -93,8 +105,8 @@ namespace BoomSmash
             {
                 y = AddRow(_shopContent, y, pack.Pile, pack.Title, pack.Tag, () => Buy(pack));
                 var row = _shopContent.GetChild(_shopContent.childCount - 1);
-                if (pack == mostCoins) RowTag(row, "BEST VALUE", TagGreen);
-                else if (BSStore.Popular(pack)) RowTag(row, "MOST POPULAR", TagOrange);
+                if (pack == mostCoins) Badge(row, "tag_best_value", 0.56f, "BEST VALUE", TagGreen);
+                else if (BSStore.Popular(pack)) Badge(row, "tag_most_popular", 0.56f, "MOST POPULAR", TagOrange);
             }
             _shopContent.sizeDelta = new Vector2(0f, y + 70f);
 
@@ -104,21 +116,35 @@ namespace BoomSmash
 
         // ---------------------------------------------------------------- shelves
 
-        Text _shopDealLeft;
+        bool _shopDeal; // a deal lies on the Limited Time shelf
         int _ballsComing; // offers bought under "Continue?" whose five balls are still on their way
 
         /// A bundle card's tag, over its top edge at the left.
         void ShelfTag(Transform card, string text, Color colour) => AddTag(card, text, colour, new Vector2(0f, 1f), new Vector2(200f, 4f), 300f, 34);
 
+        /// The golden badge with its words on it (Design/Referans/magaza_rozetleri.png), over the top edge at the left and over
+        /// the shelf above; `scale` is 1 on a bundle, less on a coin row. In another language the plain tag with its words.
+        void Badge(Transform card, string art, float scale, string text, Color colour)
+        {
+            if (BSLoc.Active || Fest(art) == null)
+            {
+                if (scale < 1f) RowTag(card, text, colour);
+                else ShelfTag(card, text, colour);
+                return;
+            }
+            bool popular = art == "tag_most_popular"; // a little larger, for its crown and its longer words
+            var pic = MakeArt(card, "Badge", "Festival/" + art, Color.white);
+            pic.raycastTarget = false;
+            Center(pic.rectTransform, new Vector2(0f, 1f), new Vector2(popular ? 239f : 231f, popular ? 15f : 9f) * scale, (popular ? new Vector2(488f, 191f) : new Vector2(466f, 184f)) * scale);
+        }
+
         /// A coin row's tag, over its top edge at the left.
         void RowTag(Transform row, string text, Color colour) => AddTag(row, text, colour, new Vector2(0f, 1f), new Vector2(176f, 2f), 260f, 28);
 
-        /// The shop's campaign clock, while the shop is open.
+        /// The deal's shelf goes when its time is up, while the shop is open.
         void TickShopDeal()
         {
-            if (_shopDealLeft == null || !_shopDealLeft.gameObject.activeInHierarchy) return;
-            if (BSCampaign.Current == null) { FillShop(); return; }
-            _shopDealLeft.text = Clock(BSCampaign.Left);
+            if (_shopDeal && _shopPopup.activeInHierarchy && BSCampaign.Current == null && _coinsOnWay == 0) FillShop();
         }
 
         float AddGift(float y, string icon, string title, string note, bool open, UnityEngine.Events.UnityAction watch)
@@ -206,12 +232,14 @@ namespace BoomSmash
 
         void Buy(BSStore.Pack pack)
         {
+            BSCampaign.Buying(pack);
             BSStore.Charge(pack.Id, paid =>
             {
                 if (!paid) { ShowBuyFailed(() => Buy(pack)); return; }
-                bool deal = BSCampaign.On(pack.Id);
+                BSCampaign.Paid(pack.Id);
+                bool deal = BSCampaign.On(pack);
                 BSStore.Give(pack);
-                if (deal) { BSCampaign.Bought(pack.Id); CampaignBought(); }
+                if (deal) { BSCampaign.Bought(pack); CampaignBought(); }
                 BSAudioManager.Instance?.PlayUi("coinPile");
                 Action play = null;
                 if (pack.Balls > 0)
@@ -222,9 +250,10 @@ namespace BoomSmash
                     play = () =>
                     {
                         _ballsComing = Mathf.Max(0, _ballsComing - 1);
-                        BSGameManager.Instance.Continue();
+                        BSGameManager.Instance.Continue(pack.Balls);
                     };
                 }
+                else if (OnHome) play = () => StartCoroutine(GoodsRun(pack));
                 ShowCoins(pack.Pile, pack.Id.StartsWith("coins") ? "+" + pack.Title : pack.Title + "!", pack.Coins, play);
                 RefreshPowers();
                 FillShop();
@@ -251,18 +280,18 @@ namespace BoomSmash
                 if (_noAds.activeSelf) CloseCard(_noAds);
                 return;
             }
-            var pack = BSStore.Find(id);
+            var pack = BSCampaign.Paid(id);
             if (pack == null) return;
-            bool deal = BSCampaign.On(pack.Id);
+            bool deal = BSCampaign.On(pack);
             BSStore.Give(pack);
-            if (deal) { BSCampaign.Bought(pack.Id); CampaignBought(); FillShop(); }
+            if (deal) { BSCampaign.Bought(pack); CampaignBought(); FillShop(); }
             if (_coinsOnWay == 0)
                 foreach (var t in new[] { _shopCoinsTxt, _failCoinsTxt }) t.text = BSGameManager.Instance.Coins.ToString();
             RefreshPowers();
             BSAudioManager.Instance?.PlayUi("coinPile");
             ShowToast((id.StartsWith("coins") ? pack.Title + " Coins" : pack.Title) + " received!");
             // Its five balls, should the level still be waiting for them.
-            if (pack.Balls > 0) BSGameManager.Instance.Continue();
+            if (pack.Balls > 0) BSGameManager.Instance.Continue(pack.Balls);
         }
 
         GameObject _busy;
@@ -342,7 +371,7 @@ namespace BoomSmash
         void PowerFromShelf(BSPower p)
         {
             var info = BSPowers.Of(p);
-            if (!BSGameManager.Instance.Spend(info.Price)) { ShowToast("Not enough coins!"); return; }
+            if (!BSGameManager.Instance.Spend(info.Price, "buy_" + info.Key)) { ShowToast("Not enough coins!"); return; }
             WonPower(p, info.Pack);
         }
 
@@ -364,7 +393,7 @@ namespace BoomSmash
             if (luck < 0.40f)
             {
                 int coins = UnityEngine.Random.Range(5, 16) * 10;
-                BSGameManager.Instance.ClaimBonusCoins(coins);
+                BSGameManager.Instance.ClaimBonusCoins(coins, "video_mystery");
                 ShowCoins("coins_small", "+" + coins, coins);
             }
             else if (luck < 0.85f)

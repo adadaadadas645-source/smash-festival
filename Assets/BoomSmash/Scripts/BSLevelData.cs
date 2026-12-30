@@ -120,6 +120,8 @@ namespace BoomSmash
 
         public static int MapLevelNumber(int requestedLevel)
         {
+            // The owner may have set another file for this level number (BSLevelPatches).
+            if (BSLevelPatches.Slot(requestedLevel, out int set)) return set;
             if (requestedLevel <= 1000) return Mathf.Max(1, requestedLevel);
             if (_meta == null)
             {
@@ -137,6 +139,13 @@ namespace BoomSmash
         public static BSLevelData Load(int levelNumber)
         {
             int mapped = MapLevelNumber(levelNumber);
+            // The owner's file from our server, when there is one (BSLevelPatches); else the game's own.
+            var patched = BSLevelPatches.Level(mapped);
+            if (patched != null)
+            {
+                patched.levelIndex = levelNumber;
+                return patched;
+            }
             var ta = Resources.Load<TextAsset>($"Levels/Level{mapped}");
             if (ta == null)
             {

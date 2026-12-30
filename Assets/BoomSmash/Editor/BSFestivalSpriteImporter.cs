@@ -47,30 +47,54 @@ namespace BoomSmash.EditorTools
             { "jump_hud_bar",        new Vector4(130, 130, 130, 130) },
             { "jump_progress_track", new Vector4(60, 0, 60, 0) },
             { "jump_progress_fill",  new Vector4(60, 0, 60, 0) },
+            // The campaign's card (Design/kampanya_promptlari.md)
+            { "deal_pill",           new Vector4(56, 0, 56, 0) },
+            { "deal_tile",           new Vector4(45, 45, 45, 45) },
             // The Update card (Design/guncelleme_ekrani.md): the top with the picture window keeps its shape, the blue under it stretches
             { "update_panel_frame",  new Vector4(120, 130, 120, 720) },
+        };
+
+        /// Pictures painted far larger than they are ever shown: the longest side they go into the game with, at least 1.4 times
+        /// what the largest phone shows. The painted files stay as they are. Never one with slice borders above.
+        static readonly Dictionary<string, int> Largest = new Dictionary<string, int>
+        {
+            // shown up to some 130 wide
+            { "jump_icon_check", 256 }, { "jump_icon_lock", 256 }, { "jump_icon_levels", 256 }, { "jump_icon_players", 256 },
+            { "jump_icon_stopwatch", 256 }, { "jump_sparkle", 256 },
+            // up to some 360
+            { "badge_jump", 512 }, { "jump_icon_alarm", 512 }, { "jump_laurel", 512 }, { "jump_corner_flower", 512 },
+            { "jump_reward_glow", 512 }, { "jump_stage_node", 512 },
+            { "jump_chest_1", 512 }, { "jump_chest_2", 512 }, { "jump_chest_3", 512 },
+            { "jump_chest_1_open", 512 }, { "jump_chest_2_open", 512 }, { "jump_chest_3_open", 512 },
+            // up to some 700
+            { "jump_float_stage", 1024 }, { "jump_float_pad", 1024 }, { "jump_logo", 1024 }, { "jump_fx_splash", 1024 },
+            { "jump_sign_grand", 1024 }, { "jump_seagull_point", 1024 },
         };
 
         const string GameplayDir = "Assets/BoomSmash/Resources/Gameplay/";
 
         const string ItemsDir = "Assets/BoomSmash/Resources/Items/";
 
-        public override uint GetVersion() => 3;
+        public override uint GetVersion() => 4;
 
         void OnPreprocessTexture()
         {
-            // The pieces' pictures at 6x6 on Android, as the rest: at the finest setting one of them took over 5 MB.
+            // The pieces' pictures at 6x6 on both phones, as the rest: at the finest setting one of them took over 5 MB, and all
+            // of them some 60 MB of the iPhone's app.
             if (assetPath.StartsWith(ItemsDir))
             {
                 var item = (TextureImporter)assetImporter;
-                var android = item.GetPlatformTextureSettings("Android");
-                android.overridden = true;
                 // A piece is some 130 pixels wide on a phone: what was painted larger only fills the phone's memory.
                 item.GetSourceTextureWidthAndHeight(out int w, out int h);
-                android.maxTextureSize = w == h ? 512 : 1024;
-                android.format = TextureImporterFormat.ASTC_6x6;
-                android.compressionQuality = 100;
-                item.SetPlatformTextureSettings(android);
+                foreach (string phone in new[] { "Android", "iPhone" })
+                {
+                    var set = item.GetPlatformTextureSettings(phone);
+                    set.overridden = true;
+                    set.maxTextureSize = w == h ? 512 : 1024;
+                    set.format = TextureImporterFormat.ASTC_6x6;
+                    set.compressionQuality = 100;
+                    item.SetPlatformTextureSettings(set);
+                }
                 return;
             }
             bool gameplay = assetPath.StartsWith(GameplayDir);
@@ -92,7 +116,8 @@ namespace BoomSmash.EditorTools
             imp.alphaIsTransparency = true;
             imp.npotScale = TextureImporterNPOTScale.None;
             imp.wrapMode = TextureWrapMode.Clamp;
-            imp.maxTextureSize = assetPath.EndsWith("splash_bg.png") ? 4096 : 2048; // the splash fills the screen pixel for pixel
+            imp.maxTextureSize = assetPath.EndsWith("splash_bg.png") ? 4096 // the splash fills the screen pixel for pixel
+                : Largest.TryGetValue(Path.GetFileNameWithoutExtension(assetPath), out int largest) ? largest : 2048;
 
             var s = new TextureImporterSettings();
             imp.ReadTextureSettings(s);

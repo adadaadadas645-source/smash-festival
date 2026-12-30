@@ -20,6 +20,7 @@ Support	Помощь
 Remove Account	Удалить аккаунт
 Terms	Условия
 Privacy	Приватность
+Privacy Choices	Настройки приватности
 Terms & Privacy	Условия
 OK	ОК
 Cancel	Отмена
@@ -300,6 +301,10 @@ Treasure Deal	Сокровищница
 Special Deal	Особое предложение
 +{0}% MORE VALUE	+{0}% БОЛЬШЕ ЦЕННОСТИ
 than coins for the same price	чем монеты за ту же цену
+Special Pack	Особый набор
+Special Pack!	Особый набор!
++{0}% MORE COINS	+{0}% БОЛЬШЕ МОНЕТ
+than in the shop, same price	чем в магазине, по той же цене
 LIMITED TIME	ОГРАНИЧЕННОЕ ВРЕМЯ
 Only for a short time!	Только недолго!
 DEAL	ВЫГОДА
@@ -309,3 +314,4 @@ MOST POPULAR	САМОЕ ПОПУЛЯРНОЕ
 RECOMMENDED	РЕКОМЕНДУЕМ
 Limited Time	Ограниченное время
 Tired of Ads?	Устали от рекламы?
+Tap here to fire the cannon!	Коснись здесь, чтобы выстрелить из пушки!

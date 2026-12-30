@@ -20,7 +20,6 @@ import com.unity3d.mediation.rewarded.LevelPlayRewardedAd;
 import com.unity3d.mediation.rewarded.LevelPlayRewardedAdListener;
 
 import java.util.HashMap;
-import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
@@ -56,14 +55,12 @@ public final class BSAds {
         });
     }
 
-    /** Where the law asks for a consent form (the EU, the UK and their neighbours) and there is none yet, ads are not made personal. */
-    private static boolean asksConsent() {
-        String code = Locale.getDefault().getCountry();
-        return code.length() == 2 && " AT BE BG HR CY CZ DK EE FI FR DE GR HU IE IT LV LT LU MT NL PL PT RO SK SI ES SE IS LI NO GB CH ".contains(" " + code + " ");
+    /** What the consent form said (BSConsent.java): told before the start, and again when the player changes it. */
+    public static void consent(boolean personal) {
+        new Handler(Looper.getMainLooper()).post(() -> LevelPlay.setConsent(personal));
     }
 
     private static void start() {
-        if (asksConsent()) LevelPlay.setConsent(false);
         LevelPlay.init(activity, new LevelPlayInitRequest.Builder(appKey).build(), new LevelPlayInitListener() {
             @Override
             public void onInitSuccess(@NonNull LevelPlayConfiguration configuration) { tell("started", "", ""); }

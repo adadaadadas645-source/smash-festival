@@ -105,7 +105,9 @@ namespace BoomSmash
             TickShowWall();
             TickUpdate();
             TickCampaign();
+            TickFlightWall();
             TickPowers();
+            TickFirstShot();
             TickHold();
         }
 
@@ -256,6 +258,8 @@ namespace BoomSmash
             inner.gameObject.AddComponent<BSSharpLabels>();
             return btn;
         }
+
+        const float PlayWidth = 580f, PlayHeight = 250f;
 
         static Sprite Fest(string name) => LoadUi("Festival/" + name);
 
@@ -415,9 +419,10 @@ namespace BoomSmash
             BuildLevelsButton();
 
             // ---------------- Play button ----------------
+            // Narrower and taller than it was (620 x 196; owner's word, Dec 26 2026), the same for the green, red and purple one.
             var playBtn = MakeGoldRimBtn(_menuRoot.transform, "PlayBtn", null, 58, new Color(0.14f, 0.78f, 0.16f), PlayLevel, out _menuPlayBtnInner);
             _menuPlay = playBtn.GetComponent<RectTransform>();
-            Place(_menuPlay, new Vector2(0.5f, 0f), new Vector2(0f, PlayOverBar), new Vector2(620f, 196f)); // its height over the bar: FitNav
+            Place(_menuPlay, new Vector2(0.5f, 0f), new Vector2(0f, PlayOverBar), new Vector2(PlayWidth, PlayHeight)); // its height over the bar: FitNav
             _menuLevelBtnTxt = MakeTxt(_menuPlayBtnInner.transform, "PlayTxt", "Level 1", 76, Color.white);
             Stretch(_menuLevelBtnTxt.rectTransform, 0, 8, 0, 0);
             _menuHardTxt = MakeTxt(_menuPlayBtnInner.transform, "HardTxt", "", 42, Color.white);
@@ -488,7 +493,8 @@ namespace BoomSmash
         /// The level's loading screen fades in over whatever is open; the level is made once it covers the screen.
         public void ShowLoading(int level)
         {
-            BSAudioManager.Instance?.SetTrack("music_loading");
+            // Silence on the way to a level; the music goes on when the table is there (HideLoading).
+            BSAudioManager.Instance?.Hush(true);
             FadeIn(_loadingScreen, LoadingFade);
         }
 
@@ -496,6 +502,7 @@ namespace BoomSmash
         {
             if (!_loadingScreen.activeSelf) return;
             BSAudioManager.Instance?.SetTrack("music_game");
+            BSAudioManager.Instance?.Hush(false);
             FadeOut(_loadingScreen, LoadingFade);
         }
 
@@ -521,7 +528,7 @@ namespace BoomSmash
 
         public void RefreshMenuStats(int level, int difficulty, int coins, int lives, int streak, int rockets)
         {
-            _menuCoinsTxt.text = coins.ToString();
+            _menuCoinsTxt.text = (coins - _coinsOnWay).ToString();
             _shopCoinsTxt.text = (coins - _coinsOnWay).ToString();
             RefreshLives(lives);
             _menuLevelBtnTxt.text = $"Level {level}";

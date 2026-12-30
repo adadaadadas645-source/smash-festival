@@ -20,6 +20,7 @@ Support	Destek
 Remove Account	Hesabı Sil
 Terms	Şartlar
 Privacy	Gizlilik
+Privacy Choices	Gizlilik Seçenekleri
 Terms & Privacy	Şartlar & Gizlilik
 OK	Tamam
 Cancel	İptal
@@ -300,6 +301,10 @@ Treasure Deal	Hazine Fırsatı
 Special Deal	Özel Fırsat
 +{0}% MORE VALUE	+%{0} DAHA FAZLA DEĞER
 than coins for the same price	aynı fiyata alınan altından
+Special Pack	Özel Paket
+Special Pack!	Özel Paket!
++{0}% MORE COINS	+%{0} DAHA FAZLA ALTIN
+than in the shop, same price	mağazadan, aynı fiyata
 LIMITED TIME	SINIRLI SÜRE
 Only for a short time!	Sadece kısa bir süre için!
 DEAL	FIRSAT
@@ -309,3 +314,4 @@ MOST POPULAR	EN POPÜLER
 RECOMMENDED	ÖNERİLEN
 Limited Time	Sınırlı Süre
 Tired of Ads?	Reklamlardan sıkıldın mı?
+Tap here to fire the cannon!	Topu ateşlemek için buraya dokun!

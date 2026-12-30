@@ -27,7 +27,7 @@ namespace BoomSmash.EditorTools
         static void Forget()
         {
             foreach (var k in new[] { "bs_camp_pack", "bs_camp_ends", "bs_camp_bought", "bs_camp_next", "bs_camp_turn", "bs_camp_seen",
-                         "bs_camp_level", "bs_camp_day", "bs_inter_day", "bs_inter_seen", "bs_noads_asked" })
+                         "bs_camp_level", "bs_camp_day", "bs_camp_owed_deal", "bs_inter_day", "bs_inter_seen", "bs_noads_asked" })
                 PlayerPrefs.DeleteKey(k);
             PlayerPrefs.Save();
             Debug.Log("Campaigns and today's ads count forgotten.");

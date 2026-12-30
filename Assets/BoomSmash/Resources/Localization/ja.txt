@@ -20,6 +20,7 @@ Support	サポート
 Remove Account	アカウント削除
 Terms	規約
 Privacy	プライバシー
+Privacy Choices	プライバシー設定
 Terms & Privacy	規約とプライバシー
 OK	OK
 Cancel	取消
@@ -300,6 +301,10 @@ Treasure Deal	お宝セール
 Special Deal	スペシャルセール
 +{0}% MORE VALUE	+{0}% お得
 than coins for the same price	同じ価格のコインと比べて
+Special Pack	スペシャルパック
+Special Pack!	スペシャルパック!
++{0}% MORE COINS	コイン +{0}%
+than in the shop, same price	ショップと同じ価格で
 LIMITED TIME	期間限定
 Only for a short time!	今だけ！
 DEAL	お得
@@ -309,3 +314,4 @@ MOST POPULAR	一番人気
 RECOMMENDED	おすすめ
 Limited Time	期間限定
 Tired of Ads?	広告にうんざり？
+Tap here to fire the cannon!	ここをタップして大砲を発射！

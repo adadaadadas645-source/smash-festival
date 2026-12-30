@@ -1,0 +1,41 @@
+{
+  "project_info": {
+    "project_number": "954027282170",
+    "project_id": "aveniaapp",
+    "storage_bucket": "aveniaapp.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:954027282170:android:cf6106486a17ccb6990343",
+        "android_client_info": {
+          "package_name": "com.blocks.boom"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCfu0geiM_DjS58nJUyZ0RlL4XOEUi-YA8"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "954027282170-53ll69oi5r9001a6gf5ojhc9efn6bgr7.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "954027282170-k91bsohnv784p14aivti61qddm9d5jrh.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.aveniaichat"
+              }
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

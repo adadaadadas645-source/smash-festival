@@ -14,6 +14,25 @@ namespace BoomSmash.EditorTools
     public class BSIosAds : IPostprocessBuildWithReport
     {
         const string Pods = "  pod 'IronSourceSDK', '9.8.0.0'\n  pod 'IronSourceUnityAdsAdapter', '5.14.0.0'\n";
+
+        /// Meta's SDK (Plugins/iOS/BSMeta.m), from Meta's own files: CocoaPods' list ends before this version. Do not go back to
+        /// 18.1.0 - 19.0.1, with which some phones could not open the game after an App Store update. Its frameworks are dynamic, so
+        /// they stand under the app's target too, which puts them into the app.
+        const string MetaVersion = "19.1.0";
+        static string MetaPods
+        {
+            get
+            {
+                string pods = "";
+                foreach (string pod in new[] { "FBSDKCoreKit_Basics", "FBAEMKit", "FBSDKCoreKit" })
+                    pods += $"  pod '{pod}', :podspec => 'https://raw.githubusercontent.com/facebook/facebook-ios-sdk/v{MetaVersion}/{pod}.podspec'\n";
+                return pods;
+            }
+        }
+
+        /// Google's consent form (Plugins/iOS/BSConsent.mm), once the game has its AdMob app's id.
+        static string ConsentPod => BSConsent.AdMobIos.Length > 0 ? "  pod 'GoogleUserMessagingPlatform', '~> 3.0'\n" : "";
+
         const string TrackingText = "Your data will be used to show you ads that are more relevant to you. Your choice does not change the game.";
 
         /// Unity Ads' and ironSource's lists with AdMob's (November 2026). Unity's dashboard says when some are missing.
@@ -36,12 +55,20 @@ namespace BoomSmash.EditorTools
             "9rd848q2bz", "n9x2a789qt", "feyaarzu9v", "mqn7fxpca7", "av6w8kgt66",
         };
 
+        /// The simulator's build made to see the consent form: it alone gets that form's pod and id.
+        public static bool ConsentTest;
+
         public int callbackOrder => 100;
 
         public void OnPostprocessBuild(BuildReport report)
         {
-            if (report.summary.platform != BuildTarget.iOS || PlayerSettings.iOS.sdkVersion != iOSSdkVersion.DeviceSDK) return;
+            if (report.summary.platform != BuildTarget.iOS) return;
             string path = report.summary.outputPath;
+            if (PlayerSettings.iOS.sdkVersion != iOSSdkVersion.DeviceSDK)
+            {
+                if (ConsentTest) AddConsentOnly(path);
+                return;
+            }
 
             string file = Path.Combine(path, "Info.plist");
             var plist = new PlistDocument();
@@ -49,6 +76,18 @@ namespace BoomSmash.EditorTools
             plist.root.SetString("NSUserTrackingUsageDescription", TrackingText);
             var items = plist.root.CreateArray("SKAdNetworkItems");
             foreach (string id in SkAdNetworks) items.AddDict().SetString("SKAdNetworkIdentifier", id + ".skadnetwork");
+            // Meta: nothing by itself, BSMeta.m tells it what happened.
+            foreach (string off in new[] { "FacebookAutoLogAppEventsEnabled", "FBSDKAutoLogMetaDataEnabled", "FBSDKAutoLogProductImprovementEnabled" })
+                plist.root.SetBoolean(off, false);
+            if (BSMeta.Ready)
+            {
+                plist.root.SetString("FacebookAppID", BSMeta.AppId);
+                plist.root.SetString("FacebookClientToken", BSMeta.ClientToken);
+                plist.root.SetString("FacebookDisplayName", UnityEngine.Application.productName);
+            }
+            else Debug.LogWarning("META ids are empty (Scripts/BSMeta.cs): this build does not measure the ads");
+            if (BSConsent.AdMobIos.Length > 0) plist.root.SetString("GADApplicationIdentifier", BSConsent.AdMobIos);
+            else Debug.LogWarning("CONSENT the AdMob id is empty (Scripts/BSConsent.cs): no consent form in this build");
             plist.WriteToFile(file);
 
             file = PBXProject.GetPBXProjectPath(path);
@@ -59,8 +98,26 @@ namespace BoomSmash.EditorTools
             project.WriteToFile(file);
 
             File.WriteAllText(Path.Combine(path, "Podfile"),
-                "source 'https://cdn.cocoapods.org/'\nplatform :ios, '15.0'\n\ntarget 'UnityFramework' do\n" + Pods +
-                "end\n\ntarget 'Unity-iPhone' do\nend\n\nuse_frameworks! :linkage => :static\n");
+                "source 'https://cdn.cocoapods.org/'\nplatform :ios, '15.0'\n\ntarget 'UnityFramework' do\n" + Pods + ConsentPod + MetaPods +
+                "end\n\ntarget 'Unity-iPhone' do\n" + MetaPods + "end\n\nuse_frameworks! :linkage => :static\n");
+            InstallPods(path);
+        }
+
+        static void AddConsentOnly(string path)
+        {
+            string file = Path.Combine(path, "Info.plist");
+            var plist = new PlistDocument();
+            plist.ReadFromFile(file);
+            plist.root.SetString("GADApplicationIdentifier", BSConsent.AdMobIos);
+            plist.WriteToFile(file);
+            File.WriteAllText(Path.Combine(path, "Podfile"),
+                "source 'https://cdn.cocoapods.org/'\nplatform :ios, '15.0'\n\ntarget 'UnityFramework' do\n" + ConsentPod +
+                "end\n\nuse_frameworks! :linkage => :static\n");
+            InstallPods(path);
+        }
+
+        static void InstallPods(string path)
+        {
             var info = new ProcessStartInfo("/bin/bash", "-lc \"pod install\"") { WorkingDirectory = path, UseShellExecute = false, RedirectStandardOutput = true, RedirectStandardError = true };
             info.EnvironmentVariables["PATH"] = "/opt/homebrew/bin:/usr/local/bin:" + System.Environment.GetEnvironmentVariable("PATH");
             info.EnvironmentVariables["LANG"] = "en_US.UTF-8";

@@ -19,7 +19,7 @@
             "m_Values": [
                 "False",
                 "7",
-                "False",
+                "True",
                 "False",
                 "-1",
                 "False",
@@ -41,6 +41,25 @@
                 "com.unity3d.player.UnityPlayerActivity"
             ]
         },
-        "DrawableResources": []
+        "DrawableResources": [
+            {
+                "Id": "icon_small",
+                "Type": 0,
+                "Asset": {
+                    "fileID": 2800000,
+                    "guid": "8c60a8c19b62c4bcfa7e223c889d3587",
+                    "type": 3
+                }
+            },
+            {
+                "Id": "icon_large",
+                "Type": 1,
+                "Asset": {
+                    "fileID": 2800000,
+                    "guid": "75a02fd8d4fba4906adcefe4e0115156",
+                    "type": 3
+                }
+            }
+        ]
     }
 }

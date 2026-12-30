@@ -138,6 +138,31 @@ namespace BoomSmash
             _menuPlay.anchoredPosition = new Vector2(0f, lift + PlayOverBar); // stays where it is whatever the bar's height
             if (!_shopOver) _shopView.offsetMin = new Vector2(0f, NavHigh + lift - 6f);
         }
+        /// The lower edge of the pavilion's last step in bg_home, as a share of the picture's height from its top.
+        const float StepLine = 0.626f;
+        /// The level button's top stays this far under that step. Where that leaves it lower than PlayHeightMin (a tablet, a
+        /// short phone), the button comes down nearer the bar instead, never closer to it than PlayOverNav.
+        const float StepGap = 14f, PlayHeightMin = 200f, PlayOverNav = 40f;
+        readonly Vector3[] _bgCorners = new Vector3[4];
+
+        /// On every phone and tablet the level button stays under the pavilion's steps (owner's word, Dec 26 2026): the home
+        /// picture is cut to the screen's shape, so where the steps fall changes with it; the button is made lower where it
+        /// would reach them (up to PlayHeight where there is room).
+        void FitPlay()
+        {
+            var root = (RectTransform)_menuRoot.transform;
+            if (_menuPlay == null || !(root.Find("BG") is RectTransform bg)) return;
+            bg.GetWorldCorners(_bgCorners);
+            float bottom = root.InverseTransformPoint(_bgCorners[0]).y, top = root.InverseTransformPoint(_bgCorners[1]).y;
+            float step = Mathf.Lerp(top, bottom, StepLine) - root.rect.yMin; // measured up from the page's lower edge
+            float lift = Mathf.Max(0f, _navLift);
+            float low = lift + PlayOverBar;
+            if (step - StepGap - low < PlayHeightMin) low = Mathf.Max(NavHigh + lift + PlayOverNav, step - StepGap - PlayHeightMin);
+            float high = Mathf.Clamp(step - StepGap - low, 120f, PlayHeight);
+            if (Mathf.Abs(_menuPlay.anchoredPosition.y - low) > 0.5f) _menuPlay.anchoredPosition = new Vector2(0f, Mathf.Round(low));
+            if (Mathf.Abs(_menuPlay.sizeDelta.y - high) > 0.5f) _menuPlay.sizeDelta = new Vector2(PlayWidth, Mathf.Round(high));
+        }
+
         static readonly (string icon, string label)[] NavTabs = { ("icon_shop", "Shop"), ("icon_home", "Home"), ("icon_trophy", "Leaderboard") };
 
         CanvasGroup _nav;
@@ -231,6 +256,7 @@ namespace BoomSmash
         {
             if (_nav == null || !_nav.gameObject.activeSelf) return;
             FitNav();
+            FitPlay();
             float dt = Mathf.Min(Time.deltaTime, 0.05f);
             _navT += dt;
             float slide = 1f - Mathf.Pow(1f - Mathf.Clamp01(_navT / 0.22f), 3f);

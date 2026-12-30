@@ -31,10 +31,7 @@ namespace BoomSmash
         /// coins a player holds only change where the server lets a winning leader finish (rules.ts, TOP_BELOW).
         public static BSBackend.Prize PrizeOf(int place) =>
             place < 1 || place > 10 ? null
-            : place == 1 ? new BSBackend.Prize { coins = 2000 }
-            : place == 2 ? new BSBackend.Prize { coins = 1000 }
-            : place == 3 ? new BSBackend.Prize { coins = 500 }
-            : new BSBackend.Prize { coins = 100 };
+            : new BSBackend.Prize { coins = BSEconomy.Duck(place, place == 1 ? 2000 : place == 2 ? 1000 : place == 3 ? 500 : 100) };
 
         /// Something was won in the race of now: what is kept of an earlier one does not count any more.
         static bool Joined => PlayerPrefs.GetInt(IdKey, -1) == Now;

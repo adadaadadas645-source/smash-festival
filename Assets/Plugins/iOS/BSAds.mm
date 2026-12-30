@@ -8,6 +8,7 @@ typedef void (*BSAdsTold)(const char *ev, const char *unit, const char *detail);
 #if TARGET_OS_SIMULATOR
 
 extern "C" void BSAdsInit(BSAdsTold told, const char *appKey) {}
+extern "C" void BSAdsConsent(bool personal) {}
 extern "C" void BSAdsLoad(const char *unit, bool interstitial) {}
 extern "C" bool BSAdsReady(const char *unit) { return false; }
 extern "C" void BSAdsShow(const char *unit, bool interstitial) {}
@@ -46,17 +47,10 @@ static NSString *BSWhy(NSError *e) { return e ? [NSString stringWithFormat:@"%ld
 
 static BSAdsEar *bsEar;
 
-/// Where the law asks for a consent form (the EU, the UK and their neighbours) and there is none yet, ads are not made personal.
-static BOOL BSAsksConsent(void)
-{
-    static NSString *all = @" AT BE BG HR CY CZ DK EE FI FR DE GR HU IE IT LV LT LU MT NL PL PT RO SK SI ES SE IS LI NO GB CH ";
-    NSString *code = [NSLocale.currentLocale objectForKey:NSLocaleCountryCode];
-    return code.length == 2 && [all containsString:[NSString stringWithFormat:@" %@ ", code]];
-}
+static int bsPersonal = -1; // what the consent form said (Scripts/BSConsent.cs); -1 where there is none
 
 static void BSStart(void)
 {
-    if (BSAsksConsent()) [LPMPrivacySettings setGDPRConsent:NO];
     LPMInitRequestBuilder *request = [[LPMInitRequestBuilder alloc] initWithAppKey:bsKey];
     [LevelPlay initWithRequest:[request build] completion:^(LPMConfiguration *config, NSError *error) {
         dispatch_async(dispatch_get_main_queue(), ^{
@@ -68,6 +62,15 @@ static void BSStart(void)
     }];
 }
 
+/// Told before the start, and again when the player changes it.
+extern "C" void BSAdsConsent(bool personal)
+{
+    dispatch_async(dispatch_get_main_queue(), ^{
+        bsPersonal = personal;
+        [LPMPrivacySettings setGDPRConsent:personal];
+    });
+}
+
 extern "C" void BSAdsInit(BSAdsTold told, const char *appKey)
 {
     bsTold = told;
@@ -76,8 +79,8 @@ extern "C" void BSAdsInit(BSAdsTold told, const char *appKey)
         if (bsEar) return;
         bsEar = [BSAdsEar new];
         bsAds = [NSMutableDictionary new];
-        // Apple's tracking question, asked once; whatever the answer, ads start.
-        if (ATTrackingManager.trackingAuthorizationStatus != ATTrackingManagerAuthorizationStatusNotDetermined) { BSStart(); return; }
+        // Apple's tracking question, asked once; whatever the answer, ads start. Not after a no to the consent form.
+        if (bsPersonal == 0 || ATTrackingManager.trackingAuthorizationStatus != ATTrackingManagerAuthorizationStatusNotDetermined) { BSStart(); return; }
         [ATTrackingManager requestTrackingAuthorizationWithCompletionHandler:^(ATTrackingManagerAuthorizationStatus status) {
             dispatch_async(dispatch_get_main_queue(), ^{ BSStart(); });
         }];

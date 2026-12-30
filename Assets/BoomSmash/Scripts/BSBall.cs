@@ -33,6 +33,7 @@ namespace BoomSmash
         Rigidbody _rb;
         SphereCollider _sphereCol;
         bool _slowedAfterFirstHit;
+        bool _hitCounted; // this ball has met a piece or an obstacle: an aimed shot (BSGameManager.CountHit)
         bool _changedDrag;
         float _destroyTimer = 3.2f;
 
@@ -388,6 +389,7 @@ namespace BoomSmash
                 BSGameManager.Instance?.SpawnHitEffect(hit.point);
                 _rb.linearVelocity = Vector3.Reflect(dir, hit.normal) * (BallHitSpeed * 0.35f);
                 _met = true;
+                CountHit();
                 Vanish();
                 _destroyTimer = Mathf.Min(_destroyTimer, 1.2f);
                 return;
@@ -404,8 +406,17 @@ namespace BoomSmash
             _destroyTimer = Mathf.Min(_destroyTimer, 1.8f);
         }
 
+        /// Once a ball: it met a piece or an obstacle, so it was not fired away from the table.
+        void CountHit()
+        {
+            if (_hitCounted) return;
+            _hitCounted = true;
+            BSGameManager.Instance?.CountHit();
+        }
+
         void ApplyBoomOnFirstHit(Vector3 hitPoint, Vector3 dir, BSSmashObject directObj)
         {
+            if (directObj != null) CountHit();
             BSPerf.Mark("hit");
             float began = BSPerf.Now;
             Vanish();

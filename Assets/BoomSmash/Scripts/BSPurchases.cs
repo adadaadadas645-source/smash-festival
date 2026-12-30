@@ -13,12 +13,15 @@ namespace BoomSmash
     /// stays open: it is asked about again every minute and at the next launch, so nothing paid for is lost.
     public class BSPurchases : MonoBehaviour, IDetailedStoreListener
     {
-        [Serializable] class Body { public string productId, receipt; }
+        /// price, currency: what the store showed the player, only for the owner's sale mail (0 and "" when not known).
+        [Serializable] class Body { public string productId, receipt, currency; public double price; }
         [Serializable] class IosBody { public string productId, transactionId; }
         [Serializable] class Answer { public string status, tokenHash, reason; public bool grant; }
         class Open { public string Id, Ask; public Action Close; public bool Asking; }
 
         const string GivenKey = "bs_iap_given", SinceKey = "bs_iap_since_";
+        /// 1 once anything was bought (BSGameManager.Buyer): kept with the account.
+        public const string BuyerKey = "bs_buyer";
         const int QuickTries = 2;
         const float Patience = 75f;
         /// Google gives the money back after three days; a purchase our server could not be asked about for this long is handed over.
@@ -228,7 +231,7 @@ namespace BoomSmash
                 PlayerPrefs.SetString(since, DateTime.UtcNow.Ticks.ToString());
                 PlayerPrefs.Save();
             }
-            string ask = Apple ? JsonUtility.ToJson(new IosBody { productId = id, transactionId = tx }) : JsonUtility.ToJson(new Body { productId = id, receipt = receipt ?? "" });
+            string ask = Apple ? JsonUtility.ToJson(new IosBody { productId = id, transactionId = tx }) : JsonUtility.ToJson(new Body { productId = id, receipt = receipt ?? "", price = PaidPrice(id), currency = PaidMoney(id) });
             _open[tx] = o = new Open { Id = id, Ask = ask, Close = close };
             StartCoroutine(Ask(tx, o));
         }
@@ -277,15 +280,31 @@ namespace BoomSmash
             if (!had || o.Id == BSStore.NoAdsId && !BSStore.NoAds)
             {
                 if (!had) given.Add(key);
+                PlayerPrefs.SetInt(BuyerKey, 1);
                 if (given.Count > 200) given.RemoveRange(0, given.Count - 200);
                 PlayerPrefs.SetString(GivenKey, string.Join(" ", given).Trim());
                 var done = Waiting(o.Id);
+                // Remove Ads that nobody is waiting for was only brought back (Restore, a new phone): no new sale.
+                var paid = _store?.products.WithID(o.Id)?.metadata;
+                if (!had && paid != null && (done != null || o.Id != BSStore.NoAdsId)) BSMeta.Bought(o.Id, paid.localizedPrice, paid.isoCurrencyCode);
                 if (done != null) done(true);
                 else BSGameManager.Instance.UI.PurchaseCame(o.Id);
                 PlayerPrefs.Save();
             }
             else Late(o.Id);
             End(tx, o);
+        }
+
+        double PaidPrice(string id)
+        {
+            try { var m = _store?.products.WithID(id)?.metadata; return m != null ? (double)m.localizedPrice : 0d; }
+            catch (Exception) { return 0d; }
+        }
+
+        string PaidMoney(string id)
+        {
+            try { return _store?.products.WithID(id)?.metadata?.isoCurrencyCode ?? ""; }
+            catch (Exception) { return ""; }
         }
 
         void End(string tx, Open o)

@@ -20,6 +20,7 @@ Support	Bantuan
 Remove Account	Hapus Akun
 Terms	Syarat
 Privacy	Privasi
+Privacy Choices	Pilihan Privasi
 Terms & Privacy	Syarat & Privasi
 OK	OK
 Cancel	Batal
@@ -300,6 +301,10 @@ Treasure Deal	Penawaran Harta
 Special Deal	Penawaran Spesial
 +{0}% MORE VALUE	+{0}% NILAI LEBIH
 than coins for the same price	dibanding koin dengan harga sama
+Special Pack	Paket Spesial
+Special Pack!	Paket Spesial!
++{0}% MORE COINS	+{0}% LEBIH BANYAK KOIN
+than in the shop, same price	dibanding toko, harga sama
 LIMITED TIME	WAKTU TERBATAS
 Only for a short time!	Hanya sebentar!
 DEAL	PROMO
@@ -309,3 +314,4 @@ MOST POPULAR	PALING POPULER
 RECOMMENDED	DISARANKAN
 Limited Time	Waktu Terbatas
 Tired of Ads?	Bosan dengan iklan?
+Tap here to fire the cannon!	Ketuk di sini untuk menembakkan meriam!

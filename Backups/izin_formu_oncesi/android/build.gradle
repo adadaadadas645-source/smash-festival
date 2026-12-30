@@ -1,0 +1,39 @@
+// Unity LevelPlay with Unity Ads, the Android twin of Plugins/iOS/BSAds.mm. The adapter and the network's SDK go together
+// (LevelPlay's docs, Mediated networks).
+apply plugin: 'com.android.library'
+
+dependencies {
+    implementation 'com.unity3d.ads-mediation:mediation-sdk:9.8.0'
+    implementation 'com.unity3d.ads-mediation:unityads-adapter:5.16.0'
+    implementation 'com.unity3d.ads:unity-ads:4.21.0'
+    implementation 'com.google.android.gms:play-services-appset:16.0.0'
+    implementation 'com.google.android.gms:play-services-ads-identifier:18.1.0'
+    implementation 'com.google.android.gms:play-services-basement:18.1.0'
+}
+
+android {
+    namespace "com.blocks.boom.ads"
+
+    sourceSets {
+        main {
+            manifest.srcFile 'AndroidManifest.xml'
+            java.srcDirs = ['src/main/java']
+        }
+    }
+
+    compileSdk 36
+    buildToolsVersion "36.0.0"
+    defaultConfig {
+        minSdk 26
+        consumerProguardFiles 'keep.txt'
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+
+    lint {
+        abortOnError false
+    }
+}

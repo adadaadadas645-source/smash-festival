@@ -613,7 +613,7 @@ namespace BoomSmash
 
         IEnumerator CupWon()
         {
-            yield return PrizeShow("Duck Race", $"Your race rank: {_cupEnd.place}", new BSBackend.Prize { coins = _cupEnd.prize.coins }, PileOf(_cupEnd.prize.coins), _cupPage, () => BSBackend.Take(_cupEnd));
+            yield return PrizeShow("Duck Race", $"Your race rank: {_cupEnd.place}", new BSBackend.Prize { coins = _cupEnd.prize.coins }, PileOf(_cupEnd.prize.coins), _cupPage, () => BSBackend.Take(_cupEnd), why: "duck_race");
             yield return NextRace(2.6f);
         }
 
@@ -685,7 +685,7 @@ namespace BoomSmash
             _rankPrizes.gameObject.SetActive(chest);
         }
 
-        IEnumerator RankChestShow(string name, string text, BSBackend.Prize prize, string cupArt, System.Action take)
+        IEnumerator RankChestShow(string name, string text, BSBackend.Prize prize, string cupArt, System.Action take, string why = "rank")
         {
             BuildRankChest();
             ShowRankChest(true);
@@ -774,7 +774,7 @@ namespace BoomSmash
                 yield return null;
             }
             take();
-            if (!_prizeDemo) BSGameManager.Instance.ClaimPrize(prize);
+            if (!_prizeDemo) BSGameManager.Instance.ClaimPrize(prize, why);
             FadeOut(_cupPrize, ShadeOut);
             if (!_prizeDemo) FlyCoins(prize.coins, BSGameManager.Instance.Coins);
             yield return new WaitForSecondsRealtime(ShadeOut + 0.05f);
@@ -790,10 +790,10 @@ namespace BoomSmash
             System.Action take = () => { if (!_prizeDemo) BSBackend.Take(w); };
             // The first three: the balloon's chest opens under "Congratulations!" and the prizes rise out of it.
             if (Resources.Load<UnityEngine.Video.VideoClip>("Video/balloon_chest_open") != null)
-                return RankChestShow(title, text, w.prize, null, take);
+                return RankChestShow(title, text, w.prize, null, take, "rank_" + w.kind);
             string chest = "week_chest_" + (w.place == 1 ? "gold" : w.place == 2 ? "silver" : "bronze");
             string art = w.prize.cup ? CupArt(w.place).Substring("Festival/".Length) : Fest(chest) != null ? chest : PileOf(w.prize.coins);
-            return PrizeShow(title, text, w.prize, art, null, take);
+            return PrizeShow(title, text, w.prize, art, null, take, why: "rank_" + w.kind);
         }
 
         /// "last week", or for one further back (a prize waits a few weeks): "the week of December 1".
@@ -813,7 +813,7 @@ namespace BoomSmash
         static float Popped(float t) => t <= 0f ? 0f : Mathf.Max(0f, 1f - Mathf.Exp(-9f * t) * Mathf.Cos(12f * t));
 
         /// Congratulations, the prize, and a tap to take it.
-        IEnumerator PrizeShow(string name, string text, BSBackend.Prize prize, string art, GameObject behind, System.Action take, List<(string art, string text)> items = null)
+        IEnumerator PrizeShow(string name, string text, BSBackend.Prize prize, string art, GameObject behind, System.Action take, List<(string art, string text)> items = null, string why = "prize")
         {
             ShowRankChest(false);
             _cupPrizeName.text = name;
@@ -868,7 +868,7 @@ namespace BoomSmash
                 yield return null;
             }
             take();
-            if (!_prizeDemo) BSGameManager.Instance.ClaimPrize(prize);
+            if (!_prizeDemo) BSGameManager.Instance.ClaimPrize(prize, why);
             FadeOut(_cupPrize, ShadeOut);
             if (!_prizeDemo) FlyCoins(prize.coins, BSGameManager.Instance.Coins);
         }

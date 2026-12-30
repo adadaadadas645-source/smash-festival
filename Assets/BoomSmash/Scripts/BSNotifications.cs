@@ -26,7 +26,7 @@ namespace BoomSmash
         public const int AskFrom = 2;
         /// The hours' own reminders, in the order they are used to bring a day up to PerDay.
         static readonly (int h, int m)[] Slots = { (17, 30), (20, 30), (12, 30), (15, 0), (10, 30) };
-        const int PerDay = 2, MaxPerDay = 4;
+        const int PerDay = 3, MaxPerDay = 4; // at least three a day while away (owner's word, Dec 26 2026; it was two)
         const int Days = 7;
         const int DayFrom = 9, DayTo = 22;
         /// None sooner than this after leaving (a player who just put the phone down).
@@ -65,7 +65,6 @@ namespace BoomSmash
 
         static bool _ready;
 #if UNITY_IOS && !UNITY_EDITOR
-        static AuthorizationRequest _asking; // kept until the phone has answered
 #endif
 
         static void Ready()
@@ -90,7 +89,8 @@ namespace BoomSmash
 #if UNITY_ANDROID && !UNITY_EDITOR
             new PermissionRequest();
 #elif UNITY_IOS && !UNITY_EDITOR
-            _asking = new AuthorizationRequest(AuthorizationOption.Alert | AuthorizationOption.Badge | AuthorizationOption.Sound, false);
+            // With Apple's push token too (BSPush): the owner's pushes reach the phone while the game is closed.
+            BSBackend.Run(BSPush.Ask());
 #endif
         }
 
@@ -154,7 +154,7 @@ namespace BoomSmash
             // The lives full again: at that moment, or the next morning when it falls in the night.
             if (gm != null && gm.Lives < BSGameManager.MaxLives && gm.EndlessLivesSeconds == 0)
             {
-                int seconds = gm.SecondsToNextLife + (BSGameManager.MaxLives - gm.Lives - 1) * 30 * 60;
+                int seconds = gm.SecondsToNextLife + (BSGameManager.MaxLives - gm.Lives - 1) * BSEconomy.LifeSeconds;
                 Soon(notes, now.AddSeconds(seconds), "Your lives are full! ❤️", $"Come back and beat Level {level}!");
             }
 
@@ -279,6 +279,8 @@ namespace BoomSmash
                 Title = title,
                 Text = body,
                 FireTime = when,
+                SmallIcon = "icon_small",
+                LargeIcon = "icon_large",
                 Color = new Color32(0xF2, 0xB6, 0x30, 255),
                 ShowTimestamp = true,
             }, Channel);

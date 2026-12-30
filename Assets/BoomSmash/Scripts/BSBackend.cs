@@ -86,6 +86,7 @@ namespace BoomSmash
             // Levels passed before the server was there count on the lasting list, not as this week's points.
             if (!PlayerPrefs.HasKey(PassedKey)) PlayerPrefs.SetInt(PassedKey, Passed);
             BSUIController.NameNewPlayer();
+            BSConsent.Begin();
             if (_it != null || Root.Length == 0) return;
             var go = new GameObject("Backend");
             DontDestroyOnLoad(go);
@@ -93,6 +94,13 @@ namespace BoomSmash
             _it.Sync();
             _it.StartCoroutine(_it.AskAds());
             _it.StartCoroutine(_it.AskVersion());
+            _it.StartCoroutine(_it.AskLevelBalls());
+            _it.StartCoroutine(BSLevelPatches.Loop());
+            BSEconomy.Ask(true);
+            BSCoinLog.Send(true);
+            _it.StartCoroutine(BSHomeEvents.Loop());
+            _it.StartCoroutine(BSPush.Register());
+            TellLeft();
         }
 
         /// The ads' ids and numbers, once a launch; until they come nothing is shown.
@@ -101,6 +109,56 @@ namespace BoomSmash
             string json = null;
             yield return Send("GET", "/config/ads/" + (Application.platform == RuntimePlatform.Android ? "android" : "ios"), null, null, (code, text) => { if (code == 200) json = text; });
             BSAds.Told(json);
+        }
+
+        /// A coroutine of something without a game object of its own (BSPush).
+        public static void Run(IEnumerator e)
+        {
+            if (_it != null) _it.StartCoroutine(e);
+        }
+
+        /// The phone's push token to our server (BSPush); `done` says whether it was kept.
+        /// A GET to our server, with the player's token when there is one (the answer may differ for testers).
+        public static IEnumerator Fetch(string path, Action<long, string> done)
+        {
+            if (_it == null) { done(0, null); yield break; }
+            string token = PlayerPrefs.GetString(TokenKey, "");
+            yield return _it.Send("GET", path, null, token.Length > 0 ? token : null, done);
+        }
+
+        /// A POST to our server with the player's token; true when it took it.
+        public static IEnumerator PostJson(string path, string body, Action<bool> done)
+        {
+            if (_it == null) { done(false); yield break; }
+            yield return _it.Call("POST", path, body, _ => done(true), _ => done(false));
+        }
+
+        /// The coins' ledger (BSCoinLog): true when our server has it.
+        public static IEnumerator PostCoins(string body, Action<bool> done)
+        {
+            if (_it == null) { done(false); yield break; }
+            yield return _it.Call("POST", "/me/coins", body, _ => done(true), _ => done(false));
+        }
+
+        public static void PushToken(string token, string env, Action<bool> done)
+        {
+            if (_it == null) { done(false); return; }
+            string body = "{\"token\":\"" + token + "\",\"env\":\"" + env + "\"}";
+            _it.StartCoroutine(_it.Call("POST", "/me/push", body, _ => done(true), _ => done(false)));
+        }
+
+        float _levelBallsAt = -9999f;
+
+        /// Who decides a level's balls, and with the mechanism off every level's (BSLevelBalls): at every launch and every
+        /// return to the game, five minutes apart at most.
+        IEnumerator AskLevelBalls()
+        {
+            if (Time.realtimeSinceStartup - _levelBallsAt < 300f) yield break;
+            _levelBallsAt = Time.realtimeSinceStartup;
+            string json = null;
+            yield return Send("GET", "/config/levels", null, null, (code, text) => { if (code == 200) json = text; });
+            if (json == null) _levelBallsAt = -9999f;
+            BSLevelBalls.Told(json);
         }
 
         static int Passed => Mathf.Max(0, PlayerPrefs.GetInt("bs_level", 1) - 1);
@@ -115,6 +173,11 @@ namespace BoomSmash
             // Was the account opened on another phone meanwhile?
             if (!away && Username.Length > 0) _meAt = -9999f;
             if (!away) AskVersionAgain();
+            if (!away) StartCoroutine(AskLevelBalls());
+            if (!away) BSLevelPatches.Soon();
+            if (!away) BSEconomy.Ask();
+            if (!away) BSHomeEvents.Soon();
+            if (away) BSCoinLog.Send(true);
             Sync();
         }
 
@@ -142,8 +205,12 @@ namespace BoomSmash
         [Serializable] public class PowersUsed { public int rocket, wand, giant, unlimited; }
         [Serializable] public class LevelEnd
         {
-            public int level, ballsGiven, ballsLeft, extraBalls, shots, blocksTotal, blocksLeft, videoContinues, coinContinues, tryNo, difficulty, coins;
-            public bool won;
+            /// Balls given on top as a present (the first levels): not counted as part of the deal when the player is measured.
+            [NonSerialized] public int gift;
+            public int level, ballsGiven, ballsLeft, extraBalls, shots, hits, blocksTotal, blocksLeft, videoContinues, coinContinues, tryNo, difficulty, coins;
+            public bool won, quit;
+            /// Dealt from our server's written table with the mechanism off (BSLevelBalls): no measure of how they play.
+            public bool @fixed;
             public PowersUsed powers;
             public float seconds, factor;
         }
@@ -153,13 +220,17 @@ namespace BoomSmash
         const string FactorKey = "bs_ball_factor", RateKey = "bs_shot_rate";
 
         /// The balls of the next levels are their own times this (0.6 to 1.15), learnt after every level; 1 at first.
-        public static float BallFactor => Mathf.Clamp(PlayerPrefs.GetFloat(FactorKey, 1f), MinFactor, 1.15f);
-        public const float MinFactor = 0.6f;
+        public static float BallFactor => Mathf.Clamp(PlayerPrefs.GetFloat(FactorKey, 1f), MinFactor, MaxFactor);
+        // Our server may set these and the ones below (BSEconomy.Balls); the game's own: 0.6 to 1.15.
+        public static float MinFactor => BSEconomy.B.minFactor;
+        public static float MaxFactor => BSEconomy.B.maxFactor;
         /// Blocks a shot of this player clears, on average; 0 until known.
         public static float ShotRate => Mathf.Max(0f, PlayerPrefs.GetFloat(RateKey, 0f));
 
         /// Wins with this share of the balls in hand are just right: a ball or two to spare, "I nearly had it".
-        const float TargetSpare = 0.08f;
+        static float TargetSpare => Mathf.Clamp(BSEconomy.B.targetSpare, 0f, 0.5f);
+        /// A loss teaches the factor only when at least this share of its shots met the table (BSGameManager.CountHit).
+        static float AimLearn => Mathf.Clamp01(BSEconomy.B.aimLearn);
 
         /// A level finished (won, or given up out of balls). The very next level is dealt from it at once, here on the phone and also
         /// without a connection: the balls this player really needed on the last levels, plus a little to spare. Our server keeps every
@@ -167,6 +238,7 @@ namespace BoomSmash
         public static void LevelResult(LevelEnd end)
         {
             float began = BSPerf.Now;
+            BSCoinLog.Send();
             Learn(end);
             BSPerf.Took("learn balls", began);
             if (_it == null) return;
@@ -179,28 +251,69 @@ namespace BoomSmash
             }, _ => { }));
         }
 
+        const string LeftKey = "bs_left_level";
+
+        /// The level being played, noted down when the app goes to the background: should it never come back, that is where the
+        /// player left (null: nothing is open). Told by TellLeft at the next start.
+        public static void NoteLeft(LevelEnd end)
+        {
+            if (end == null) { PlayerPrefs.DeleteKey(LeftKey); return; }
+            end.quit = true;
+            PlayerPrefs.SetString(LeftKey, JsonUtility.ToJson(end));
+        }
+
+        /// A level left in the middle: only for our own page of where players get stuck. It teaches nothing (Learn) and nobody
+        /// waits for it; without a connection it is kept and told at the next start.
+        public static void LeftLevel(LevelEnd end)
+        {
+            NoteLeft(end);
+            TellLeft();
+        }
+
+        static void TellLeft()
+        {
+            string left = PlayerPrefs.GetString(LeftKey, "");
+            if (_it == null || left.Length == 0) return;
+            _it.StartCoroutine(_it.Call("POST", "/levels/result", left, _ => Told(), code => { if (code == 400) Told(); }));
+
+            // Not one noted down since.
+            void Told() { if (PlayerPrefs.GetString(LeftKey, "") == left) PlayerPrefs.DeleteKey(LeftKey); }
+        }
+
         /// The factor of the next level: the balls this level would have needed to be won with about 8% to spare, as a share of
         /// the level's own, and the factor goes most of the way there (half a step after a single loss, so that one bad level
         /// does not undo what came before). Balls added after running out and powers used (two balls each) count as needed.
         static void Learn(LevelEnd e)
         {
-            float given = Mathf.Max(1, e.ballsGiven), dealt = e.factor > 0f ? e.factor : 1f;
+            if (e.@fixed)
+            {
+                BSPerf.Log($"SKILL level {e.level} {(e.won ? "won" : "lost")}: balls written by our server, nothing learnt");
+                return;
+            }
+            // Lost with balls fired away from the table (fewer than AimLearn of the shots met a piece or an obstacle): the
+            // pieces left say nothing of how hard the level was for them, so the balls of the next levels are not raised for it.
+            if (!e.won && e.shots > 0 && e.hits / (float)e.shots < AimLearn)
+            {
+                BSPerf.Log($"SKILL level {e.level} lost: only {e.hits}/{e.shots} shots met the table, nothing learnt");
+                return;
+            }
+            float given = Mathf.Max(1, e.ballsGiven - e.gift), dealt = e.factor > 0f ? e.factor : 1f;
             int powers = e.powers == null ? 0 : e.powers.rocket + e.powers.wand + e.powers.giant + e.powers.unlimited;
             float aim;
             if (e.won)
             {
-                float used = given - e.ballsLeft + e.extraBalls + 2 * powers;
+                float used = e.ballsGiven - e.ballsLeft + e.extraBalls + BSEconomy.B.powerBalls * powers;
                 aim = dealt * Mathf.Max(1f, used) / given / (1f - TargetSpare);
             }
             else
             {
                 // Lost: by how much of the table was left, more balls.
                 float left = Mathf.Clamp01(e.blocksLeft / (float)Mathf.Max(1, e.blocksTotal));
-                aim = dealt * (1f + left + 0.1f);
+                aim = dealt * (1f + left + BSEconomy.B.loseExtra);
             }
-            aim = Mathf.Clamp(aim, MinFactor, 1.15f);
-            float was = BallFactor, now = was + (aim - was) * (e.won ? 0.6f : 0.5f);
-            now = Mathf.Round(Mathf.Clamp(now, MinFactor, 1.15f) * 100f) / 100f;
+            aim = Mathf.Clamp(aim, MinFactor, MaxFactor);
+            float was = BallFactor, now = was + (aim - was) * Mathf.Clamp01(e.won ? BSEconomy.B.learnWin : BSEconomy.B.learnLose);
+            now = Mathf.Round(Mathf.Clamp(now, MinFactor, MaxFactor) * 100f) / 100f;
             // Learnt from the very first level on (Dec 23 2026): the first ten too are dealt by it (BSGameManager.DealBalls).
             PlayerPrefs.SetFloat(FactorKey, now);
             if (e.shots > 0)

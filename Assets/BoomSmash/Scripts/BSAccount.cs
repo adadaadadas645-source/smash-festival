@@ -16,7 +16,7 @@ namespace BoomSmash
         /// What travels with the player. Sound settings stay with the phone.
         static readonly string[] Numbers =
         {
-            "bs_level", "bs_coins", "bs_lives", "bs_streak", "bs_rockets", "bs_no_ads",
+            "bs_level", "bs_coins", "bs_lives", "bs_streak", "bs_rockets", "bs_no_ads", "bs_buyer",
             "bs_power_wand", "bs_power_giant", "bs_power_unlimited", "bs_met_rocket", "bs_met_wand", "bs_met_giant", "bs_met_unlimited",
             "bs_balloon_id", "bs_balloon_step", "bs_balloon_shown", "bs_balloon_opened", "bs_balloon_intro", "bs_balloon_next", "bs_balloon_new",
             "bs_duck_race", "bs_duck_mine", "bs_duck_step", "bs_duck_unseen", "bs_duck_lost",

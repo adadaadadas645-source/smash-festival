@@ -7,7 +7,7 @@ namespace BoomSmash
     /// The screen between the home page and a level, and the card that sells a game without ads.
     public partial class BSUIController
     {
-        public const float LevelScreenSeconds = 1.5f;
+        public const float LevelScreenSeconds = 2.5f; // was 1.5: a second longer (Dec 26 2026)
 
         GameObject _noAds, _noAdsBadge;
 

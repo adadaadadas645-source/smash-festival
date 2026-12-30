@@ -1,0 +1,33 @@
+// Meta's SDK, the Android twin of Plugins/iOS/BSMeta.m. Only its core: no login, no sharing.
+apply plugin: 'com.android.library'
+
+dependencies {
+    implementation 'com.facebook.android:facebook-core:19.1.0'
+}
+
+android {
+    namespace "com.blocks.boom.meta"
+
+    sourceSets {
+        main {
+            manifest.srcFile 'AndroidManifest.xml'
+            java.srcDirs = ['src/main/java']
+        }
+    }
+
+    compileSdk 36
+    buildToolsVersion "36.0.0"
+    defaultConfig {
+        minSdk 26
+        consumerProguardFiles 'keep.txt'
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+
+    lint {
+        abortOnError false
+    }
+}

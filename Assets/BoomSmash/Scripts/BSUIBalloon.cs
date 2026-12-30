@@ -418,7 +418,7 @@ namespace BoomSmash
                 for (int i = 0; i < chests; i++) BSBalloon.Open();
                 BSGameManager.Instance.ClaimChest(0, lives, 0);
                 foreach (var (power, n) in powers) BSPowers.Add(power, n);
-            }, list);
+            }, list, "balloon_end");
             yield return new WaitForSecondsRealtime(2.2f);
             for (float t = 0f; t < 2f && !HomeIsFree(); t += Time.unscaledDeltaTime) yield return null;
             _balPrizing = false;
@@ -744,7 +744,7 @@ namespace BoomSmash
             _balScroll.velocity = Vector2.zero;
             // Given now, so a page closed or an app left in the middle loses nothing.
             BSBalloon.Open();
-            BSGameManager.Instance.ClaimChest(BSBalloon.CoinsOf(i), BSBalloon.LivesOf(i), 0);
+            BSGameManager.Instance.ClaimChest(BSBalloon.CoinsOf(i), BSBalloon.LivesOf(i), 0, "balloon");
             foreach (var (power, n) in BSBalloon.PowersOf(i)) BSPowers.Add(power, n);
 
             for (int c = _chestPrizes.childCount - 1; c >= 0; c--) DestroyImmediate(_chestPrizes.GetChild(c).gameObject);
@@ -970,7 +970,7 @@ namespace BoomSmash
         /// Nothing else was opened on the home page meanwhile.
         bool HomeIsFree()
         {
-            if (_splash != null || _consent.activeSelf || _notice.activeSelf || !_menuRoot.activeInHierarchy || !_nav.blocksRaycasts || _tab != 1 || _loadingScreen.activeSelf) return false;
+            if (_splash != null || _giftLayer.activeSelf || _consent.activeSelf || _notice.activeSelf || !_menuRoot.activeInHierarchy || !_nav.blocksRaycasts || _tab != 1 || _loadingScreen.activeSelf) return false;
             foreach (var p in Overlays) if (p != null && p.activeSelf) return false;
             return true;
         }

@@ -20,6 +20,8 @@ namespace BoomSmash
 
         public static BSLevelSpread Of(int level)
         {
+            // The owner's movement and obstacles for this level file from our server (BSLevelPatches), when set.
+            if (BSLevelPatches.SpreadOf(level, out var server)) return server;
             if (_all == null) Load();
             return _all.TryGetValue(level, out var s) ? s : default;
         }

@@ -33,7 +33,19 @@ namespace BoomSmash
         public int BallsLeft { get; private set; }
         public int TotalObjects { get; private set; }
         public int ClearedObjects { get; private set; }
-        public int Coins { get; private set; } = 500;
+        /// Every change after the game has opened is written down with what it was for (BSCoinLog, our server's /admin/coins).
+        public int Coins
+        {
+            get => _coinsHeld;
+            private set
+            {
+                int delta = value - _coinsHeld;
+                _coinsHeld = value;
+                if (_coinsReady && delta != 0) BSCoinLog.Note(delta, value, CurrentLevel);
+            }
+        }
+        int _coinsHeld = 500;
+        bool _coinsReady;
         public int Lives { get; private set; } = 5;
         public int WinStreak { get; private set; }
         public int RocketCount { get; private set; } = 2;
@@ -135,9 +147,10 @@ namespace BoomSmash
 
         public bool HasLife => Lives > 0 || EndlessLivesSeconds > 0;
 
-        public bool Spend(int cost)
+        public bool Spend(int cost, string why = "spend")
         {
             if (Coins < cost) return false;
+            BSCoinLog.Because(why);
             Coins -= cost;
             SaveState();
             UI?.RefreshMenuStats(CurrentLevel, Difficulty, Coins, Lives, WinStreak, RocketCount);
@@ -168,6 +181,7 @@ namespace BoomSmash
             CurrentLevel = Mathf.Max(1, PlayerPrefs.GetInt("bs_level", 1));
             Difficulty = DifficultyOf(CurrentLevel);
             Coins = PlayerPrefs.GetInt("bs_coins", 100);
+            _coinsReady = true;
             Lives = Mathf.Clamp(PlayerPrefs.GetInt("bs_lives", MaxLives), 0, MaxLives);
             long.TryParse(PlayerPrefs.GetString("bs_life_timer", "0"), out _lifeTimerStart);
             WinStreak = Mathf.Max(0, PlayerPrefs.GetInt("bs_streak", 0));
@@ -194,15 +208,64 @@ namespace BoomSmash
         {
             _art = BSGameplayArt.Create(MainCamera, Cannon);
             if (UI != null) UI.BuildUi();
-            // Open directly on the Boom Smash Home Screen.
-            OpenMenu();
+            // The game's very first start goes straight to the first level; after that it opens on the home page.
+            if (FirstGame) StartCoroutine(FirstGameRoutine());
+            else OpenMenu();
             // Nothing goes to the server before the player has accepted the terms (BSUILegal.cs).
             if (BSUIController.TermsAccepted) BSBackend.Begin();
             BSPurchases.Begin();
         }
 
-        public const int MaxLives = 5;
-        const int LifeRefillSeconds = 30 * 60;
+        /// Nothing was ever fired yet: the first level opens by itself and shows how to shoot (BSUIFirstShot.cs).
+        public bool FirstGame => CurrentLevel == 1 && !Reviewing && Tries == 0;
+
+        /// Made behind the opening picture, once the screen's own measures are known.
+        IEnumerator FirstGameRoutine()
+        {
+            yield return null;
+            yield return null;
+            UI?.RefreshMenuStats(CurrentLevel, Difficulty, Coins, Lives, WinStreak, RocketCount);
+            StartLevel(1);
+            BSAudioManager.Instance?.SetTrack("music_game");
+            if (_art != null && Cannon != null) StartCoroutine(_art.Warm(Cannon.BallPrefab, _liveObjects.Count > 0 ? _liveObjects[0] : null));
+        }
+
+        /// The piece the first shot is shown on: in the middle of the stack, the nearest to the cannon.
+        public bool FirstPiece(out Bounds at)
+        {
+            at = default;
+            var stack = StackBounds();
+            var want = new Vector3(stack.center.x, stack.center.y, stack.min.z);
+            BSSmashObject best = null;
+            float least = float.MaxValue;
+            foreach (var o in _liveObjects)
+            {
+                if (o == null || o.IsCleared) continue;
+                float far = (o.transform.position - want).sqrMagnitude;
+                if (far < least) { least = far; best = o; }
+            }
+            if (best == null) return false;
+            bool any = false;
+            foreach (var c in best.GetComponentsInChildren<Collider>())
+            {
+                if (any) at.Encapsulate(c.bounds);
+                else at = c.bounds;
+                any = true;
+            }
+            return any;
+        }
+
+        /// From our server (BSEconomy), 5 lives and 30 minutes a life till it has answered.
+        public static int MaxLives => BSEconomy.MaxLives;
+        static int LifeRefillSeconds => BSEconomy.LifeSeconds;
+
+        /// The server's economy has just come: lives above a lowered top are kept down to it, the counters shown again.
+        public void EconomyChanged()
+        {
+            if (Lives > MaxLives) { Lives = MaxLives; SaveState(); }
+            BSAudioManager.Instance?.PlayMusic(); // another music chosen: it changes at once
+            UI?.RefreshMenuStats(CurrentLevel, Difficulty, Coins, Lives, WinStreak, RocketCount);
+        }
         long _lifeTimerStart;
 
         static long NowSeconds => System.DateTimeOffset.UtcNow.ToUnixTimeSeconds();
@@ -244,10 +307,18 @@ namespace BoomSmash
         /// because the phone may close the app from there without another word.
         void OnApplicationPause(bool away)
         {
+            if (away && MidLevel) { BSBackend.NoteLeft(Result(false)); _noted = true; }
+            else if (!away && _noted) { BSBackend.NoteLeft(null); _noted = false; } // back in it: not left after all
             if (away) PlayerPrefs.Save();
         }
 
-        void OnApplicationQuit() => PlayerPrefs.Save();
+        bool _noted;
+
+        void OnApplicationQuit()
+        {
+            if (MidLevel) BSBackend.NoteLeft(Result(false));
+            PlayerPrefs.Save();
+        }
 
         void Update()
         {
@@ -367,7 +438,8 @@ namespace BoomSmash
                 return;
             }
             // From here the level is open: closing the app before it is won or lost costs a life too (see Awake).
-            if (!Reviewing)
+            // Not in the very first game before its first shot (CountTry): a new player who only looked in loses nothing.
+            if (!Reviewing && !FirstGame)
             {
                 PlayerPrefs.SetInt(OpenTryKey, CurrentLevel);
                 PlayerPrefs.Save();
@@ -376,7 +448,7 @@ namespace BoomSmash
             Difficulty = data.difficulty;
             BallsLeft = BallsFor(data.moveCount);
             BallsGiven = BallsLeft;
-            _shots = _extraBalls = _videoContinues = _coinContinues = 0;
+            _shots = _hits = _extraBalls = _videoContinues = _coinContinues = 0;
             _powersUsed = new int[4];
             _levelBegan = Time.realtimeSinceStartup;
             _outOfBallsTimer = 0f;
@@ -694,7 +766,7 @@ namespace BoomSmash
             float began = BSPerf.Now;
             int dealt = DealBalls(own);
             BSPerf.Took("deal balls", began);
-            BSPerf.Log($"BALLS level {CurrentLevel}: own {own} -> {dealt} (x{_dealtFactor:0.00}, learnt x{BSBackend.BallFactor:0.00}, powers {_lastStock}, coins {Coins}, cut {_lastCut:0%}{(Reviewing ? ", review" : "")})");
+            BSPerf.Log($"BALLS level {CurrentLevel}: own {own} -> {dealt} ({(_fixedDeal ? "written, " : "")}retry +{_bonus}, {(Buyer ? "buyer, " : "")}x{_dealtFactor:0.00}, learnt x{BSBackend.BallFactor:0.00}, powers {_lastStock}, coins {Coins}, cut {_lastCut:0%}{(Reviewing ? ", review" : "")})");
             return dealt;
         }
 
@@ -704,30 +776,69 @@ namespace BoomSmash
         /// The balls of levels 1 to 10: tall towers in layers (Dec 22 2026). First dealt for about a quarter to spare, then a
         /// quarter fewer on the owner's word after playing them (level 10: 22 -> 15). Their files hold three more, room for the
         /// three balls a level lost twice gives.
-        public static readonly int[] FirstBalls = { 6, 6, 6, 8, 9, 11, 8, 12, 12, 15 };
+        public static int[] FirstBalls => BSEconomy.B.firstBalls; // our server may set every number below (BSEconomy.Balls)
         /// In the first ten levels the player's measure takes away at most this much of their set balls (it may add up to 15%).
-        const float FirstFloor = 0.85f;
+        static float FirstFloor => BSEconomy.B.firstFloor;
+        /// On the owner's word (Dec 24 2026, two more on Dec 26): the first six levels give five balls more, whatever the measure
+        /// says. They do not count as the player's skill (LevelEnd.gift), or the levels after them would be dealt fewer for it.
+        static int GiftLevels => BSEconomy.B.giftLevels;
+        static int GiftBalls => BSEconomy.B.giftBalls;
+        int _gift, _bonus;
+        bool _fixedDeal; // dealt from our server's written table (BSLevelBalls), not by the measure
+
+        /// A few balls more for everyone at a level found too hard (on the owner's word): level 15, Dec 26 2026, where many
+        /// players stopped (94 pieces, while the levels before it are dealt fewer for being easy).
+        static int ExtraBalls(int level) => BSEconomy.ExtraBalls(level);
+
+        /// On the owner's word (Dec 26 2026): however often a level is lost, the measure and the retry's balls never deal more
+        /// than the level's own number in its file (level 15: 20). Only the gifts the owner chose come on top (GiftBalls,
+        /// ExtraBalls). A level dealt fewer than five has five.
+        static int Cap(int own) => BSEconomy.B.capToFile ? Mathf.Max(MinBalls, own) : 999;
+        static int MinBalls => BSEconomy.B.minBalls;
+
         /// Up to this level the level's own balls count as at most EarlyBalls before the player's measure.
-        const int EarlyLevels = 15, EarlyBalls = 16;
+        static int EarlyLevels => BSEconomy.B.earlyLevels;
+        static int EarlyBalls => BSEconomy.B.earlyBalls;
 
         int DealBalls(int own)
         {
-            int balls = Mathf.Max(5, own);
+            int balls = Mathf.Max(MinBalls, own);
             _dealtFactor = 1f;
+            _gift = 0;
+            _fixedDeal = false;
             _lastStock = 0; _lastCut = 0f;
             if (Reviewing) return balls;
+            // A level just lost with many pieces standing: a few balls more this try (BSLevelBalls.Bonus). They are not the
+            // player's skill (LevelEnd.gift), so the measure does not learn from them.
+            int bonus = _bonus = BSLevelBalls.Bonus(CurrentLevel);
+            // Our server's switch off (BSLevelBalls): the balls written for this level, the same for everyone; the measure
+            // neither changes them nor learns from them (LevelEnd.fixed).
+            int written = BSLevelBalls.Written(CurrentLevel);
+            if (written > 0)
+            {
+                // The retry's balls never take it past the level's own (or the written number, when that is more).
+                int total = Mathf.Min(written + bonus, Mathf.Max(written, own));
+                _fixedDeal = true;
+                _gift = total - written;
+                return total;
+            }
             int lost = PlayerPrefs.GetInt(TryLevelKey, 0) == CurrentLevel ? PlayerPrefs.GetInt(TriesKey, 0) : 0;
             // The first ten levels: their set number of balls, times what is learnt of the player from the very first level
             // (BSBackend.Learn), as on every later level; but never fewer than FirstFloor of them, so a new player is not cut
             // short while learning the game, and no cut for powers or coins here. Lost twice: three more, and never under the
             // set number.
-            if (CurrentLevel <= FirstBalls.Length)
+            if (CurrentLevel <= FirstBalls.Length && CurrentLevel >= 1)
             {
-                int set = FirstBalls[CurrentLevel - 1] + (lost >= 2 ? 3 : 0);
+                int set = FirstBalls[CurrentLevel - 1] + (lost >= 2 ? BSEconomy.B.firstLostBalls : 0);
                 float first = Mathf.Max(FirstFloor, BSBackend.BallFactor);
                 if (lost >= 2) first = Mathf.Max(first, 1f);
                 _dealtFactor = first; // against the set number, as BSBackend.Learn measures
-                return Mathf.Max(5, Mathf.RoundToInt(set * first));
+                int baseFirst = Mathf.Max(MinBalls, Mathf.RoundToInt(set * first));
+                int dealtFirst = Mathf.Min(Cap(own), baseFirst + bonus);
+                if (dealtFirst < baseFirst) _dealtFactor = first * dealtFirst / baseFirst; // cut down to the level's own
+                int gift = CurrentLevel <= GiftLevels ? GiftBalls : 0;
+                _gift = gift + Mathf.Max(0, dealtFirst - baseFirst);
+                return dealtFirst + gift;
             }
             // Levels 11 to 15 were made with 20 balls, while a good hand needs 5 to 8: they count from 16 instead, and the
             // player's own measure (below) goes on from there as on every later level.
@@ -739,21 +850,41 @@ namespace BoomSmash
             }
             float factor = BSBackend.BallFactor;
             // Much in hand: balls fewer, so that it gets used (a power fired, coins spent on "Continue?"). 3% a power past two
-            // (15% at most); once the coins pay for a "Continue?" (900), 3% and 2% more a thousand past it (12% at most);
-            // 18% in all, never below the lowest factor, and not on a level that is being lost again and again.
+            // (10% at most); once the coins pay for a "Continue?" (900), 3% and 2% more a thousand past it (10% at most); 14% in
+            // all (on the owner's word, Dec 26 2026; it was 18%). A player who has bought anything is cut half as much (7% at
+            // most): what was paid for is not punished much. Never below the lowest factor, and not on a level that is being
+            // lost again and again.
             if (lost < 2)
             {
                 int stock = _lastStock = PowersInHand;
-                float coinCut = Coins < ContinueCost ? 0f : Mathf.Min(0.12f, 0.03f + 0.02f * ((Coins - ContinueCost) / 1000));
-                float cut = Mathf.Min(0.15f, 0.03f * Mathf.Max(0, stock - 2)) + coinCut;
-                _lastCut = Mathf.Min(0.18f, cut);
-                if (cut > 0f) factor = Mathf.Max(BSBackend.MinFactor, factor * (1f - Mathf.Min(0.18f, cut)));
+                var bb = BSEconomy.B;
+                float coinCut = Coins < ContinueCost ? 0f : Mathf.Min(MaxCoinCut, bb.coinCutBase + bb.coinCutPer1000 * ((Coins - ContinueCost) / 1000));
+                float cut = Mathf.Min(MaxCut, Mathf.Min(MaxPowerCut, bb.powerCutPer * Mathf.Max(0, stock - bb.powerCutFree)) + coinCut);
+                if (Buyer) cut *= BuyerCut;
+                _lastCut = cut;
+                if (cut > 0f) factor = Mathf.Max(BSBackend.MinFactor, factor * (1f - cut));
             }
-            if (lost >= 3) factor = Mathf.Max(factor, 1.1f);
-            else if (lost >= 2) factor = Mathf.Max(factor, 1f);
+            if (lost >= 3) factor = Mathf.Max(factor, BSEconomy.B.lost3Factor);
+            else if (lost >= 2) factor = Mathf.Max(factor, BSEconomy.B.lost2Factor);
             _dealtFactor = factor * scale; // against the level's own balls, as BSBackend.Learn measures
-            return Mathf.Max(5, Mathf.RoundToInt(balls * factor));
+            // Levels given a few balls more for everyone (ExtraBalls): on top, not the player's skill (LevelEnd.gift).
+            int extra = ExtraBalls(CurrentLevel);
+            int measured = Mathf.Max(MinBalls, Mathf.RoundToInt(balls * factor));
+            int dealt = Mathf.Min(Cap(own), measured + bonus);
+            if (dealt < measured) _dealtFactor *= dealt / (float)measured; // cut down to the level's own
+            _gift = extra + Mathf.Max(0, dealt - measured);
+            return dealt + extra;
         }
+
+        // From our server (BSEconomy); 10%, 10%, 14% and a half for buyers till it has answered.
+        static float MaxPowerCut => BSEconomy.MaxPowerCut;
+        static float MaxCoinCut => BSEconomy.MaxCoinCut;
+        static float MaxCut => BSEconomy.MaxCut;
+        static float BuyerCut => BSEconomy.BuyerCut;
+
+        /// Has bought something in the store (kept with the account): cut only half as much for what they have.
+        public static bool Buyer => PlayerPrefs.GetInt(BSPurchases.BuyerKey, 0) == 1 || BSStore.NoAds
+            || PlayerPrefs.GetString("bs_iap_given", "").Trim().Length > 0;
 
         /// The powers the player has and can use at this level.
         int PowersInHand
@@ -789,14 +920,22 @@ namespace BoomSmash
         void SendResult(bool won)
         {
             if (Reviewing) return;
-            BSBackend.LevelResult(new BSBackend.LevelEnd
+            BSBackend.LevelResult(Result(won));
+        }
+
+        /// How the level stands now, for our server.
+        BSBackend.LevelEnd Result(bool won)
+        {
+            return new BSBackend.LevelEnd
             {
                 level = CurrentLevel,
                 won = won,
                 ballsGiven = BallsGiven,
+                gift = _gift,
                 ballsLeft = BallsLeft,
                 extraBalls = _extraBalls,
                 shots = _shots,
+                hits = Mathf.Min(_hits, _shots),
                 blocksTotal = Mathf.Max(1, TotalObjects),
                 blocksLeft = Mathf.Max(0, TotalObjects - ClearedObjects),
                 powers = new BSBackend.PowersUsed { rocket = _powersUsed[0], wand = _powersUsed[1], giant = _powersUsed[2], unlimited = _powersUsed[3] },
@@ -807,7 +946,19 @@ namespace BoomSmash
                 difficulty = Mathf.Clamp(Difficulty, 0, 2),
                 coins = Mathf.Max(0, Coins),
                 factor = _dealtFactor,
-            });
+                @fixed = _fixedDeal,
+            };
+        }
+
+        /// A ball was thrown at the player's own level and it is neither won nor lost yet.
+        bool MidLevel => (State == BSGameState.Playing || State == BSGameState.FailOffer) && !_lost && !Reviewing && _tryCounted;
+
+        int _hits; // balls of this try that met a piece or an obstacle (BSBall.CountHit)
+
+        /// A ball met the table: an aimed shot, not one fired away on purpose.
+        public void CountHit()
+        {
+            if (State == BSGameState.Playing || State == BSGameState.FailOffer) _hits++;
         }
 
         public bool ConsumeBall()
@@ -885,15 +1036,19 @@ namespace BoomSmash
             WinStreak = Mathf.Min(3, WinStreak + 1);
             PlayerPrefs.DeleteKey(OpenTryKey);
             bool first = FirstTry;
+            BSLevelBalls.Won();
+            BSReview.Won(CurrentLevel, first, WinStreak, Difficulty);
             SendResult(true);
             int ducks = BSDuckRace.Won(Difficulty, first, out int step), stars = Difficulty + 1;
             BSBalloon.Won();
             OnFeatureLevelWon(first);
             int reward = Difficulty >= 2 ? 100 : Difficulty == 1 ? 50 : 25; // very hard, hard, plain
+            BSCoinLog.Because("level_win");
             Coins += reward;
             CurrentLevel++;
             SaveState();
             BSBackend.LevelWon(CurrentLevel - 1, first);
+            BSMeta.LevelWon(CurrentLevel - 1);
             StartCoroutine(WinRoutine(reward, ducks, stars, step));
         }
 
@@ -918,6 +1073,9 @@ namespace BoomSmash
                 UI?.FlyCoins(reward, Coins);
                 UI?.ShowDucksWon(ducks, stars, step);
                 UI?.ShowBalloonWon();
+                // The champions' hint (once) at a quiet moment, never on the same win as the rating prompt.
+                if (!BSReview.Pending && UI != null) StartCoroutine(UI.ChampionsHintWhenCalm(this));
+                StartCoroutine(BSReview.AskWhenCalm(this, UI, seen - 1));
             }
         }
 
@@ -931,8 +1089,9 @@ namespace BoomSmash
             UI?.ShowFailOffer(Coins);
         }
 
-        /// "Continue?" in coins: the first five balls of a try 900, the next five (and any after) 1900.
-        public const int ContinueCost = 900, ContinueCostAgain = 1900;
+        /// "Continue?" in coins: the first balls of a try 900, the next (and any after) 1900; balls and prices from our server (BSEconomy).
+        public static int ContinueCost => BSEconomy.CoinCost;
+        public static int ContinueCostAgain => BSEconomy.CoinCostAgain;
 
         public int NextContinueCost => _coinContinues == 0 ? ContinueCost : ContinueCostAgain;
 
@@ -943,11 +1102,12 @@ namespace BoomSmash
             {
                 int cost = NextContinueCost;
                 if (Coins < cost) return;
+                BSCoinLog.Because(_coinContinues == 0 ? "continue" : "continue_again");
                 Coins -= cost;
                 SaveState();
             }
             _coinContinues++;
-            Continue();
+            Continue(BSEconomy.CoinBalls);
         }
 
         /// A video's balls: once in a try.
@@ -959,6 +1119,8 @@ namespace BoomSmash
         {
             get
             {
+                // A number from our server: always that many (BSEconomy.VideoBalls).
+                if (BSEconomy.VideoBalls > 0) return BSEconomy.VideoBalls;
                 int need = ShotsNeeded, few = BSAds.ContinueBalls;
                 return need <= few ? few : need <= 5 ? 5 : 0;
             }
@@ -976,7 +1138,7 @@ namespace BoomSmash
         /// Five more balls, paid for already.
         public void Continue() => Continue(5);
 
-        void Continue(int balls)
+        public void Continue(int balls)
         {
             if (State != BSGameState.FailOffer || _lost) return;
             BallsLeft += balls;
@@ -995,6 +1157,7 @@ namespace BoomSmash
             if (Reviewing) { LoseLevel(); return; }
             bool life = EndlessLivesSeconds == 0 && Lives > 0;
             SendResult(false);
+            BSLevelBalls.Lost(CurrentLevel, TotalObjects - ClearedObjects, _shots, _hits);
             CountLoss();
             _lost = true;
             BSAds.Between("lose", CurrentLevel, () => UI?.ShowLevelLost(CurrentLevel, life));
@@ -1023,6 +1186,7 @@ namespace BoomSmash
         {
             if (State != BSGameState.Playing && State != BSGameState.Warmup && State != BSGameState.FailOffer || _lost) return;
             bool played = TryBegun && !Reviewing;
+            if (MidLevel) BSBackend.LeftLevel(Result(false));
             LoseLevel();
             if (played) BSAds.Between("quit", CurrentLevel, null);
         }
@@ -1063,6 +1227,7 @@ namespace BoomSmash
         public void BuyRockets(int amount, int cost)
         {
             if (Coins < cost) return;
+            BSCoinLog.Because("buy_rockets");
             Coins -= cost;
             RocketCount += amount;
             SaveState();
@@ -1073,6 +1238,7 @@ namespace BoomSmash
         public void BuyLivesRefill(int cost)
         {
             if (Coins < cost || Lives >= 5) return;
+            BSCoinLog.Because("lives_refill");
             Coins -= cost;
             Lives = 5;
             SaveState();
@@ -1081,8 +1247,9 @@ namespace BoomSmash
         }
 
         /// A balloon chest's prizes. Lives never go over the five: full is full.
-        public void ClaimChest(int coins, int lives, int rockets)
+        public void ClaimChest(int coins, int lives, int rockets, string why = "chest")
         {
+            BSCoinLog.Because(why);
             Coins += coins;
             Lives = Mathf.Min(MaxLives, Lives + lives);
             RocketCount += rockets;
@@ -1091,15 +1258,17 @@ namespace BoomSmash
         }
 
         /// A race's or a leaderboard's prize; its coins fly up on the home page.
-        public void ClaimPrize(BSBackend.Prize p)
+        public void ClaimPrize(BSBackend.Prize p, string why = "prize")
         {
+            BSCoinLog.Because(why);
             RocketCount += p.rockets;
             if (p.lifeMinutes > 0) AddEndlessLives(p.lifeMinutes);
-            ClaimBonusCoins(p.coins);
+            ClaimBonusCoins(p.coins, why);
         }
 
-        public void ClaimBonusCoins(int amount)
+        public void ClaimBonusCoins(int amount, string why = "bonus")
         {
+            BSCoinLog.Because(why);
             Coins += amount;
             SaveState();
             BSAudioManager.Instance?.Play("coins", 0.9f);

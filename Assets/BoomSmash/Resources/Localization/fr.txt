@@ -20,6 +20,7 @@ Support	Support
 Remove Account	Supprimer compte
 Terms	CGU
 Privacy	Vie privée
+Privacy Choices	Choix de confidentialité
 Terms & Privacy	CGU & Vie privée
 OK	OK
 Cancel	Annuler
@@ -300,6 +301,10 @@ Treasure Deal	Offre trésor
 Special Deal	Offre spéciale
 +{0}% MORE VALUE	+{0}% DE VALEUR EN PLUS
 than coins for the same price	que des pièces au même prix
+Special Pack	Pack Spécial
+Special Pack!	Pack Spécial !
++{0}% MORE COINS	+{0}% DE PIÈCES EN PLUS
+than in the shop, same price	qu’en boutique, au même prix
 LIMITED TIME	DURÉE LIMITÉE
 Only for a short time!	Seulement pour peu de temps !
 DEAL	OFFRE
@@ -309,3 +314,4 @@ MOST POPULAR	LE PLUS POPULAIRE
 RECOMMENDED	RECOMMANDÉ
 Limited Time	Durée limitée
 Tired of Ads?	Marre des pubs ?
+Tap here to fire the cannon!	Touche ici pour tirer au canon !

@@ -1,5 +1,5 @@
 # Smash Festival Privacy Policy
-Effective date: December 17, 2026
+Effective date: December 23, 2026
 
 This policy explains what information Smash Festival ("the game", "we", "us": the developer of the game) collects, how we use, store and share it, and the choices and rights you have. It covers the game on Google Play and the App Store, its servers, its web pages and our support emails. If you do not agree with it, please do not use the game.
 
@@ -25,7 +25,7 @@ The game may show ads between levels, and videos you choose to watch for a rewar
 
 On iPhone, the game asks for your permission (App Tracking Transparency) before your advertising ID is used; you can change your answer in the phone's Settings. If you say no, you still see ads, but less relevant ones. In the European Economic Area, the United Kingdom and Switzerland, ads are not personalised unless you have agreed to it. Buying Remove Ads takes away the ads between levels.
 
-The game contains no analytics service of its own.
+To measure our own ads on Facebook and Instagram, the game uses the Meta SDK. It tells Meta that the game was installed or opened, some of the levels reached, and purchases (product, price and currency), together with your device's advertising ID where you or your phone's settings allow it, internet address, and device and app information. In the European Economic Area, the United Kingdom and Switzerland it is used only if you have agreed to it: https://www.facebook.com/privacy/policy
 
 # 5. What we do not collect
 We do not ask for your real name or email to play. We do not access your contacts, camera, microphone, photos, files or precise location, and the game has no social network login and no chat.
@@ -40,7 +40,7 @@ We do not ask for your real name or email to play. We do not access your contact
 Legal bases: performance of a contract (the game, cloud save, leaderboards and purchases), legitimate interests (security, fraud prevention, fixing errors) and legal obligation (purchase records).
 
 # 7. How we share information
-We do not sell your personal information. Other players see your player name, picture, country, levels and points, so please do not use your real name as your player name.
+We do not sell your personal information for money. Other players see your player name, picture, country, levels and points, so please do not use your real name as your player name.
 
 These companies process data only on our behalf or handle payments:
 • Google Firebase / Cloud Firestore (our database)
@@ -49,6 +49,9 @@ These companies process data only on our behalf or handle payments:
 
 These companies show the ads, and handle the data in section 4 under their own policies:
 • Unity Technologies (Unity LevelPlay and Unity Ads) and the advertisers they work with
+
+This company measures our own ads, and handles the data in section 4 under its own policy:
+• Meta Platforms (Facebook and Instagram)
 
 We may also disclose information when the law, a court or an authority requires it, or to protect our rights and our players. If the game changes hands, information may pass to the new owner under this same policy.
 

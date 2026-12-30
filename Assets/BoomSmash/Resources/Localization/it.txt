@@ -20,6 +20,7 @@ Support	Supporto
 Remove Account	Elimina Account
 Terms	Termini
 Privacy	Privacy
+Privacy Choices	Scelte sulla privacy
 Terms & Privacy	Termini e Privacy
 OK	OK
 Cancel	Annulla
@@ -300,6 +301,10 @@ Treasure Deal	Offerta tesoro
 Special Deal	Offerta speciale
 +{0}% MORE VALUE	+{0}% DI VALORE IN PIÙ
 than coins for the same price	rispetto alle monete allo stesso prezzo
+Special Pack	Pacco Speciale
+Special Pack!	Pacco Speciale!
++{0}% MORE COINS	+{0}% DI MONETE IN PIÙ
+than in the shop, same price	rispetto al negozio, stesso prezzo
 LIMITED TIME	TEMPO LIMITATO
 Only for a short time!	Solo per poco tempo!
 DEAL	OFFERTA
@@ -309,3 +314,4 @@ MOST POPULAR	PIÙ POPOLARE
 RECOMMENDED	CONSIGLIATO
 Limited Time	Tempo limitato
 Tired of Ads?	Stanco delle pubblicità?
+Tap here to fire the cannon!	Tocca qui per sparare con il cannone!

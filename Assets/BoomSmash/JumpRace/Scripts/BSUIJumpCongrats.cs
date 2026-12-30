@@ -187,7 +187,7 @@ namespace BoomSmash
 
             // 3: home, the coins flying into the counter; then the next stage's card.
             BSJumpRace.TakePrize();
-            BSGameManager.Instance?.ClaimPrize(new BSBackend.Prize { coins = coins });
+            BSGameManager.Instance?.ClaimPrize(new BSBackend.Prize { coins = coins }, "jump_race");
             if (_jumpTrack.activeSelf) HideNow(_jumpTrack);
             FadeOut(_jumpCongrats, ShadeOut);
             if (BSGameManager.Instance != null) FlyCoins(coins, BSGameManager.Instance.Coins);

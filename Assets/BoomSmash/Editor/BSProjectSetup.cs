@@ -47,6 +47,13 @@ namespace BoomSmash.EditorTools
         [MenuItem("BoomSmash/Build iOS Simulator")]
         public static void BuildIOSSimulator() => BuildIOS(iOSSdkVersion.SimulatorSDK, IosBuildDir);
 
+        /// The simulator with Google's consent form in it (Design/Araclar/izin_testi.sh); still no ads.
+        public static void BuildIOSSimulatorConsent()
+        {
+            BSIosAds.ConsentTest = true;
+            BuildIOS(iOSSdkVersion.SimulatorSDK, IosBuildDir, "SF_CONSENT_TEST");
+        }
+
         /// For a phone on the cable: its Xcode project lands beside the simulator's and is signed by xcodebuild.
         [MenuItem("BoomSmash/Build iOS Device")]
         public static void BuildIOSDevice() => BuildIOS(iOSSdkVersion.DeviceSDK, IosBuildDir.TrimEnd('/').Replace("iOS-sim", "iOS-device"));
@@ -62,6 +69,8 @@ namespace BoomSmash.EditorTools
         {
             EditorBuildSettings.scenes = new[] { new EditorBuildSettingsScene(ScenePath, true) };
             PlayerSettings.iOS.sdkVersion = sdk;
+            // The code made for its size, as on Android: after the pictures it was the largest part of the iPhone's app.
+            PlayerSettings.SetIl2CppCodeGeneration(UnityEditor.Build.NamedBuildTarget.iOS, UnityEditor.Build.Il2CppCodeGeneration.OptimizeSize);
             PlayerSettings.iOS.simulatorSdkArchitecture = AppleMobileArchitectureSimulator.ARM64;
             EditorUserBuildSettings.development = false;
             EditorUserBuildSettings.connectProfiler = false;
@@ -165,6 +174,40 @@ namespace BoomSmash.EditorTools
             var icons = PlayerSettings.GetPlatformIcons(UnityEditor.Build.NamedBuildTarget.Android, kind);
             foreach (var icon in icons) icon.SetTextures(back, front);
             PlayerSettings.SetPlatformIcons(UnityEditor.Build.NamedBuildTarget.Android, kind, icons);
+            SetupAndroidNotificationIcons();
+        }
+
+        /// Registers the Android status-bar silhouette (icon_small) and full-color notification icon (icon_large)
+        /// under Project Settings > Mobile Notifications so Android never falls back to a white square.
+        [MenuItem("BoomSmash/Setup Android Notification Icons")]
+        public static void SetupAndroidNotificationIcons()
+        {
+            const string smallPath = "Assets/BoomSmash/Settings/notif_icon_small.png";
+            const string largePath = "Assets/BoomSmash/Settings/notif_icon_large.png";
+            foreach (string p in new[] { smallPath, largePath })
+            {
+                var imp = AssetImporter.GetAtPath(p) as TextureImporter;
+                if (imp == null) continue;
+                imp.textureType = TextureImporterType.Default;
+                imp.isReadable = true;
+                imp.alphaIsTransparency = true;
+                imp.mipmapEnabled = false;
+                imp.npotScale = TextureImporterNPOTScale.None;
+                imp.textureCompression = TextureImporterCompression.Uncompressed;
+                imp.SaveAndReimport();
+            }
+            var smallTex = AssetDatabase.LoadAssetAtPath<Texture2D>(smallPath);
+            var largeTex = AssetDatabase.LoadAssetAtPath<Texture2D>(largePath);
+            if (smallTex == null || largeTex == null)
+            {
+                Debug.LogError("[BoomSmash] Missing Android notification icon textures under Assets/BoomSmash/Settings/.");
+                return;
+            }
+            Unity.Notifications.NotificationSettings.AndroidSettings.ClearDrawableResources();
+            Unity.Notifications.NotificationSettings.AndroidSettings.AddDrawableResource("icon_small", smallTex, Unity.Notifications.NotificationIconType.Small);
+            Unity.Notifications.NotificationSettings.AndroidSettings.AddDrawableResource("icon_large", largeTex, Unity.Notifications.NotificationIconType.Large);
+            AssetDatabase.SaveAssets();
+            Debug.Log($"[BoomSmash] Android notification icons registered: icon_small ({smallTex.width}x{smallTex.height}, readable={smallTex.isReadable}), icon_large ({largeTex.width}x{largeTex.height}, readable={largeTex.isReadable}).");
         }
 
         static UniversalRenderPipelineAsset ConfigureUrp()

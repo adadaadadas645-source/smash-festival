@@ -2,4 +2,8 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <!-- The advertising id, which the ad networks read (Android 13 and later ask for it here). -->
     <uses-permission android:name="com.google.android.gms.permission.AD_ID" />
+    <application>
+        <!-- The game's AdMob app, only for Google's consent form (BSConsent.java); the same id as in Scripts/BSConsent.cs. -->
+        <meta-data android:name="com.google.android.gms.ads.APPLICATION_ID" android:value="ca-app-pub-6404138706630697~5330433740" />
+    </application>
 </manifest>

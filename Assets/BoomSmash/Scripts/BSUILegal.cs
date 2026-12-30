@@ -10,7 +10,8 @@ namespace BoomSmash
         const string TermsKey = "bs_terms_accepted";
 
         GameObject _legal, _consent;
-        RectTransform _legalText;
+        RectTransform _legalText, _legalPanel;
+        GameObject _privacyChoices;
         readonly Button[] _legalTabs = new Button[2];
         string _legalShown;
 
@@ -60,7 +61,13 @@ namespace BoomSmash
                 Center(_legalTabs[i].GetComponent<RectTransform>(), TopMid, new Vector2((i - 0.5f) * 452f, -396f), new Vector2(436f, 132f));
             }
             var panel = MakePanel(page, "Panel", Fest("ui_offer_panel"), Color.white);
-            Stretch(panel.rectTransform, 26f, 60f, 26f, 480f);
+            _legalPanel = panel.rectTransform;
+            Stretch(_legalPanel, 26f, 60f, 26f, 480f);
+            // Where Google's consent form applies (BSConsent): the form again.
+            var choices = MakeBarBtn(page, "PrivacyChoices", "btn_blue_large", "Privacy Choices", 48, BSConsent.Choices);
+            Center(choices.GetComponent<RectTransform>(), new Vector2(0.5f, 0f), new Vector2(0f, 132f), new Vector2(560f, 140f));
+            _privacyChoices = choices.gameObject;
+            _privacyChoices.SetActive(false);
             var view = new GameObject("Scroll", typeof(RectTransform), typeof(RectMask2D), typeof(Image), typeof(ScrollRect));
             view.transform.SetParent(panel.transform, false);
             view.GetComponent<Image>().color = Color.clear;
@@ -79,6 +86,9 @@ namespace BoomSmash
 
         void OpenLegal(string kind)
         {
+            bool choices = BSConsent.ChoicesShown;
+            _privacyChoices.SetActive(choices);
+            Stretch(_legalPanel, 26f, choices ? 224f : 60f, 26f, 480f);
             OpenPage(_legal);
             ShowLegal(kind);
         }

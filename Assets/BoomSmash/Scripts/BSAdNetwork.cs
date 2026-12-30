@@ -21,8 +21,13 @@ namespace BoomSmash
             public bool enabled, highFloor;
             public string appKey;
             public Units interstitial, rewarded;
-            public int interFrequency = 120, interFromLevel = 10, continueBalls = 3;
+            public int interFrequency = 120, interFromLevel = 20, continueBalls = 3;
             public bool interOnEveryTry, continueVideo = true, moreLivesVideo = true, shopVideos;
+            /// When an ad between levels may come (our server's /admin/ads scenarios): after a level won, lost, left in the
+            /// middle; one in every interEvery of those moments; none in the first interGraceSeconds of a launch.
+            public bool interOnWin = true, interOnLose = true, interOnQuit = true;
+            public int interEvery = 1, interGraceSeconds;
+            public string interScenario = "standart";
             // The offers (BSCampaign, the Remove Ads card after the day's ads, the shop's badges, the first offer under
             // "Continue?"): sent with the ads' settings, so they too change without a new version.
             public bool campaignOn = true, noAdsAsk = true, failPick = true;
@@ -67,6 +72,14 @@ namespace BoomSmash
                 _it.Add(u.fallback, inter, true);
             }
             BSAdsInit(OnHeard, s.appKey);
+#endif
+        }
+
+        /// Where the law asks for a consent form: whether ads may be made personal (BSConsent), before the start or later.
+        public static void Consent(bool personal)
+        {
+#if (UNITY_IOS || UNITY_ANDROID) && !UNITY_EDITOR
+            BSAdsConsent(personal);
 #endif
         }
 
@@ -183,6 +196,7 @@ namespace BoomSmash
 #if UNITY_IOS && !UNITY_EDITOR
         delegate void Told(string ev, string unit, string detail);
         [DllImport("__Internal")] static extern void BSAdsInit(Told told, string appKey);
+        [DllImport("__Internal")] static extern void BSAdsConsent(bool personal);
         [DllImport("__Internal")] static extern void BSAdsLoad(string unit, bool interstitial);
         [DllImport("__Internal")] static extern bool BSAdsReady(string unit);
         [DllImport("__Internal")] static extern void BSAdsShow(string unit, bool interstitial);
@@ -212,6 +226,16 @@ namespace BoomSmash
                 _java.CallStatic("init", activity, new Ear(), appKey);
             }
             catch (Exception e) { Debug.LogWarning($"ADS could not start: {e.Message}"); }
+        }
+
+        static void BSAdsConsent(bool personal)
+        {
+            try
+            {
+                using var ads = new AndroidJavaClass("com.blocks.boom.ads.BSAds");
+                ads.CallStatic("consent", personal);
+            }
+            catch (Exception e) { Debug.LogWarning($"ADS consent not told: {e.Message}"); }
         }
 
         static void BSAdsLoad(string unit, bool interstitial) => _java?.CallStatic("load", unit, interstitial);

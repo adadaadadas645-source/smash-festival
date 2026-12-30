@@ -89,7 +89,17 @@ namespace BoomSmash
                 Wagon = true;
                 return;
             }
-            if (spread.Slide && (d.movH || spread.Added))
+            // A table both sliding and rising would leave its lift tubes behind: the column stands still under the middle of
+            // the slide while the tube under the top goes along with it, so the top floats away from its stand (level 257,
+            // Dec 26 2026). Each table does only one of the two: its own from the level file when it has one, else the slide.
+            bool slide = spread.Slide && (d.movH || spread.Added);
+            bool lift = spread.Lift && (d.movV || spread.Added);
+            if (slide && lift)
+            {
+                if (d.movV && !d.movH) slide = false;
+                else lift = false;
+            }
+            if (slide)
             {
                 float half = d.movH ? (d.movHMax - d.movHMin) * 0.5f : 1.3f, speed = d.movH ? d.movSpdH : 1f;
                 float mid = d.movH ? (d.movHMax + d.movHMin) * 0.5f - d.pos.x : 0f;
@@ -100,7 +110,7 @@ namespace BoomSmash
                 if (d.movH && d.dirH != 1) _sideStart = Mathf.PI - _sideStart;
                 _sideHalf = HalfCycle(half, speed);
             }
-            if (spread.Lift && (d.movV || spread.Added))
+            if (lift)
             {
                 Rise = d.movV ? Mathf.Min(d.movVMax - d.movVMin, MostRise) : 1.8f;
                 _riseHalf = HalfCycle(Rise * 0.5f, d.movV ? d.movSpdV : 0.8f);

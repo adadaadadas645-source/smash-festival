@@ -61,7 +61,6 @@ namespace BoomSmash
                 AddPack(_offers, 0f, pack);
                 var card = (RectTransform)_offers.GetChild(_offers.childCount - 1);
                 Center(card, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(930f, 482f));
-                if (pack == pick) AddTag(card, "RECOMMENDED", TagPurple, new Vector2(0f, 1f), new Vector2(220f, 4f), 340f, 34);
                 _offerCards.Add(card);
             }
             for (int i = 0; i < _offerCards.Count && _offerCards.Count > 1; i++)
@@ -87,7 +86,9 @@ namespace BoomSmash
             var list = new List<BSStore.Pack>();
             foreach (var p in BSStore.Offers) if (p.OnShow) list.Add(p);
             pick = null;
-            if (!BSAds.Set.failPick || list.Count == 0) return list;
+            // Our server may name the offer to show first, for everyone or for this player (BSEconomy.ContinueFirst).
+            var first = BSEconomy.ContinueFirst.Length > 0 ? list.Find(p => p.Id == BSEconomy.ContinueFirst) : null;
+            if (!BSAds.Set.failPick || list.Count == 0) return First(list, first, ref pick);
 
             decimal Price(BSStore.Pack p) => BSStore.Amount(p, out var a, out _) ? a : decimal.MaxValue;
             list.Sort((a, b) => Price(a).CompareTo(Price(b)));
@@ -104,9 +105,19 @@ namespace BoomSmash
                 if (pick != null) break;
             }
             if (pick == null) pick = list[0];
+            if (first != null) pick = first;
             list.Remove(pick);
             list.Insert(0, pick);
-            BSPerf.Log($"OFFERS {left} pieces left: {pick.Id} first");
+            BSPerf.Log($"OFFERS {left} pieces left: {pick.Id} first{(first != null ? " (our server's)" : "")}");
+            return list;
+        }
+
+        static List<BSStore.Pack> First(List<BSStore.Pack> list, BSStore.Pack first, ref BSStore.Pack pick)
+        {
+            if (first == null) return list;
+            pick = first;
+            list.Remove(first);
+            list.Insert(0, first);
             return list;
         }
 

@@ -679,7 +679,7 @@ namespace BoomSmash
         void PowerForCoins()
         {
             var info = BSPowers.Of(_pbPower);
-            if (!BSGameManager.Instance.Spend(info.Price)) { OpenShopOver(); return; }
+            if (!BSGameManager.Instance.Spend(info.Price, "buy_" + info.Key)) { OpenShopOver(); return; }
             WonPower(_pbPower, info.Pack);
         }
 
@@ -717,8 +717,10 @@ namespace BoomSmash
         /// Coins bought or won (already added): shown big, then they fly up into the counter at the top left of what is open.
         void ShowCoins(string art, string label, int coins, Action done = null)
         {
-            var counter = _failPopup.activeSelf && !_shopOver ? _failCoinsTxt : _shopCoinsTxt;
+            // The counter the player looks at: the shop's when the shop is open, else the home page's (a deal bought from its card).
+            var counter = _shopOver || _shopPopup.activeInHierarchy ? _shopCoinsTxt : _failPopup.activeSelf ? _failCoinsTxt : _menuCoinsTxt;
             _coinsOnWay += coins;
+            TickFlightWall(); // at once, not from the next frame
             counter.text = (BSGameManager.Instance.Coins - coins).ToString();
             StartCoroutine(GiftRun(art, label, null, coins, counter, done));
         }
@@ -748,6 +750,8 @@ namespace BoomSmash
                 StartCoroutine(FlyCoinsRoutine(coins, BSGameManager.Instance.Coins, counter, _giftLayer.transform.parent, from, () =>
                 {
                     _coinsOnWay -= coins;
+                    // The other pages' counters, too, which may have been written while the coins were in the air.
+                    foreach (var t in new[] { _menuCoinsTxt, _shopCoinsTxt }) t.text = (BSGameManager.Instance.Coins - _coinsOnWay).ToString();
                     done?.Invoke();
                 }));
             if (to != null) BSAudioManager.Instance?.PlayUi("whoosh");

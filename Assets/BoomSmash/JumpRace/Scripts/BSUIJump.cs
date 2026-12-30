@@ -575,6 +575,14 @@ namespace BoomSmash
 
         // ------------------------------------------------------------------ Opening / Navigation
 
+        /// Our server's home page event for the Jump Race (BSHomeEvents).
+        partial void FeatureOpenPage(string page, ref bool done)
+        {
+            if (page != "jump" || JumpComingSoon || !BSJumpRace.Open) return;
+            OpenJump();
+            done = true;
+        }
+
         void OpenJump()
         {
             if (JumpComingSoon)

@@ -61,6 +61,7 @@ namespace BoomSmash
         const string KeptKey = "bs_ads_settings";
         static BSAdNetwork.Settings _set;
         static float _lastBetween = -99999f;
+        static int _moments; // moments that might have had an ad since the last one (interEvery)
 
         public static BSAdNetwork.Settings Set
         {
@@ -97,7 +98,7 @@ namespace BoomSmash
                 PlayerPrefs.SetString(KeptKey, json);
                 _set = null;
             }
-            if (!Test) BSAdNetwork.Begin(Set);
+            if (!Test) BSConsent.Then(() => BSAdNetwork.Begin(Set));
         }
 
         public static int ContinueBalls => Mathf.Clamp(Set.continueBalls, 1, 10);
@@ -107,15 +108,26 @@ namespace BoomSmash
         /// Gifts for videos on the shop's shelves and on a power's card: off unless the server turns them on.
         public static bool ShopVideos => Set.shopVideos && (Test || Set.Ready);
 
+        /// An ad between levels was seen just now (the store's rating card is not asked right after one).
+        public static bool JustShown => Time.realtimeSinceStartup - _lastBetween < 20f;
+
         /// After a level: an ad, when one is due and ready; `then` comes at once when not. Never waits for one to load.
         public static void Between(string where, int level, Action then)
         {
             float since = Time.realtimeSinceStartup - _lastBetween;
-            string skip = BSStore.NoAds ? "no ads" : level < Set.interFromLevel ? "early level"
-                : !Set.interOnEveryTry && since < Set.interFrequency ? "too soon"
+            var s = Set;
+            bool wanted = where == "win" ? s.interOnWin : where == "lose" ? s.interOnLose : s.interOnQuit;
+            string skip = BSStore.NoAds ? "no ads" : level < s.interFromLevel ? "early level"
+                : !s.interOnEveryTry && !wanted ? "not in this scenario"
+                : !s.interOnEveryTry && Time.realtimeSinceStartup < s.interGraceSeconds ? "launch grace"
+                : null;
+            // One in every interEvery moments that may have one: the others are counted and let go.
+            if (skip == null && !s.interOnEveryTry && s.interEvery > 1 && ++_moments < s.interEvery) skip = $"moment {_moments}/{s.interEvery}";
+            if (skip == null) skip = !s.interOnEveryTry && since < s.interFrequency ? "too soon"
                 : !Test && !BSAdNetwork.Has(true) ? "not loaded" : null;
-            Debug.Log($"ADS between {where} {level}: {skip ?? "shown"}");
+            Debug.Log($"ADS between {where} {level} ({s.interScenario}): {skip ?? "shown"}");
             if (skip != null) { then?.Invoke(); return; }
+            _moments = 0;
             void Over(bool seen)
             {
                 if (seen)
@@ -233,6 +245,12 @@ namespace BoomSmash
             public string Tag => BSPurchases.Price(Id) ?? BSPurchases.Money(Price);
             public int Coins, LifeMinutes, Balls;
             public int Rocket, Wand, Giant, Unlimited;
+            /// Only on a deal of the home page (BSCampaign.Deals): its key and its name there. It is sold as the shelf's pack of the
+            /// same Id, at that one's price.
+            public string Deal, DealName;
+            /// How many coins the shelf's pack has, and how many percent more this deal has (0: not a deal).
+            public int ShelfCoins => Deal != null ? Find(Id).Coins : Coins;
+            public int Bonus => Deal != null ? (Coins * 100 / ShelfCoins) - 100 : 0;
 
             public int Of(BSPower p) => p switch { BSPower.Rocket => Rocket, BSPower.Wand => Wand, BSPower.Giant => Giant, _ => Unlimited };
 
@@ -373,7 +391,7 @@ namespace BoomSmash
         /// What is in the pack, but for its five balls: those come once its coins are in the counter (BSUIShop.Buy).
         public static void Give(Pack p)
         {
-            BSGameManager.Instance.ClaimChest(p.Coins, 0, p.Rocket);
+            BSGameManager.Instance.ClaimChest(p.Coins, 0, p.Rocket, p.Deal != null ? "deal_" + p.Deal : "purchase_" + p.Id);
             foreach (var power in new[] { BSPower.Wand, BSPower.Giant, BSPower.Unlimited })
                 if (p.Of(power) > 0) BSPowers.Add(power, p.Of(power));
             if (p.LifeMinutes > 0) BSGameManager.Instance.AddEndlessLives(p.LifeMinutes);

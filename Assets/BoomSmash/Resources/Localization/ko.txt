@@ -20,6 +20,7 @@ Support	지원
 Remove Account	계정 삭제
 Terms	약관
 Privacy	개인정보
+Privacy Choices	개인정보 설정
 Terms & Privacy	약관 및 개인정보
 OK	OK
 Cancel	취소
@@ -300,6 +301,10 @@ Treasure Deal	보물 특가
 Special Deal	스페셜 특가
 +{0}% MORE VALUE	+{0}% 더 큰 가치
 than coins for the same price	같은 가격의 코인보다
+Special Pack	스페셜 팩
+Special Pack!	스페셜 팩!
++{0}% MORE COINS	코인 +{0}%
+than in the shop, same price	상점과 같은 가격
 LIMITED TIME	기간 한정
 Only for a short time!	잠깐만 판매!
 DEAL	특가
@@ -309,3 +314,4 @@ MOST POPULAR	최고 인기
 RECOMMENDED	추천
 Limited Time	기간 한정
 Tired of Ads?	광고가 지겨우신가요?
+Tap here to fire the cannon!	여기를 탭해서 대포를 발사하세요!

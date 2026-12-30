@@ -23,3 +23,16 @@ A wide horizontal ribbon label for a mobile game shop, empty in the middle for t
 ```
 
 Renk satırı yerine: yeşil `bright GREEN (#33AD29)`, turuncu `bright ORANGE (#FF8C14)`, mor `bright PURPLE (#8C38DB)`.
+
+### 398. Kampanya kartı, büyük ve net hali: `deal_card` (en az 1640 × 2856, dikey)
+
+Ekle: `Design/Referans/welcome_deal.png`
+
+Oyunda şu an bu görselden temizlenip kesilen kart var (`deal_card.png`, 1148 × 1999). Bu prompt yalnızca aynı kartın daha net hali için.
+
+```text
+Recreate ONLY the popup card from the reference image, in exactly the same design, proportions and positions, as one clean high-resolution empty card. Remove the darkened game screen behind it, remove the red X button, and remove every word, number, price and removable item.
+Keep exactly as in the reference: the blue-and-cream striped tent dome with the big golden star on top; the two golden poles with red flags; the red hibiscus flowers with green leaves at both upper corners; the arched royal blue title plate with its thick golden rim and the folded golden ribbon tails on both sides; the thick glossy golden rounded card border with the royal blue inside; the open blue-and-gold treasure chest full of golden star coins with warm light rays; the coin stacks left and right; the round cream-and-blue striped stage with glowing bulbs; the golden rope posts with small red flags; the hibiscus flowers at both front corners; the four sparkles; the red ribbon with the small cream rays at both sides; the golden-rimmed reward box with its cream upper part and royal blue lower strip; the cream golden-rimmed timer pill at the bottom.
+These areas must be completely EMPTY and smooth: the blue title plate, the blue area under the stage, the red ribbon, the whole cream part of the reward box (no coins, no heart, no rockets, no tiles, no small pills), the blue lower strip (no button), the timer pill (no clock). Where the X button was, finish the ribbon tail and the golden border as a mirror image of the left side.
+Style: polished stylised 3D-rendered casual mobile game art, glossy finish, crisp clean edges, soft light from the upper left. Straight front view, perfectly symmetric frame, the whole card visible with a small margin. Transparent background PNG (if transparency is impossible, plain flat #FF00FF background). No text, no letters, no numbers, no watermark, no checkerboard.
+```

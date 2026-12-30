@@ -18,14 +18,14 @@ namespace BoomSmash
     public class BSSmashObject : MonoBehaviour
     {
         /// A jar breaks on a blow this hard (the ball's own touch breaks it at once). Was 18: a little sturdier now.
-        public const float BreakSpeedThreshold = 20f;
+        public static float BreakSpeedThreshold => BSEconomy.JarBreak(20f); // our server may set it (BSEconomy)
         /// Every piece a little sturdier against the ball: this much heavier, and the ball's push at the blow this much
         /// weaker (BSBall.ApplyBoomOnFirstHit). The powers (TNT, rocket, wormhole, Giant Ball) push by the piece's weight and keep
         /// their full strength. 1 = as before.
-        public const float Sturdiness = 1.12f;
+        public static float Sturdiness => BSEconomy.Sturdiness(1.12f); // our server may set it (BSEconomy)
         /// One step ("tık") of a kind's own strength on top of that: 10% heavier against the ball and its push 10% weaker, like
         /// Sturdiness. Powers keep their full strength.
-        public const float NotchStep = 0.10f;
+        public static float NotchStep => BSEconomy.NotchStep(0.10f); // our server may set it (BSEconomy)
 
         /// The steps a kind of piece has (Dec 23 2026): ice +5 (a long or big piece of ice +7), the cone (the pink party hat) +7,
         /// tin cans +5 (type 1) and +4 (type 3), short or long, the wooden boxes and logs (41, 42) +4, TNT and the wormhole 0,
@@ -33,6 +33,8 @@ namespace BoomSmash
         public static int NotchesOf(int type, Vector3Int size)
         {
             int cells = Mathf.Max(1, size.x) * Mathf.Max(1, size.y) * Mathf.Max(1, size.z);
+            // Our server may set a kind's steps (BSEconomy); else the game's own below.
+            if (BSEconomy.Notches(type, cells > 1, out int set)) return set;
             var kind = CategoryOf(type);
             if (kind == BSObjectCategory.Ice) return cells > 1 ? 7 : 5;
             if (type == 2) return 7;
@@ -76,7 +78,10 @@ namespace BoomSmash
             return BSObjectCategory.Can;
         }
 
-        public static float MassFor(int type, Vector3Int size)
+        /// The game's weight, times our server's factor for the kind (BSEconomy; 1 till it says otherwise).
+        public static float MassFor(int type, Vector3Int size) => OwnMass(type, size) * BSEconomy.Mass(type);
+
+        static float OwnMass(int type, Vector3Int size)
         {
             int vol = Mathf.Clamp(Mathf.Max(1, size.x) * Mathf.Max(1, size.y) * Mathf.Max(1, size.z), 1, 8);
             var cat = CategoryOf(type);

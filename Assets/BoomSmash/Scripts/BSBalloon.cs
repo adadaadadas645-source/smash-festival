@@ -125,7 +125,7 @@ namespace BoomSmash
         }
 
         /// A chest with a rocket in it gives no coins: the rocket, with a heart (the user's wish).
-        public static int CoinsOf(int chest) => PowersOf(chest).Exists(p => p.power == BSPower.Rocket) ? 0 : Prizes[chest];
+        public static int CoinsOf(int chest) => PowersOf(chest).Exists(p => p.power == BSPower.Rocket) ? 0 : BSEconomy.Balloon(chest, Prizes[chest]);
         public static int LivesOf(int chest) => 1;
 
         /// One power in the third, the seventh, the eleventh... chest (every fourth; it was every third): each time another one.
